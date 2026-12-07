@@ -22,6 +22,81 @@ function lerpColor(c1: number[], c2: number[], t: number): string {
   return `rgb(${r}, ${g}, ${b})`;
 }
 
+interface RealisticAssets {
+  coffeeTree: HTMLImageElement;
+  beanGreen: HTMLImageElement;
+  beanRoasted: HTMLImageElement;
+  drumRoaster: HTMLImageElement;
+  bagOpen: HTMLImageElement;
+  bagSealed: HTMLImageElement;
+  kanaka: HTMLImageElement;
+  kanakaFull: HTMLImageElement;
+  scoop: HTMLImageElement;
+  ceramicCup: HTMLImageElement;
+  ceramicCupFull: HTMLImageElement;
+  coffeeMachineVideo: HTMLVideoElement;
+}
+
+let cachedAssets: RealisticAssets | null = null;
+
+function loadImage(src: string): HTMLImageElement {
+  const img = new Image();
+  img.src = src;
+  return img;
+}
+
+function createLoopingVideo(src: string): HTMLVideoElement {
+  const video = document.createElement("video");
+  video.src = src;
+  video.muted = true;
+  video.defaultMuted = true;
+  video.loop = true;
+  video.playsInline = true;
+  video.autoplay = true;
+  video.preload = "auto";
+  video.setAttribute("muted", "");
+  video.setAttribute("playsinline", "");
+  video.style.position = "fixed";
+  video.style.width = "1px";
+  video.style.height = "1px";
+  video.style.opacity = "0.001";
+  video.style.pointerEvents = "none";
+  video.style.left = "-10px";
+  video.style.top = "-10px";
+  document.body.appendChild(video);
+  video.load();
+  video.play().catch(() => {});
+  return video;
+}
+
+function getRealisticAssets(): RealisticAssets {
+  if (!cachedAssets) {
+    cachedAssets = {
+      coffeeTree: loadImage("/assets/coffee-tree.png"),
+      beanGreen: loadImage("/assets/bean-green.png"),
+      beanRoasted: loadImage("/assets/bean-roasted.png"),
+      drumRoaster: loadImage("/assets/drum-roaster.png"),
+      bagOpen: loadImage("/assets/bag-open.png"),
+      bagSealed: loadImage("/assets/bag-sealed.png"),
+      kanaka: loadImage("/assets/kanaka.png"),
+      kanakaFull: loadImage("/assets/kanaka-full.png"),
+      scoop: loadImage("/assets/scoop.png"),
+      ceramicCup: loadImage("/assets/ceramic-cup.png"),
+      ceramicCupFull: loadImage("/assets/ceramic-cup-full.png"),
+      coffeeMachineVideo: createLoopingVideo("/assets/coffee-machine.mp4"),
+    };
+  }
+  return cachedAssets;
+}
+
+function isImageReady(img: HTMLImageElement | undefined): img is HTMLImageElement {
+  return Boolean(img && img.complete && img.naturalWidth > 0);
+}
+
+function isVideoReady(video: HTMLVideoElement | undefined): video is HTMLVideoElement {
+  return Boolean(video && video.readyState >= 2 && video.videoWidth > 0);
+}
+
 export function drawCoffeeBag(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -45,6 +120,135 @@ export function drawCoffeeBag(
   ctx.beginPath();
   ctx.ellipse(0, 96, 62, 12, 0, 0, Math.PI * 2);
   ctx.fill();
+
+  const { bagOpen, bagSealed } = getRealisticAssets();
+  if (code === "NO. 01" && isImageReady(bagOpen) && isImageReady(bagSealed)) {
+    const drawSize = 216;
+    const half = drawSize * 0.5;
+    const openBlend = smoothstep(0.04, 0.88, openTop);
+    const closeProgress = 1 - openBlend;
+
+    // 3-stage piece-by-piece closing choreography:
+    // 1) Side gussets pinch inward (0.00 -> 0.45)
+    // 2) Top flap folds down over the open mouth (0.28 -> 0.78)
+    // 3) Final seal crimp & specular lock (0.68 -> 1.00)
+    const pinch = smoothstep(0.0, 0.45, closeProgress);
+    const fold = smoothstep(0.28, 0.78, closeProgress);
+    const lock = smoothstep(0.68, 1.0, closeProgress);
+
+    const imgW = bagOpen.naturalWidth; // 900
+    const imgH = bagOpen.naturalHeight; // 900
+    const creaseImgY = 250; // right below the folded cuff, above the brass valve
+    const creaseLocalY = -half + drawSize * (creaseImgY / imgH);
+    const bodyLocalH = drawSize * ((imgH - creaseImgY) / imgH);
+    const topLocalH = drawSize * (creaseImgY / imgH);
+
+    // Subtle tactile press as the bag is being closed
+    const pressScaleY = 1 - Math.sin(closeProgress * Math.PI) * 0.016;
+    ctx.save();
+    ctx.scale(1, pressScaleY);
+
+    // 1. Lower body + label (y >= creaseImgY): stays rock-solid, smoothly cross-fading lighting
+    ctx.drawImage(
+      bagOpen,
+      0,
+      creaseImgY,
+      imgW,
+      imgH - creaseImgY,
+      -half,
+      creaseLocalY,
+      drawSize,
+      bodyLocalH
+    );
+    if (closeProgress > 0.01) {
+      ctx.save();
+      ctx.globalAlpha *= smoothstep(0.1, 0.9, closeProgress);
+      ctx.drawImage(
+        bagSealed,
+        0,
+        creaseImgY,
+        imgW,
+        imgH - creaseImgY,
+        -half,
+        creaseLocalY,
+        drawSize,
+        bodyLocalH
+      );
+      ctx.restore();
+    }
+
+    // 2. Open mouth & beans (y < creaseImgY): pinches inward and tucks down as flap closes
+    const openTopAlpha = 1 - smoothstep(0.32, 0.74, closeProgress);
+    if (openTopAlpha > 0.01) {
+      const pinchScaleX = lerp(1.0, 0.89, pinch);
+      const tuckY = lerp(0, 14, pinch) + lerp(0, 10, fold);
+      ctx.save();
+      ctx.globalAlpha *= openTopAlpha;
+      ctx.translate(0, creaseLocalY + tuckY);
+      ctx.scale(pinchScaleX, lerp(1.0, 0.72, fold));
+      ctx.drawImage(
+        bagOpen,
+        0,
+        0,
+        imgW,
+        creaseImgY,
+        -half,
+        -topLocalH,
+        drawSize,
+        topLocalH
+      );
+      ctx.restore();
+    }
+
+    // 3. Sealed top cuff (y < creaseImgY): folds down smoothly from the crease line
+    if (fold > 0.01) {
+      const flapScaleY = lerp(0.18, 1.0, fold);
+      const flapScaleX = lerp(0.95, 1.0, fold);
+      ctx.save();
+      ctx.globalAlpha *= smoothstep(0.0, 0.35, fold);
+      ctx.translate(0, creaseLocalY);
+      ctx.scale(flapScaleX, flapScaleY);
+      ctx.drawImage(
+        bagSealed,
+        0,
+        0,
+        imgW,
+        creaseImgY,
+        -half,
+        -topLocalH,
+        drawSize,
+        topLocalH
+      );
+      ctx.restore();
+
+      // Dynamic fold shadow along the crease line during the fold
+      const creaseShadow = Math.sin(fold * Math.PI) * 0.28;
+      if (creaseShadow > 0.01) {
+        const shadowGrad = ctx.createLinearGradient(0, creaseLocalY - 8, 0, creaseLocalY + 10);
+        shadowGrad.addColorStop(0, "rgba(18, 12, 9, 0)");
+        shadowGrad.addColorStop(0.5, `rgba(18, 12, 9, ${creaseShadow})`);
+        shadowGrad.addColorStop(1, "rgba(18, 12, 9, 0)");
+        ctx.fillStyle = shadowGrad;
+        ctx.fillRect(-52, creaseLocalY - 8, 104, 18);
+      }
+    }
+
+    // 4. Final crimp specular sweep across the sealed top cuff
+    if (lock > 0.02 && lock < 0.98) {
+      const sweepAlpha = Math.sin(lock * Math.PI) * 0.32;
+      const sweepX = lerp(-46, 46, lock);
+      const sweepGrad = ctx.createLinearGradient(sweepX - 18, 0, sweepX + 18, 0);
+      sweepGrad.addColorStop(0, "rgba(235, 198, 152, 0)");
+      sweepGrad.addColorStop(0.5, `rgba(235, 198, 152, ${sweepAlpha})`);
+      sweepGrad.addColorStop(1, "rgba(235, 198, 152, 0)");
+      ctx.fillStyle = sweepGrad;
+      ctx.fillRect(-52, creaseLocalY - 26, 104, 24);
+    }
+
+    ctx.restore();
+    ctx.restore();
+    return;
+  }
 
   if (openTop > 0.05) {
     const mouthRx = 48 + openTop * 12;
@@ -158,6 +362,30 @@ function drawCoffeeBranch(
   cy: number,
   timeSec: number
 ) {
+  const { coffeeTree } = getRealisticAssets();
+  if (isImageReady(coffeeTree)) {
+    const size = 350;
+    const sway = Math.sin(timeSec * 1.15) * 0.018;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Soft ground shadow beneath the tree trunk
+    ctx.fillStyle = "rgba(48, 37, 31, 0.14)";
+    ctx.beginPath();
+    ctx.ellipse(8, 152, 92, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Gentle wind sway anchored at the trunk base
+    ctx.translate(8, 150);
+    ctx.rotate(sway);
+    ctx.translate(-8, -150);
+
+    ctx.drawImage(coffeeTree, -size * 0.5, -size * 0.52, size, size);
+    ctx.restore();
+    return;
+  }
+
   ctx.save();
   ctx.translate(cx, cy);
 
@@ -343,6 +571,29 @@ function drawRealisticBean(
     ctx.fill();
   }
 
+  const { beanGreen, beanRoasted } = getRealisticAssets();
+  if (isImageReady(beanGreen) && isImageReady(beanRoasted)) {
+    const drawSize = radius * 4.7;
+    const half = drawSize * 0.5;
+    const clampedRoast = Math.max(0, Math.min(1, roastLevel));
+
+    if (clampedRoast < 0.99) {
+      ctx.save();
+      ctx.globalAlpha *= 1 - clampedRoast;
+      ctx.drawImage(beanGreen, -half, -half, drawSize, drawSize);
+      ctx.restore();
+    }
+    if (clampedRoast > 0.01) {
+      ctx.save();
+      ctx.globalAlpha *= clampedRoast;
+      ctx.drawImage(beanRoasted, -half, -half, drawSize, drawSize);
+      ctx.restore();
+    }
+
+    ctx.restore();
+    return;
+  }
+
   const greenBase = [118, 150, 86];
   const greenShadow = [68, 92, 46];
   const roastBase = [78, 43, 24];
@@ -405,6 +656,73 @@ function drawDrumRoasterMachine(
   heatLevel: number,
   timeSec: number
 ) {
+  const { drumRoaster } = getRealisticAssets();
+  if (isImageReady(drumRoaster)) {
+    const size = 340;
+    const drumY = 2;
+    const drumR = 56;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    // Subtle ground shadow
+    ctx.fillStyle = "rgba(30, 22, 18, 0.16)";
+    ctx.beginPath();
+    ctx.ellipse(0, 132, 118, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Realistic roaster body
+    ctx.drawImage(drumRoaster, -size * 0.5, -size * 0.5, size, size);
+
+    // Animated radiant heat glow inside the glass drum window
+    if (heatLevel > 0.04) {
+      const heatGrad = ctx.createRadialGradient(0, drumY, 6, 0, drumY, drumR);
+      heatGrad.addColorStop(0, `rgba(255, 145, 48, ${0.42 * heatLevel})`);
+      heatGrad.addColorStop(0.65, `rgba(232, 95, 28, ${0.22 * heatLevel})`);
+      heatGrad.addColorStop(1, "rgba(232, 95, 28, 0)");
+      ctx.fillStyle = heatGrad;
+      ctx.beginPath();
+      ctx.arc(0, drumY, drumR, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Animated gas flame flicker along the bottom burner row
+      for (let f = -3; f <= 3; f++) {
+        const fx = f * 15;
+        const flicker = 0.75 + Math.sin(timeSec * 16 + f * 1.9) * 0.25;
+        const flameGrad = ctx.createRadialGradient(fx, 62, 1, fx, 60, 12 * flicker);
+        flameGrad.addColorStop(0, `rgba(255, 210, 110, ${0.75 * heatLevel})`);
+        flameGrad.addColorStop(0.5, `rgba(255, 130, 35, ${0.45 * heatLevel})`);
+        flameGrad.addColorStop(1, "rgba(255, 130, 35, 0)");
+        ctx.fillStyle = flameGrad;
+        ctx.beginPath();
+        ctx.arc(fx, 61, 12 * flicker, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Animated rotating agitator paddles inside the glass drum
+    ctx.save();
+    ctx.translate(0, drumY);
+    ctx.rotate(timeSec * (1.2 + heatLevel * 3.6));
+    ctx.strokeStyle =
+      heatLevel > 0.1
+        ? `rgba(232, 175, 115, ${0.32 + heatLevel * 0.28})`
+        : "rgba(212, 180, 145, 0.26)";
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = "round";
+    for (let p = 0; p < 3; p++) {
+      ctx.rotate((Math.PI * 2) / 3);
+      ctx.beginPath();
+      ctx.moveTo(6, 0);
+      ctx.lineTo(drumR - 8, 0);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    ctx.restore();
+    return;
+  }
+
   ctx.save();
   ctx.translate(cx, cy);
 
@@ -502,6 +820,63 @@ function drawBurrGrinderMachine(
   activity: number,
   timeSec: number
 ) {
+  const { coffeeMachineVideo } = getRealisticAssets();
+  if (isVideoReady(coffeeMachineVideo)) {
+    if (coffeeMachineVideo.paused) {
+      coffeeMachineVideo.play().catch(() => {});
+    }
+
+    const boxW = 250;
+    const boxH = 270;
+    const radius = 24;
+    const vibX = activity > 0.05 ? Math.sin(timeSec * 52) * activity * 1.4 : 0;
+
+    ctx.save();
+    ctx.translate(cx + vibX, cy - 10);
+
+    // Soft ground shadow
+    ctx.fillStyle = "rgba(30, 22, 18, 0.16)";
+    ctx.beginPath();
+    ctx.ellipse(0, boxH * 0.5 + 14, 108, 12, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Active milling glow
+    if (activity > 0.05) {
+      const glow = ctx.createRadialGradient(0, 0, 40, 0, 0, 180);
+      glow.addColorStop(0, `rgba(183, 123, 74, ${0.26 * activity})`);
+      glow.addColorStop(1, "rgba(183, 123, 74, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, 180, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Rounded portal frame for the animated machine video
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(-boxW * 0.5, -boxH * 0.5, boxW, boxH, radius);
+    ctx.clip();
+
+    const vw = coffeeMachineVideo.videoWidth;
+    const vh = coffeeMachineVideo.videoHeight;
+    const scale = Math.max(boxW / vw, boxH / vh);
+    const dw = vw * scale;
+    const dh = vh * scale;
+    ctx.drawImage(coffeeMachineVideo, -dw * 0.5, -dh * 0.5, dw, dh);
+    ctx.restore();
+
+    // Crisp espresso/caramel border
+    ctx.strokeStyle =
+      activity > 0.05 ? "rgba(212, 155, 99, 0.72)" : "rgba(48, 37, 31, 0.22)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(-boxW * 0.5, -boxH * 0.5, boxW, boxH, radius);
+    ctx.stroke();
+
+    ctx.restore();
+    return;
+  }
+
   ctx.save();
   ctx.translate(cx, cy);
 
@@ -686,6 +1061,53 @@ function drawCoffeeScoop(
   tilt: number,
   groundsLoad: number
 ) {
+  const { scoop } = getRealisticAssets();
+  if (isImageReady(scoop)) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(tilt);
+
+    const w = 188;
+    const h = 141;
+    // Align the bowl center (0.587, 0.537) directly to (0, 0)
+    ctx.drawImage(scoop, -w * 0.587, -h * 0.537, w, h);
+
+    if (groundsLoad > 0.04) {
+      const rx = 18.5 * groundsLoad;
+      const ry = 7.2 * groundsLoad;
+
+      ctx.save();
+      ctx.translate(0, -1);
+      ctx.rotate(0.14);
+
+      const moundGrad = ctx.createRadialGradient(-3, -2, 1, 0, 0, rx);
+      moundGrad.addColorStop(0, "#754629");
+      moundGrad.addColorStop(0.6, "#472816");
+      moundGrad.addColorStop(1, "#211108");
+      ctx.fillStyle = moundGrad;
+      ctx.beginPath();
+      ctx.ellipse(0, -1, rx, ry * 1.15, 0, Math.PI, Math.PI * 2);
+      ctx.ellipse(0, 0.5, rx, ry * 0.72, 0, 0, Math.PI);
+      ctx.fill();
+
+      // Fine coffee ground speckles for realistic texture
+      for (let g = 0; g < 18; g++) {
+        const ang = (g / 18) * Math.PI * 2;
+        const rad = ((g * 7) % 10) / 10;
+        const gx = Math.cos(ang) * rx * 0.76 * rad;
+        const gy = Math.sin(ang) * ry * 0.68 * rad;
+        ctx.fillStyle = g % 2 === 0 ? "#8C5634" : "#2A150A";
+        ctx.beginPath();
+        ctx.arc(gx, gy, 1.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    ctx.restore();
+    return;
+  }
+
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(tilt);
@@ -757,6 +1179,49 @@ function drawCopperKanaka(
   fillLevel: number,
   timeSec: number
 ) {
+  const { kanaka, kanakaFull } = getRealisticAssets();
+  if (isImageReady(kanaka)) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    if (heatLevel > 0.05) {
+      const burner = ctx.createRadialGradient(0, 62, 4, 0, 62, 65);
+      burner.addColorStop(0, `rgba(255, 185, 80, ${heatLevel * 0.85})`);
+      burner.addColorStop(0.55, `rgba(232, 95, 32, ${heatLevel * 0.45})`);
+      burner.addColorStop(1, "rgba(232, 95, 32, 0)");
+      ctx.fillStyle = burner;
+      ctx.beginPath();
+      ctx.ellipse(0, 62, 65, 18, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.rotate(tilt);
+
+    const w = 248;
+    const h = 209;
+    const fillBlend = smoothstep(0.04, 0.9, fillLevel);
+    ctx.drawImage(kanaka, -w * 0.6, -h * 0.56, w, h);
+
+    if (fillBlend > 0.01 && isImageReady(kanakaFull)) {
+      ctx.save();
+      ctx.globalAlpha *= fillBlend;
+      ctx.drawImage(kanakaFull, -w * 0.6, -h * 0.56, w, h);
+      ctx.restore();
+    }
+
+    if (heatLevel > 0.1 && fillLevel > 0.2) {
+      const foamPulse = 0.14 + Math.sin(timeSec * 6) * 0.06;
+      ctx.fillStyle = `rgba(217, 158, 102, ${foamPulse * heatLevel})`;
+      ctx.beginPath();
+      ctx.ellipse(0, -40, 22 * fillLevel, 5 * fillLevel, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.restore();
+    return;
+  }
+
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
@@ -853,6 +1318,48 @@ function drawCeramicCup(
   steamIntensity: number,
   timeSec: number
 ) {
+  const { ceramicCup, ceramicCupFull } = getRealisticAssets();
+  if (isImageReady(ceramicCup)) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+
+    const size = 188;
+    const fillBlend = smoothstep(0.04, 0.92, fillLevel);
+    ctx.drawImage(ceramicCup, -size * 0.5, -size * 0.68, size, size);
+
+    if (fillBlend > 0.01 && isImageReady(ceramicCupFull)) {
+      ctx.save();
+      ctx.globalAlpha *= fillBlend;
+      ctx.drawImage(ceramicCupFull, -size * 0.5, -size * 0.68, size, size);
+      ctx.restore();
+    }
+
+    if (steamIntensity > 0.05) {
+      ctx.strokeStyle = `rgba(243, 239, 230, ${steamIntensity * 0.48})`;
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = "round";
+      for (let s = -1; s <= 1; s++) {
+        const sx = s * 12;
+        const phase = timeSec * 2.2 + s * 1.4;
+        ctx.beginPath();
+        ctx.moveTo(sx, -38);
+        ctx.bezierCurveTo(
+          sx + Math.sin(phase) * 9,
+          -56,
+          sx - Math.cos(phase) * 9,
+          -74,
+          sx + Math.sin(phase + 1) * 6,
+          -92
+        );
+        ctx.stroke();
+      }
+    }
+
+    ctx.restore();
+    return;
+  }
+
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(scale, scale);
@@ -962,6 +1469,9 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
     return el ? el.offsetTop : 0;
   };
 
+  // Preload realistic PNG assets immediately
+  const assets = getRealisticAssets();
+
   let smoothScrollY = window.scrollY;
   let rafId = 0;
 
@@ -1021,40 +1531,59 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
     const tCupToFooter = smoothstep(secGallery + 220, secFooter + 80, y);
 
     if (hudTextEl && hudDotEl) {
+      const isAr = document.documentElement.lang === "ar";
       if (y < secRoaster + 60) {
-        hudTextEl.textContent = "01 · GREEN SEED HANGING ON LIVING COFFEE BRANCH";
+        hudTextEl.textContent = isAr
+          ? "01 · بذرة بن خضراء متدلية من الغصن الحي"
+          : "01 · GREEN SEED HANGING ON LIVING COFFEE BRANCH";
         hudDotEl.style.background = "#769656";
         hudDotEl.style.boxShadow = "0 0 10px #769656";
       } else if (y < secGrinder + 60) {
-        hudTextEl.textContent = "02 · CARAMELIZING AT 204°C IN CAST-IRON DRUM";
+        hudTextEl.textContent = isAr
+          ? "02 · تحميص وكرمَلة على 204°م في الأسطوانة"
+          : "02 · CARAMELIZING AT 204°C IN CAST-IRON DRUM";
         hudDotEl.style.background = "#E87326";
         hudDotEl.style.boxShadow = "0 0 10px #E87326";
       } else if (y < secPack + 60) {
-        hudTextEl.textContent = "03 · MILLING THROUGH 64MM TITANIUM BURRS";
+        hudTextEl.textContent = isAr
+          ? "03 · طحن دقيق عبر تروس التيتانيوم 64مم"
+          : "03 · MILLING THROUGH 64MM TITANIUM BURRS";
         hudDotEl.style.background = "#B77B4A";
         hudDotEl.style.boxShadow = "0 0 10px #B77B4A";
       } else if (y < secAnatomy + 60) {
-        hudTextEl.textContent = "04 · NITROGEN-FLUSHED SIGNATURE POUCH FILLING";
+        hudTextEl.textContent = isAr
+          ? "04 · تعبئة الكيس المميز وتفريغه بالنيتروجين"
+          : "04 · NITROGEN-FLUSHED SIGNATURE POUCH FILLING";
         hudDotEl.style.background = "#C98A52";
         hudDotEl.style.boxShadow = "0 0 10px #C98A52";
       } else if (y < secCollection + 60) {
-        hudTextEl.textContent = "05 · INSPECTING TRIPLE-LAYER BAG ARCHITECTURE";
+        hudTextEl.textContent = isAr
+          ? "05 · استعراض طبقات الحفظ وصمام الغاز"
+          : "05 · INSPECTING TRIPLE-LAYER BAG ARCHITECTURE";
         hudDotEl.style.background = "#5C724A";
         hudDotEl.style.boxShadow = "0 0 10px #5C724A";
       } else if (y < secRitual + 80) {
-        hudTextEl.textContent = "06 · EXPLORING SMALL-BATCH ROASTERY COLLECTION";
+        hudTextEl.textContent = isAr
+          ? "06 · استكشاف مجموعة التحميصات المختصة"
+          : "06 · EXPLORING SMALL-BATCH ROASTERY COLLECTION";
         hudDotEl.style.background = "#8C5836";
         hudDotEl.style.boxShadow = "0 0 10px #8C5836";
       } else if (y < secGallery + 60) {
-        hudTextEl.textContent = "07 · SIMMERING & POURING FROM HAMMERED COPPER KANAKA";
+        hudTextEl.textContent = isAr
+          ? "07 · التسخين والصبّ من الكنكة النحاسية"
+          : "07 · SIMMERING & POURING FROM HAMMERED COPPER KANAKA";
         hudDotEl.style.background = "#F28530";
         hudDotEl.style.boxShadow = "0 0 10px #F28530";
       } else if (y < secFooter - 60) {
-        hudTextEl.textContent = "08 · ROASTERY & ORIGIN VISUAL JOURNAL";
+        hudTextEl.textContent = isAr
+          ? "08 · اليوميات البصرية للمحمصة والمصدر"
+          : "08 · ROASTERY & ORIGIN VISUAL JOURNAL";
         hudDotEl.style.background = "#C98A52";
         hudDotEl.style.boxShadow = "0 0 10px #C98A52";
       } else {
-        hudTextEl.textContent = "09 · SERVED FRESH AT 93°C BESIDE YOU";
+        hudTextEl.textContent = isAr
+          ? "09 · تُقدم طازجة على 93°م بجانبك"
+          : "09 · SERVED FRESH AT 93°C BESIDE YOU";
         hudDotEl.style.background = "#D49B63";
         hudDotEl.style.boxShadow = "0 0 12px #D49B63";
       }
@@ -1099,14 +1628,27 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
     // Actor A: Single Traveling Coffee Bean
     const beanVisible = tToGrinder < 0.78;
     if (beanVisible) {
-      const sway = Math.sin(timeSec * 1.3) * 0.02;
-      const startX = pOrigin.x - 42 + sway * 100;
-      const startY = pOrigin.y - 76;
+      const usingRealisticTree = isImageReady(assets.coffeeTree);
+      let startX = pOrigin.x - 42 + Math.sin(timeSec * 1.3) * 2;
+      let startY = pOrigin.y - 76;
+      let treeSway = Math.sin(timeSec * 1.3) * 0.02;
+
+      if (usingRealisticTree) {
+        const treeSize = 350;
+        treeSway = Math.sin(timeSec * 1.15) * 0.018;
+        // Exact position of the hanging stem tip on the upper-left branch of coffee-tree.png
+        const localX = (358 / 1024 - 0.5) * treeSize;
+        const localY = (326 / 1024 - 0.52) * treeSize;
+        const dx = localX - 8;
+        const dy = localY - 150;
+        startX = pOrigin.x + 8 + dx * Math.cos(treeSway) - dy * Math.sin(treeSway);
+        startY = pOrigin.y + 150 + dx * Math.sin(treeSway) + dy * Math.cos(treeSway);
+      }
 
       let beanX = startX;
       let beanY = startY;
-      let beanRadius = 8.5;
-      let beanRot = sway + 0.12;
+      let beanRadius = usingRealisticTree ? 11.5 : 8.5;
+      let beanRot = treeSway + 0.12;
       let roastLevel = 0;
       let heatGlow = 0;
 
@@ -1118,13 +1660,13 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
         beanY =
           lerp(startY, startY + 135, verticalPhase) +
           (pRoaster.y - 14 - (startY + 135)) * arcPhase;
-        beanRadius = lerp(8.5, 16, easedDrop);
+        beanRadius = lerp(usingRealisticTree ? 11.5 : 8.5, 16, easedDrop);
       }
 
       if (tRoasting > 0) {
         roastLevel = tRoasting;
         heatGlow = Math.sin(tRoasting * Math.PI);
-        beanRot = sway + 0.12 + tRoasting * Math.PI * 6;
+        beanRot = treeSway + 0.12 + tRoasting * Math.PI * 6;
         beanX =
           pRoaster.x + Math.sin(tRoasting * Math.PI * 5) * 18 * (1 - tToGrinder);
         beanY =

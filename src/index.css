@@ -22,14 +22,15 @@
   body {
     background-color: var(--cream);
     color: var(--espresso);
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'DM Sans', 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
     overflow-x: hidden;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
 
   h1, h2, h3, h4, .font-serif {
-    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-family: 'Fraunces', 'Amiri', Georgia, serif;
+    font-variation-settings: 'SOFT' 80, 'WONK' 1;
   }
 }
 
@@ -73,10 +74,11 @@
 }
 
 .brand-mark {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Fraunces', Georgia, serif;
+  font-variation-settings: 'SOFT' 100, 'WONK' 1;
   font-weight: 700;
-  font-size: 1.45rem;
-  letter-spacing: 0.14em;
+  font-size: 1.4rem;
+  letter-spacing: 0.12em;
   color: var(--espresso);
   text-decoration: none;
   display: flex;
@@ -187,14 +189,18 @@ nav.nav-links a:hover {
 
 /* Story Sections Layout */
 section.story-stage {
-  min-height: 100vh;
-  padding: 7.5rem 6vw 5rem;
+  min-height: 76vh;
+  padding: 3.75rem 5vw 3.25rem;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1.05fr 0.95fr;
   align-items: center;
-  gap: 4rem;
+  gap: 2.5rem;
   position: relative;
   z-index: 20;
+}
+
+section.story-stage#origin {
+  padding-top: 6.25rem;
 }
 
 section.story-stage.reverse .stage-copy {
@@ -206,14 +212,12 @@ section.story-stage.reverse .stage-anchor-wrap {
 }
 
 .stage-copy {
-  max-width: 540px;
-  background: rgba(243, 239, 230, 0.82);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  padding: 2.25rem;
-  border-radius: 24px;
-  border: 1px solid rgba(48, 37, 31, 0.08);
-  box-shadow: 0 20px 50px rgba(48, 37, 31, 0.05);
+  width: 100%;
+  max-width: 580px;
+  background: transparent;
+  padding: 1.5rem 0 1.25rem;
+  border-top: 2px solid var(--espresso);
+  border-bottom: 1px solid rgba(48, 37, 31, 0.14);
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
 }
 
@@ -304,14 +308,14 @@ section.story-stage.reverse .stage-anchor-wrap {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 460px;
+  min-height: 400px;
   position: relative;
 }
 
 .anchor-portal {
-  width: min(460px, 88vw);
-  height: 460px;
-  border-radius: 32px;
+  width: min(460px, 100%);
+  height: 410px;
+  border-radius: 28px;
   position: relative;
   display: flex;
   align-items: center;
@@ -320,15 +324,38 @@ section.story-stage.reverse .stage-anchor-wrap {
 }
 
 .origin-pedestal {
-  background: radial-gradient(circle at 65% 28%, rgba(118, 150, 86, 0.2), rgba(217, 203, 183, 0.24) 68%, transparent 82%);
-  border: 1px dashed rgba(92, 114, 74, 0.35);
+  background: radial-gradient(circle at 50% 48%, rgba(92, 114, 74, 0.16), transparent 68%);
+  border: none;
+  box-shadow: none;
+}
+
+.origin-pedestal::before {
+  content: '2,150M · CLOUD FOREST CANOPY';
+  position: absolute;
+  top: 0.5rem;
+  left: 0;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--sage);
+  border-bottom: 1px solid rgba(92, 114, 74, 0.35);
+  padding-bottom: 0.35rem;
+}
+
+.origin-pedestal::after {
+  content: '';
+  position: absolute;
+  bottom: 2.8rem;
+  width: 72%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(92, 114, 74, 0.45), transparent);
 }
 
 .portal-caption {
   position: absolute;
-  bottom: 1.25rem;
-  font-size: 0.7rem;
-  letter-spacing: 0.18em;
+  bottom: 1rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--taupe);
   font-weight: 600;
@@ -338,32 +365,112 @@ section.story-stage.reverse .stage-anchor-wrap {
 }
 
 .roaster-machine {
-  background: radial-gradient(circle at 50% 52%, rgba(235, 115, 38, 0.16), rgba(48, 37, 31, 0.08) 72%);
-  border: 1px solid rgba(183, 123, 74, 0.32);
-  box-shadow: 0 26px 60px rgba(23, 19, 17, 0.12);
+  background: radial-gradient(circle at 50% 52%, rgba(235, 115, 38, 0.18), transparent 68%);
+  border: none;
+  box-shadow: none;
+}
+
+.roaster-machine::before {
+  content: '204°C · RADIANT DRUM CORE';
+  position: absolute;
+  top: 0.5rem;
+  right: 0;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #B8521A;
+  border-bottom: 1px solid rgba(217, 104, 39, 0.4);
+  padding-bottom: 0.35rem;
+}
+
+.roaster-machine::after {
+  content: '';
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  border: 1px dashed rgba(212, 115, 48, 0.28);
+  pointer-events: none;
 }
 
 .grinder-machine {
-  background: radial-gradient(circle at 50% 48%, rgba(217, 203, 183, 0.45), rgba(243, 239, 230, 0.2) 72%);
-  border: 1px solid rgba(48, 37, 31, 0.16);
-  box-shadow: 0 24px 55px rgba(48, 37, 31, 0.09);
+  background: radial-gradient(circle at 50% 50%, rgba(48, 37, 31, 0.08), transparent 68%);
+  border: none;
+  box-shadow: none;
+}
+
+.grinder-machine::before {
+  content: '64MM TITANIUM BURRS · 420μm';
+  position: absolute;
+  top: 0.5rem;
+  left: 0;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--espresso);
+  border-bottom: 1px solid rgba(48, 37, 31, 0.28);
+  padding-bottom: 0.35rem;
+}
+
+.grinder-machine::after {
+  content: '';
+  position: absolute;
+  bottom: 2.8rem;
+  width: 72%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(48, 37, 31, 0.28), transparent);
+  pointer-events: none;
 }
 
 .bag-station {
-  background: radial-gradient(circle at 50% 55%, rgba(183, 123, 74, 0.18), rgba(217, 203, 183, 0.28) 72%);
-  border: 1px solid rgba(48, 37, 31, 0.12);
+  background: radial-gradient(circle at 50% 54%, rgba(183, 123, 74, 0.16), transparent 68%);
+  border: none;
+  box-shadow: none;
 }
+
+.bag-station::before {
+  content: 'N₂ FLUSH · ONE-WAY CO₂ VALVE';
+  position: absolute;
+  top: 0.5rem;
+  right: 0;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--caramel);
+  border-bottom: 1px solid rgba(183, 123, 74, 0.38);
+  padding-bottom: 0.35rem;
+}
+
+/* Alternating Editorial Band Tones */
+#roaster,
+#packaging {
+  background: rgba(232, 224, 210, 0.42);
+  border-top: 1px solid rgba(48, 37, 31, 0.08);
+  border-bottom: 1px solid rgba(48, 37, 31, 0.08);
+}
+
+#origin .stage-copy { border-top-color: var(--sage); }
+#origin .eyebrow { color: var(--sage); }
+#origin .eyebrow::before { background: var(--sage); }
+
+#roaster .stage-copy { border-top-color: #C2581E; }
+#roaster .eyebrow { color: #C2581E; }
+#roaster .eyebrow::before { background: #C2581E; }
+
+#grinder .stage-copy { border-top-color: var(--espresso); }
+
+#packaging .stage-copy { border-top-color: var(--caramel); }
 
 /* Stage 5: Bag Anatomy & Benefits Section */
 #anatomy {
-  min-height: 110vh;
-  padding: 7rem 6vw;
+  min-height: auto;
+  padding: 4rem 5vw;
   position: relative;
   z-index: 20;
   display: grid;
-  grid-template-columns: 1fr 1.1fr 1fr;
+  grid-template-columns: 1fr 1.05fr 1fr;
   align-items: center;
-  gap: 2.5rem;
+  gap: 2rem;
 }
 
 .benefit-column {
@@ -373,19 +480,21 @@ section.story-stage.reverse .stage-anchor-wrap {
 }
 
 .benefit-card {
-  background: rgba(255, 252, 246, 0.88);
-  border: 1px solid rgba(48, 37, 31, 0.1);
-  border-radius: 20px;
-  padding: 1.5rem;
-  box-shadow: 0 14px 35px rgba(48, 37, 31, 0.05);
-  transition: transform 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  background: transparent;
+  border: none;
+  border-top: 1px solid rgba(48, 37, 31, 0.18);
+  border-radius: 0;
+  padding: 1.15rem 0.25rem;
+  box-shadow: none;
+  transition: transform 0.35s ease, border-color 0.35s ease, padding-left 0.35s ease;
 }
 
 .benefit-card.active-callout {
-  border-color: var(--caramel);
-  transform: translateY(-4px);
-  box-shadow: 0 20px 45px rgba(183, 123, 74, 0.18);
-  background: #FFFDF8;
+  border-top: 2px solid var(--caramel);
+  transform: none;
+  padding-left: 0.75rem;
+  box-shadow: none;
+  background: rgba(183, 123, 74, 0.06);
 }
 
 .benefit-card h4 {
@@ -401,10 +510,12 @@ section.story-stage.reverse .stage-anchor-wrap {
 }
 
 .bag-showcase-dock {
-  height: 500px;
-  border-radius: 32px;
-  border: 1px dashed rgba(183, 123, 74, 0.45);
-  background: radial-gradient(circle at center, rgba(217, 203, 183, 0.38), transparent 72%);
+  height: 440px;
+  border-radius: 0;
+  border: none;
+  background:
+    linear-gradient(90deg, transparent calc(50% - 0.5px), rgba(183, 123, 74, 0.16) 50%, transparent calc(50% + 0.5px)),
+    radial-gradient(circle at center, rgba(217, 203, 183, 0.32), transparent 68%);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -413,9 +524,36 @@ section.story-stage.reverse .stage-anchor-wrap {
   position: relative;
 }
 
+.bag-showcase-dock::before {
+  content: 'SPECIFICATION · 4-LAYER BARRIER';
+  position: absolute;
+  top: 1.15rem;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--caramel);
+  background: rgba(255, 252, 246, 0.88);
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(183, 123, 74, 0.28);
+}
+
+.bag-showcase-dock::after {
+  content: '';
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 1px dashed rgba(183, 123, 74, 0.25);
+  pointer-events: none;
+}
+
 /* Stage 6: Products Slider Section */
 #collection {
-  padding: 6rem 6vw 3rem;
+  padding: 4rem 5vw 3rem;
   position: relative;
   z-index: 20;
   background: linear-gradient(180deg, rgba(232, 224, 210, 0.48), rgba(243, 239, 230, 0.96));
@@ -473,31 +611,31 @@ section.story-stage.reverse .stage-anchor-wrap {
 .product-card {
   scroll-snap-align: start;
   background: #FAF7F1;
-  border: 1px solid rgba(48, 37, 31, 0.1);
-  border-radius: 26px;
-  padding: 1.5rem;
+  border: 1px solid rgba(48, 37, 31, 0.14);
+  border-radius: 6px;
+  padding: 1.4rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: transform 0.35s ease, box-shadow 0.35s ease, border-color 0.35s ease;
+  transition: transform 0.25s ease, border-color 0.25s ease;
   position: relative;
 }
 
 .product-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 24px 50px rgba(48, 37, 31, 0.1);
-  border-color: var(--caramel);
+  transform: translateY(-4px);
+  border-color: var(--espresso);
 }
 
 .product-card.hero-slot {
-  border: 1.5px solid rgba(183, 123, 74, 0.5);
-  background: linear-gradient(180deg, #FFFDF9, #F5EFE4);
+  border: 1.5px solid var(--caramel);
+  background: #FFFDF8;
 }
 
 .product-visual-slot {
   height: 230px;
-  border-radius: 18px;
+  border-radius: 4px;
   background: radial-gradient(circle at 50% 60%, rgba(217, 203, 183, 0.45), rgba(243, 239, 230, 0.2));
+  border-bottom: 1px solid rgba(48, 37, 31, 0.08);
   margin-bottom: 1.25rem;
   display: flex;
   align-items: center;
@@ -551,7 +689,7 @@ section.story-stage.reverse .stage-anchor-wrap {
 }
 
 .product-price {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Fraunces', Georgia, serif;
   font-size: 1.5rem;
   font-weight: 700;
   color: var(--espresso);
@@ -577,7 +715,7 @@ section.story-stage.reverse .stage-anchor-wrap {
 
 /* Stage 6.5: Editorial Roastery Gallery */
 #gallery {
-  padding: 6.5rem 6vw;
+  padding: 4rem 5vw;
   position: relative;
   z-index: 20;
   background: var(--cream);
@@ -754,14 +892,14 @@ section.story-stage.reverse .stage-anchor-wrap {
 
 /* Stage 7: Post-Products Brewing Ritual */
 #brewing-ritual {
-  min-height: 150vh;
-  padding: 3.5rem 6vw 7rem;
+  min-height: 92vh;
+  padding: 4rem 5vw 4.5rem;
   position: relative;
   z-index: 20;
   display: grid;
-  grid-template-columns: 1fr 1.15fr;
+  grid-template-columns: 1fr 1.1fr;
   align-items: center;
-  gap: 4rem;
+  gap: 2.5rem;
   background: linear-gradient(180deg, var(--cream), #EBE2D3);
 }
 
@@ -776,22 +914,24 @@ section.story-stage.reverse .stage-anchor-wrap {
   display: flex;
   align-items: flex-start;
   gap: 1rem;
-  padding: 1rem 1.25rem;
-  border-radius: 16px;
-  background: rgba(255, 252, 246, 0.68);
-  border: 1px solid rgba(48, 37, 31, 0.08);
+  padding: 1rem 0.25rem;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  border-top: 1px solid rgba(48, 37, 31, 0.15);
   transition: all 0.35s ease;
 }
 
 .ritual-step.active {
-  background: #FFFDF9;
-  border-color: var(--caramel);
-  box-shadow: 0 12px 30px rgba(183, 123, 74, 0.14);
-  transform: translateX(6px);
+  background: rgba(183, 123, 74, 0.08);
+  border-top: 2px solid var(--caramel);
+  box-shadow: none;
+  padding-left: 0.75rem;
+  transform: none;
 }
 
 .step-num {
-  font-family: 'Cormorant Garamond', serif;
+  font-family: 'Fraunces', Georgia, serif;
   font-size: 1.35rem;
   font-weight: 700;
   color: var(--caramel);
@@ -799,10 +939,11 @@ section.story-stage.reverse .stage-anchor-wrap {
 }
 
 .ritual-stage-zone {
-  height: 500px;
-  border-radius: 32px;
-  background: radial-gradient(circle at 50% 65%, rgba(183, 123, 74, 0.18), rgba(48, 37, 31, 0.04) 70%);
-  border: 1px solid rgba(48, 37, 31, 0.1);
+  height: 440px;
+  border-radius: 0;
+  background: radial-gradient(circle at 50% 65%, rgba(242, 133, 48, 0.18), transparent 64%);
+  border: none;
+  box-shadow: none;
   position: relative;
   display: flex;
   align-items: flex-end;
@@ -810,11 +951,35 @@ section.story-stage.reverse .stage-anchor-wrap {
   padding-bottom: 1.5rem;
 }
 
+.ritual-stage-zone::before {
+  content: '93°C · COPPER KANAKA HEARTH';
+  position: absolute;
+  top: 1.15rem;
+  right: 1.35rem;
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  color: #9E5929;
+  background: rgba(255, 250, 242, 0.9);
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid rgba(183, 123, 74, 0.32);
+}
+
+.ritual-stage-zone::after {
+  content: '';
+  position: absolute;
+  bottom: 3.1rem;
+  width: 62%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(183, 123, 74, 0.45), transparent);
+}
+
 /* Stage 8: Footer */
 footer#contact {
   background: var(--charcoal);
   color: var(--cream);
-  padding: 6.5rem 6vw 3.5rem;
+  padding: 4.5rem 5vw 2.5rem;
   position: relative;
   z-index: 20;
   overflow: hidden;
@@ -954,6 +1119,247 @@ footer#contact {
   background: #FAF7F1;
   border-radius: 14px;
   border: 1px solid rgba(48, 37, 31, 0.08);
+}
+
+/* Section UI Micro-Components — Editorial Ledger Style */
+.stage-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+  padding: 0.9rem 0;
+  border-top: 1px solid rgba(48, 37, 31, 0.14);
+  border-bottom: 1px solid rgba(48, 37, 31, 0.14);
+}
+
+.metric-box {
+  background: transparent;
+  border: none;
+  border-right: 1px solid rgba(48, 37, 31, 0.12);
+  border-radius: 0;
+  padding: 0 0.75rem 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.metric-box:last-child {
+  border-right: none;
+}
+
+.metric-label {
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--taupe);
+}
+
+.metric-value {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--espresso);
+  line-height: 1.05;
+}
+
+.roast-profile-card {
+  background: transparent;
+  border: none;
+  border-top: 1px solid rgba(48, 37, 31, 0.16);
+  border-bottom: 1px solid rgba(48, 37, 31, 0.16);
+  border-radius: 0;
+  padding: 0.9rem 0;
+  margin-bottom: 0.5rem;
+}
+
+.roast-profile-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #B8521A;
+  margin-bottom: 0.55rem;
+}
+
+.roast-curve-track {
+  height: 4px;
+  border-radius: 0;
+  background: rgba(48, 37, 31, 0.12);
+  overflow: hidden;
+  margin-bottom: 0.55rem;
+}
+
+.roast-curve-fill {
+  width: 86%;
+  height: 100%;
+  border-radius: 0;
+  background: linear-gradient(90deg, var(--sage), var(--gold), #E87326);
+}
+
+.roast-phases {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: rgba(48, 37, 31, 0.74);
+}
+
+.seal-checklist {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-top: 1px solid rgba(48, 37, 31, 0.15);
+}
+
+.seal-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--espresso);
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(48, 37, 31, 0.12);
+  padding: 0.68rem 0;
+  border-radius: 0;
+}
+
+.seal-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--caramel);
+  box-shadow: 0 0 8px rgba(183, 123, 74, 0.55);
+  flex-shrink: 0;
+}
+
+.ritual-step-body {
+  flex: 1;
+}
+
+.ritual-step-body p {
+  font-size: 0.84rem;
+  color: var(--taupe);
+  margin-top: 0.2rem;
+}
+
+.ritual-step-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.ritual-badge {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--caramel);
+  background: rgba(183, 123, 74, 0.12);
+  padding: 0.22rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.cart-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.qty-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: var(--cream);
+  border: 1px solid rgba(48, 37, 31, 0.14);
+  border-radius: 999px;
+  padding: 0.15rem 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.qty-stepper button {
+  background: none;
+  border: none;
+  color: var(--espresso);
+  cursor: pointer;
+  font-size: 0.95rem;
+  line-height: 1;
+  padding: 0.15rem 0.25rem;
+}
+
+.cart-remove-btn {
+  background: none;
+  border: none;
+  color: var(--caramel);
+  cursor: pointer;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.stage-hud,
+.eyebrow,
+.portal-caption,
+.metric-label,
+.roast-profile-head,
+.ritual-badge,
+.slot-badge {
+  font-family: 'IBM Plex Mono', 'Cairo', monospace;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.lang-toggle {
+  background: transparent;
+  color: var(--espresso);
+  border: 1px solid rgba(48, 37, 31, 0.24);
+  padding: 0.55rem 0.95rem;
+  border-radius: 999px;
+  font-family: 'IBM Plex Mono', 'Cairo', sans-serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.lang-toggle:hover {
+  background: var(--espresso);
+  color: var(--cream);
+}
+
+[dir="rtl"] .metric-box {
+  border-right: none;
+  border-left: 1px solid rgba(48, 37, 31, 0.12);
+  padding: 0 0 0 0.75rem;
+}
+
+[dir="rtl"] .metric-box:last-child {
+  border-left: none;
+}
+
+[dir="rtl"] .benefit-card.active-callout,
+[dir="rtl"] .ritual-step.active {
+  padding-left: 0.25rem;
+  padding-right: 0.75rem;
+}
+
+[dir="rtl"] .eyebrow,
+[dir="rtl"] .portal-caption,
+[dir="rtl"] .stage-hud {
+  letter-spacing: 0.02em;
 }
 
 @media (max-width: 980px) {
