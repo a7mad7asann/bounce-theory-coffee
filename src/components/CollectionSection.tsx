@@ -57,18 +57,28 @@ export default function CollectionSection({ lang, onAddToCart }: CollectionSecti
             className="slider-btn"
             id="slidePrev"
             aria-label="Previous Roast"
-            onClick={() => trackRef.current?.scrollBy({ left: -320, behavior: "smooth" })}
+            onClick={() =>
+              trackRef.current?.scrollBy({
+                left: lang === "ar" ? 320 : -320,
+                behavior: "smooth",
+              })
+            }
           >
-            ←
+            {lang === "ar" ? "→" : "←"}
           </button>
           <button
             type="button"
             className="slider-btn"
             id="slideNext"
             aria-label="Next Roast"
-            onClick={() => trackRef.current?.scrollBy({ left: 320, behavior: "smooth" })}
+            onClick={() =>
+              trackRef.current?.scrollBy({
+                left: lang === "ar" ? -320 : 320,
+                behavior: "smooth",
+              })
+            }
           >
-            →
+            {lang === "ar" ? "←" : "→"}
           </button>
         </div>
       </div>

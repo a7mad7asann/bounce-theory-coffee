@@ -364,22 +364,23 @@ function drawCoffeeBranch(
 ) {
   const { coffeeTree } = getRealisticAssets();
   if (isImageReady(coffeeTree)) {
-    const size = 350;
+    const size = 315;
     const sway = Math.sin(timeSec * 1.15) * 0.018;
+    const treeOffsetY = 82;
 
     ctx.save();
-    ctx.translate(cx, cy);
+    ctx.translate(cx, cy + treeOffsetY);
 
-    // Soft ground shadow beneath the tree trunk
-    ctx.fillStyle = "rgba(48, 37, 31, 0.14)";
+    // Soft ground shadow touching the exact base of the trunk (y = 122)
+    ctx.fillStyle = "rgba(48, 37, 31, 0.16)";
     ctx.beginPath();
-    ctx.ellipse(8, 152, 92, 13, 0, 0, Math.PI * 2);
+    ctx.ellipse(8, 124, 82, 9, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Gentle wind sway anchored at the trunk base
-    ctx.translate(8, 150);
+    ctx.translate(8, 122);
     ctx.rotate(sway);
-    ctx.translate(-8, -150);
+    ctx.translate(-8, -122);
 
     ctx.drawImage(coffeeTree, -size * 0.5, -size * 0.52, size, size);
     ctx.restore();
@@ -1634,15 +1635,16 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
       let treeSway = Math.sin(timeSec * 1.3) * 0.02;
 
       if (usingRealisticTree) {
-        const treeSize = 350;
+        const treeSize = 315;
+        const treeOffsetY = 82;
         treeSway = Math.sin(timeSec * 1.15) * 0.018;
         // Exact position of the hanging stem tip on the upper-left branch of coffee-tree.png
         const localX = (358 / 1024 - 0.5) * treeSize;
         const localY = (326 / 1024 - 0.52) * treeSize;
         const dx = localX - 8;
-        const dy = localY - 150;
+        const dy = localY - 122;
         startX = pOrigin.x + 8 + dx * Math.cos(treeSway) - dy * Math.sin(treeSway);
-        startY = pOrigin.y + 150 + dx * Math.sin(treeSway) + dy * Math.cos(treeSway);
+        startY = pOrigin.y + treeOffsetY + 122 + dx * Math.sin(treeSway) + dy * Math.cos(treeSway);
       }
 
       let beanX = startX;
@@ -1755,11 +1757,14 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
         bagTilt = lerp(0, -0.03, tAnatomyToSlider);
       }
 
+      const isRtl = document.documentElement.dir === "rtl";
+      const ritualCenterX = isRtl ? pRitual.x + 36 : pRitual.x;
+
       const descendToRitual = smoothstep(0.0, 0.34, tRitual);
       const scoopPhase = smoothstep(0.32, 0.68, tRitual);
       const returnToSlider = smoothstep(0.7, 1.0, tRitual);
       if (tRitual > 0) {
-        const ritualEdgeX = pRitual.x - 148;
+        const ritualEdgeX = ritualCenterX - 148;
         const ritualEdgeY = pRitual.y - 88;
         const bagPhase = descendToRitual * (1 - returnToSlider);
 
@@ -1779,9 +1784,9 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
       });
 
       if (scoopPhase > 0.02 && scoopPhase < 0.98) {
-        const bagMouthPosX = pRitual.x - 148 + 26;
+        const bagMouthPosX = ritualCenterX - 148 + 26;
         const bagMouthPosY = pRitual.y - 88 - 62;
-        const kanakaMouthX = pRitual.x - 6;
+        const kanakaMouthX = ritualCenterX - 6;
         const kanakaMouthY = pRitual.y - 44;
 
         let scoopX = bagMouthPosX;
@@ -1832,13 +1837,16 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
       );
       ritualSteps[2]?.classList.toggle("active", pourToCup >= 0.1);
 
-      const kanakaX = pRitual.x - 10 + pourToCup * 24;
+      const isRtl = document.documentElement.dir === "rtl";
+      const ritualCenterX = isRtl ? pRitual.x + 36 : pRitual.x;
+
+      const kanakaX = ritualCenterX - 10 + pourToCup * 24;
       const kanakaY = pRitual.y - 10 - pourToCup * 18;
       const kanakaTilt = pourToCup * 0.64;
 
-      const ritualCupStartX = pRitual.x + 88;
+      const ritualCupStartX = ritualCenterX + 88;
       const ritualCupStartY = pRitual.y + 150;
-      const galleryWayX = width - 95;
+      const galleryWayX = isRtl ? 95 : width - 95;
       const galleryWayY = height * 0.62 + Math.sin(timeSec * 1.8) * 6;
 
       let cupX = lerp(ritualCupStartX, galleryWayX, tCupOverGallery);
