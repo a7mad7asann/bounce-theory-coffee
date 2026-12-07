@@ -1481,7 +1481,7 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
     const width = window.innerWidth;
     const height = window.innerHeight;
 
-    smoothScrollY += (window.scrollY - smoothScrollY) * 0.055;
+    smoothScrollY += (window.scrollY - smoothScrollY) * 0.12;
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - height);
     const scrollRatio = Math.min(1, Math.max(0, smoothScrollY / maxScroll));
     if (scrollProgressEl) {
@@ -1511,8 +1511,8 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
     const pRitual = getAnchorCenter("anchor-ritual");
     const pFooterCup = getAnchorCenter("anchor-footer-cup");
 
-    const ritualSpan = Math.max(850, secGallery - secRitual);
-    const tBranchFall = smoothstep(secOrigin + 120, secRoaster + 140, y);
+    const ritualSpan = Math.max(520, secGallery - secRitual);
+    const tBranchFall = smoothstep(secOrigin + height * 0.35 + 45, secRoaster + 140, y);
     const tRoasting = smoothstep(secRoaster + 140, secRoaster + 460, y);
     const tToGrinder = smoothstep(secRoaster + 440, secGrinder + 240, y);
     const tToBagFill = smoothstep(secGrinder + 380, secPack + 260, y);
@@ -1520,16 +1520,16 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
     const tBagToAnatomy = smoothstep(secPack + 400, secAnatomy + 160, y);
     const tAnatomyToSlider = smoothstep(secAnatomy + 340, secCollection + 120, y);
     const tRitual = smoothstep(
-      secRitual - height * 0.45,
-      secRitual + ritualSpan * 0.78,
-      smoothScrollY
+      secRitual - 80,
+      secRitual + ritualSpan * 0.62,
+      y
     );
     const tCupOverGallery = smoothstep(
       secRitual + ritualSpan * 0.72,
-      secGallery + 420,
+      secGallery + 360,
       y
     );
-    const tCupToFooter = smoothstep(secGallery + 220, secFooter + 80, y);
+    const tCupToFooter = smoothstep(secGallery + 180, secFooter + 80, y);
 
     if (hudTextEl && hudDotEl) {
       const isAr = document.documentElement.lang === "ar";
@@ -1707,6 +1707,47 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
         roastLevel,
         heatGlow
       );
+
+      // Additional green coffee beans resting on the soil under the tree
+      const groundBeans = [
+        { ox: -54, oy: 0, rot: -0.65, size: 10.2 },
+        { ox: -28, oy: 4, rot: 0.42, size: 11.0 },
+        { ox: -6, oy: 6, rot: -0.22, size: 9.8 },
+        { ox: 24, oy: 5, rot: 0.78, size: 10.8 },
+        { ox: 48, oy: 2, rot: -0.5, size: 9.6 },
+        { ox: 66, oy: 0, rot: 0.3, size: 10.0 },
+      ];
+
+      // Ground beans wait on the soil until the branch seed drops, then gather mid-flight on the path
+      const gather = smoothstep(0.28, 0.88, tBranchFall);
+      const streamTighten = 1 - smoothstep(0.4, 0.9, tToGrinder) * 0.55;
+
+      groundBeans.forEach((gb, idx) => {
+        const restX = pOrigin.x + 8 + gb.ox;
+        const restY = pOrigin.y + 201 + gb.oy;
+
+        // Swirl offset while gathered / roasting / entering grinder
+        const phase = idx * 1.15 + timeSec * (1.8 + tRoasting * 3.5);
+        const clusterRx = (12 + (idx % 3) * 5) * streamTighten;
+        const clusterRy = (9 + (idx % 2) * 5) * streamTighten;
+        const targetX = beanX + Math.cos(phase + tBranchFall * 4) * clusterRx * gather;
+        const targetY = beanY + Math.sin(phase + tBranchFall * 4) * clusterRy * gather;
+
+        const gx = lerp(restX, targetX, gather);
+        const gy = lerp(restY, targetY, gather) - Math.sin(gather * Math.PI) * (12 + idx * 2);
+        const gRadius = lerp(gb.size, 13.5, gather);
+        const gRot = gb.rot + gather * (beanRot + idx * 0.7);
+
+        drawRealisticBean(
+          ctx,
+          gx,
+          gy,
+          gRadius,
+          gRot,
+          roastLevel,
+          heatGlow * 0.85
+        );
+      });
     }
 
     if (grinderInFront && pGrinder.y > -350 && pGrinder.y < height + 350) {
@@ -1818,9 +1859,9 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
       const groundsInKanaka = smoothstep(0.35, 0.65, tRitual);
 
       const postRitualScroll = smoothstep(
-        secRitual + ritualSpan * 0.45,
-        secRitual + ritualSpan * 0.98,
-        smoothScrollY
+        secRitual + ritualSpan * 0.36,
+        secRitual + ritualSpan * 0.74,
+        y
       );
       const simmerHeat =
         smoothstep(0.38, 0.75, tRitual) * (1 - postRitualScroll * 0.85);
