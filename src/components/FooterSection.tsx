@@ -15,15 +15,17 @@ export default function FooterSection({ lang }: { lang: Lang }) {
     <footer id="contact">
       <div className="footer-hero-row">
         <div>
-          <div className="eyebrow" style={{ color: "var(--brand-antique-gold)" }}>
-            {t.eyebrow}
+          <div className="chapter-marker">
+            <span className="chapter-roman">IX</span>
+            <span className="chapter-rule" />
+            <span className="chapter-label">{t.eyebrow}</span>
           </div>
           <h2 className="footer-title">
             {t.titleStart}
             <span>{t.titleSpan}</span>
           </h2>
           <p className="footer-subtitle">{t.subtitle}</p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "1rem" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.95rem" }}>
             <a
               href={waHref}
               target="_blank"
@@ -32,26 +34,10 @@ export default function FooterSection({ lang }: { lang: Lang }) {
             >
               {t.whatsappBtn}
             </a>
-            <a
-              href="#collection"
-              className="btn-primary"
-              style={{
-                background: "var(--brand-caramel)",
-                borderColor: "var(--brand-caramel)",
-                color: "var(--brand-champagne)",
-              }}
-            >
+            <a href="#collection" className="btn-secondary">
               {t.orderBtn}
             </a>
-            <a
-              href="#origin"
-              className="btn-primary"
-              style={{
-                background: "transparent",
-                border: "1px solid rgba(239,230,216,0.32)",
-                color: "var(--brand-champagne)",
-              }}
-            >
+            <a href="#origin" className="btn-secondary">
               {t.replayBtn}
             </a>
           </div>
@@ -59,23 +45,14 @@ export default function FooterSection({ lang }: { lang: Lang }) {
 
         <div className="footer-cup-dock" id="anchor-footer-cup">
           <div className="coaster-ring" />
-          <span
-            style={{
-              fontSize: "0.68rem",
-              letterSpacing: "0.18em",
-              textTransform: "uppercase",
-              color: "var(--brand-antique-gold)",
-            }}
-          >
-            {t.cupCaption}
-          </span>
+          <span className="portal-caption">{t.cupCaption}</span>
         </div>
       </div>
 
       <div className="footer-bottom">
         <div>
           <div>{t.rights}</div>
-          <div style={{ marginTop: "0.35rem", fontSize: "0.7rem", opacity: 0.78 }}>
+          <div style={{ marginTop: "0.35rem", fontSize: "0.72rem", opacity: 0.72 }}>
             {lang === "ar" ? BRAND_CONFIG.salesPolicyNoteAr : BRAND_CONFIG.salesPolicyNoteEn} ·{" "}
             {lang === "ar" ? BRAND_CONFIG.privacyPolicyNoteAr : BRAND_CONFIG.privacyPolicyNoteEn}
           </div>

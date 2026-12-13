@@ -46,12 +46,17 @@ export default function CollectionSection({ lang, onAddToCart }: CollectionSecti
     <section id="collection">
       <div className="collection-header">
         <div>
-          <div className="eyebrow">{t.eyebrow}</div>
+          <div className="chapter-marker">
+            <span className="chapter-roman">VI</span>
+            <span className="chapter-rule" />
+            <span className="chapter-label">{t.eyebrow}</span>
+          </div>
           <h2 className="stage-title" style={{ marginBottom: 0 }}>
             {t.titleStart}
             <em>{t.titleEm}</em>
           </h2>
         </div>
+
         <div className="slider-controls">
           <button
             type="button"
@@ -60,7 +65,7 @@ export default function CollectionSection({ lang, onAddToCart }: CollectionSecti
             aria-label="Previous Roast"
             onClick={() =>
               trackRef.current?.scrollBy({
-                left: lang === "ar" ? 320 : -320,
+                left: lang === "ar" ? 335 : -335,
                 behavior: "smooth",
               })
             }
@@ -74,7 +79,7 @@ export default function CollectionSection({ lang, onAddToCart }: CollectionSecti
             aria-label="Next Roast"
             onClick={() =>
               trackRef.current?.scrollBy({
-                left: lang === "ar" ? -320 : 320,
+                left: lang === "ar" ? -335 : 335,
                 behavior: "smooth",
               })
             }
@@ -89,7 +94,7 @@ export default function CollectionSection({ lang, onAddToCart }: CollectionSecti
         <article className="product-card hero-slot">
           <div>
             <div className="product-visual-slot" id="anchor-product-slot">
-              <span className="slot-badge">{t.liveBadge}</span>
+              <span className="slot-tag">{t.liveBadge}</span>
             </div>
             <div className="product-meta">{t.heroMeta}</div>
             <h3 className="product-name">{t.heroName}</h3>
@@ -118,7 +123,8 @@ export default function CollectionSection({ lang, onAddToCart }: CollectionSecti
                   data-label-color={fmt.labelColor}
                   data-code={fmt.code}
                 >
-                  {fmt.isDesignReference && <span className="slot-badge">{t.designRefBadge}</span>}
+                  {fmt.isDesignReference && <span className="slot-tag">{t.designRefBadge}</span>}
+                  <span className="weight-stamp">{fmt.weightGrams}g</span>
                   <MiniBagCanvas bag={fmt} />
                 </div>
                 <div className="product-meta">{meta}</div>

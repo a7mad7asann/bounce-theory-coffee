@@ -1,0 +1,19 @@
+:root {
+  color-scheme: light;
+
+  --color-background:    #F3EBE1; /* page background */
+  --color-surface:       #FFFBF6; /* cards, navbar, modals, dropdowns, inputs */
+  --color-text:          #2E1F17; /* headings, body, prices */
+  --color-muted:         #6F5B4E; /* descriptions, captions, placeholders */
+  --color-primary:       #7B4B2A; /* main buttons, links, active states */
+  --color-primary-hover: #633A1F;
+  --color-on-primary:    #FFFFFF;
+  --color-accent:        #D9B48F; /* badges, tags, small highlights */
+  --color-on-accent:     #2E1F17;
+  --color-border:        #E2D3C2; /* card borders, dividers */
+  --color-border-strong: #957D6B; /* input and outline-button borders */
+  --color-success:       #3F6B3A;
+  --color-error:         #A33A2B;
+  --color-overlay:       rgb(46 31 23 / 0.55);
+  --shadow-card:         0 1px 3px rgb(46 31 23 / 0.08);
+}

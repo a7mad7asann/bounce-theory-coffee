@@ -44,19 +44,26 @@ export default function CartDrawer({
               justifyContent: "space-between",
               alignItems: "center",
               paddingBottom: "1rem",
-              borderBottom: "1px solid var(--line-dark)",
+              borderBottom: "1px solid var(--color-border)",
             }}
           >
-            <h3 style={{ fontSize: "1.75rem", color: "var(--brand-espresso)" }}>{t.title}</h3>
+            <h3 style={{ fontSize: "1.8rem", margin: 0, color: "var(--color-text)" }}>
+              {t.title}
+            </h3>
             <button
               type="button"
               id="closeCartBtn"
               style={{
-                background: "none",
-                border: "none",
-                fontSize: "1.4rem",
+                width: "36px",
+                height: "36px",
+                borderRadius: "50%",
+                background: "transparent",
+                border: "1px solid var(--color-border-strong)",
+                fontSize: "1rem",
                 cursor: "pointer",
-                color: "var(--brand-espresso)",
+                color: "var(--color-text)",
+                display: "grid",
+                placeItems: "center",
               }}
               aria-label="Close Cart"
               onClick={onClose}
@@ -64,24 +71,46 @@ export default function CartDrawer({
               ✕
             </button>
           </div>
+
           <div className="cart-items" id="cartItemsContainer">
             {cart.length === 0 ? (
-              <p
+              <div
                 style={{
-                  color: "var(--brand-bronze)",
-                  fontSize: "0.9rem",
+                  color: "var(--color-muted)",
+                  fontSize: "0.92rem",
                   textAlign: "center",
-                  marginTop: "3rem",
+                  marginTop: "3.5rem",
+                  display: "flex",
+                  flexDirection: "column",
+                  alignItems: "center",
+                  gap: "0.85rem",
                 }}
               >
-                {t.empty}
-              </p>
+                <div
+                  style={{
+                    width: "56px",
+                    height: "56px",
+                    borderRadius: "50%",
+                    background: "var(--color-background)",
+                    border: "1px solid var(--color-border)",
+                    display: "grid",
+                    placeItems: "center",
+                    color: "var(--color-primary)",
+                  }}
+                >
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+                    <path d="M6 8h12l1 12H5L6 8Z" />
+                    <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+                  </svg>
+                </div>
+                <p style={{ margin: 0 }}>{t.empty}</p>
+              </div>
             ) : (
               cart.map((item, idx) => (
                 <div className="cart-item" key={item.name}>
                   <div>
                     <div style={{ fontWeight: 600, fontSize: "0.92rem" }}>{item.name}</div>
-                    <div style={{ fontSize: "0.78rem", color: "var(--brand-bronze)" }}>
+                    <div style={{ fontSize: "0.78rem", color: "var(--color-muted)" }}>
                       {item.price.toFixed(2)} {currency} {t.each} ·{" "}
                       {(item.price * item.qty).toFixed(2)} {currency}
                     </div>
@@ -117,10 +146,11 @@ export default function CartDrawer({
             )}
           </div>
         </div>
+
         <div
           style={{
             paddingTop: "1.25rem",
-            borderTop: "1px solid var(--line-dark)",
+            borderTop: "1px solid var(--color-border)",
           }}
         >
           <div
@@ -129,7 +159,7 @@ export default function CartDrawer({
               justifyContent: "space-between",
               marginBottom: "1rem",
               fontWeight: 700,
-              color: "var(--brand-espresso)",
+              color: "var(--color-text)",
             }}
           >
             <span>{t.total}</span>

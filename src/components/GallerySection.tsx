@@ -18,21 +18,26 @@ export default function GallerySection({ lang }: { lang: Lang }) {
 
   return (
     <>
-      <section id="gallery">
+      <section className="light-section" id="gallery">
         <div className="gallery-header">
           <div>
-            <div className="eyebrow">{t.eyebrow}</div>
+            <div className="chapter-marker">
+              <span className="chapter-roman">VIII</span>
+              <span className="chapter-rule" />
+              <span className="chapter-label">{t.eyebrow}</span>
+            </div>
             <h2 className="stage-title" style={{ marginBottom: 0 }}>
               {t.titleStart}
               <em>{t.titleEm}</em>
             </h2>
           </div>
+
           <div className="gallery-filters" id="galleryFilters">
             {t.filters.map((f) => (
               <button
                 key={f.id}
                 type="button"
-                className={`filter-pill ${galleryFilter === f.id ? "active" : ""}`}
+                className={`filter-tab ${galleryFilter === f.id ? "active" : ""}`}
                 onClick={() => setGalleryFilter(f.id)}
               >
                 {f.label}
@@ -90,12 +95,12 @@ export default function GallerySection({ lang }: { lang: Lang }) {
           )}
           <div className="lightbox-info">
             <div>
-              <h3 id="lightboxTitle" style={{ fontSize: "1.6rem", marginBottom: "0.25rem" }}>
+              <h3 id="lightboxTitle" style={{ fontSize: "1.65rem", margin: "0 0 0.3rem" }}>
                 {lightboxItem?.title}
               </h3>
               <p
                 id="lightboxDesc"
-                style={{ fontSize: "0.88rem", color: "rgba(243,239,230,0.75)" }}
+                style={{ fontSize: "0.9rem", color: "var(--color-muted)", margin: 0 }}
               >
                 {lightboxItem?.desc}
               </p>

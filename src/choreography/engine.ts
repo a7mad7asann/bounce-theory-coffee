@@ -97,6 +97,19 @@ function isVideoReady(video: HTMLVideoElement | undefined): video is HTMLVideoEl
   return Boolean(video && video.readyState >= 2 && video.videoWidth > 0);
 }
 
+function resolveCssColor(color: string, fallback: string): string {
+  const trimmed = color.trim();
+  if (trimmed.startsWith("var(") && trimmed.endsWith(")")) {
+    const varName = trimmed.slice(4, -1).split(",")[0].trim();
+    if (typeof document !== "undefined") {
+      const resolved = getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+      if (resolved) return resolved;
+    }
+    return fallback;
+  }
+  return trimmed || fallback;
+}
+
 export function drawCoffeeBag(
   ctx: CanvasRenderingContext2D,
   x: number,
@@ -105,8 +118,8 @@ export function drawCoffeeBag(
   tilt: number,
   opts: BagDrawOptions = {}
 ) {
-  const bagColor = opts.bagColor || "#261D18";
-  const labelColor = opts.labelColor || "#DFD2BE";
+  const bagColor = resolveCssColor(opts.bagColor || "var(--color-text)", "#2E1F17");
+  const labelColor = resolveCssColor(opts.labelColor || "var(--color-surface)", "#FFFBF6");
   const code = opts.code || "NO. 01";
   const openTop = opts.openTop || 0;
   const fillLevel = opts.fillLevel || 0;
@@ -1537,56 +1550,56 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
         hudTextEl.textContent = isAr
           ? "01 · بذرة بن خضراء متدلية من الغصن الحي"
           : "01 · GREEN SEED HANGING ON LIVING COFFEE BRANCH";
-        hudDotEl.style.background = "#769656";
-        hudDotEl.style.boxShadow = "0 0 10px #769656";
+        hudDotEl.style.background = "var(--color-success)";
+        hudDotEl.style.boxShadow = "none";
       } else if (y < secGrinder + 60) {
         hudTextEl.textContent = isAr
           ? "02 · رحلة التحميص · التفاصيل قيد الاعتماد"
           : "02 · ROASTING JOURNEY · DETAILS PENDING";
-        hudDotEl.style.background = "#C5A059";
-        hudDotEl.style.boxShadow = "0 0 10px #C5A059";
+        hudDotEl.style.background = "var(--color-accent)";
+        hudDotEl.style.boxShadow = "none";
       } else if (y < secPack + 60) {
         hudTextEl.textContent = isAr
           ? "03 · طحن ناعم للقهوة التركية النقية"
           : "03 · PRECISION GRINDING · 100% PURE COFFEE";
-        hudDotEl.style.background = "#8C5E3C";
-        hudDotEl.style.boxShadow = "0 0 10px #8C5E3C";
+        hudDotEl.style.background = "var(--color-primary)";
+        hudDotEl.style.boxShadow = "none";
       } else if (y < secAnatomy + 60) {
         hudTextEl.textContent = isAr
           ? "04 · تعبئة الكيس الموكا المطفي"
           : "04 · MATTE MOCHA POUCH PRESENTATION";
-        hudDotEl.style.background = "#C5A059";
-        hudDotEl.style.boxShadow = "0 0 10px #C5A059";
+        hudDotEl.style.background = "var(--color-accent)";
+        hudDotEl.style.boxShadow = "none";
       } else if (y < secCollection + 60) {
         hudTextEl.textContent = isAr
           ? "05 · تفاصيل التغليف والهوية البصرية"
           : "05 · PACKAGING DIRECTION & GEOMETRIC RELIEF";
-        hudDotEl.style.background = "#A67B5B";
-        hudDotEl.style.boxShadow = "0 0 10px #A67B5B";
+        hudDotEl.style.background = "var(--color-primary)";
+        hudDotEl.style.boxShadow = "none";
       } else if (y < secRitual + 80) {
         hudTextEl.textContent = isAr
           ? "06 · استكشاف مجموعة التحميصات المختصة"
           : "06 · EXPLORING SMALL-BATCH ROASTERY COLLECTION";
-        hudDotEl.style.background = "#8C5836";
-        hudDotEl.style.boxShadow = "0 0 10px #8C5836";
+        hudDotEl.style.background = "var(--color-primary)";
+        hudDotEl.style.boxShadow = "none";
       } else if (y < secGallery + 60) {
         hudTextEl.textContent = isAr
           ? "07 · التسخين والصبّ من الكنكة النحاسية"
           : "07 · SIMMERING & POURING FROM HAMMERED COPPER KANAKA";
-        hudDotEl.style.background = "#F28530";
-        hudDotEl.style.boxShadow = "0 0 10px #F28530";
+        hudDotEl.style.background = "var(--color-primary)";
+        hudDotEl.style.boxShadow = "none";
       } else if (y < secFooter - 60) {
         hudTextEl.textContent = isAr
           ? "08 · اليوميات البصرية للمحمصة والمصدر"
           : "08 · ROASTERY & ORIGIN VISUAL JOURNAL";
-        hudDotEl.style.background = "#C98A52";
-        hudDotEl.style.boxShadow = "0 0 10px #C98A52";
+        hudDotEl.style.background = "var(--color-accent)";
+        hudDotEl.style.boxShadow = "none";
       } else {
         hudTextEl.textContent = isAr
           ? "09 · تُقدم طازجة على 93°م بجانبك"
           : "09 · SERVED FRESH · TURKISH COFFEE RITUAL";
-        hudDotEl.style.background = "#D49B63";
-        hudDotEl.style.boxShadow = "0 0 12px #D49B63";
+        hudDotEl.style.background = "var(--color-primary)";
+        hudDotEl.style.boxShadow = "none";
       }
     }
 
@@ -1817,8 +1830,8 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
       }
 
       drawCoffeeBag(ctx, bagX, bagY, bagScale, bagTilt, {
-        bagColor: "#261D18",
-        labelColor: "#DFD2BE",
+        bagColor: "var(--color-text)",
+        labelColor: "var(--color-surface)",
         code: "NO. 01",
         openTop,
         fillLevel: bagFillAmount,

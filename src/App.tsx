@@ -86,16 +86,6 @@ export default function App() {
       {/* Continuous 60fps Scroll-Driven Choreography Canvas */}
       <canvas id="choreography-canvas" ref={canvasRef} />
 
-      {/* Live Stage Telemetry Pill */}
-      <div className="stage-hud" id="stageHud">
-        <span className="stage-hud-dot" id="hudDot" />
-        <span id="hudText">
-          {lang === "ar"
-            ? "01 · بذرة بن خضراء متدلية من الغصن الحي"
-            : "01 · GREEN SEED DETACHING FROM COFFEE TREE BRANCH"}
-        </span>
-      </div>
-
       <Header
         lang={lang}
         onToggleLang={() => setLang((prev) => (prev === "en" ? "ar" : "en"))}

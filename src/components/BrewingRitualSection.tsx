@@ -6,7 +6,11 @@ export default function BrewingRitualSection({ lang }: { lang: Lang }) {
   return (
     <section id="brewing-ritual">
       <div>
-        <div className="eyebrow">{t.eyebrow}</div>
+        <div className="chapter-marker">
+          <span className="chapter-roman">VII</span>
+          <span className="chapter-rule" />
+          <span className="chapter-label">{t.eyebrow}</span>
+        </div>
         <h2 className="stage-title">
           {t.titleStart}
           <em>{t.titleEm}</em>
@@ -20,7 +24,7 @@ export default function BrewingRitualSection({ lang }: { lang: Lang }) {
               <div className="ritual-step-body">
                 <div className="ritual-step-head">
                   <strong>{step.title}</strong>
-                  <span className="ritual-badge">{step.badge}</span>
+                  <span className="ritual-time">{step.badge}</span>
                 </div>
                 <p>{step.desc}</p>
               </div>

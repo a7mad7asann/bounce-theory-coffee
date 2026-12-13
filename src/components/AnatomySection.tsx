@@ -8,8 +8,9 @@ export default function AnatomySection({ lang }: { lang: Lang }) {
       <div className="benefit-column">
         {t.cards.slice(0, 2).map((card, idx) => (
           <div className="benefit-card" data-benefit={idx} key={card.eyebrow}>
-            <div className="eyebrow" style={{ marginBottom: "0.4rem" }}>
-              {card.eyebrow}
+            <div className="benefit-card-top">
+              <span className="benefit-tag">{card.eyebrow}</span>
+              <span className="benefit-num">0{idx + 1}</span>
             </div>
             <h4>{card.title}</h4>
             <p>{card.desc}</p>
@@ -24,8 +25,9 @@ export default function AnatomySection({ lang }: { lang: Lang }) {
       <div className="benefit-column">
         {t.cards.slice(2, 4).map((card, idx) => (
           <div className="benefit-card" data-benefit={idx + 2} key={card.eyebrow}>
-            <div className="eyebrow" style={{ marginBottom: "0.4rem" }}>
-              {card.eyebrow}
+            <div className="benefit-card-top">
+              <span className="benefit-tag">{card.eyebrow}</span>
+              <span className="benefit-num">0{idx + 3}</span>
             </div>
             <h4>{card.title}</h4>
             <p>{card.desc}</p>
