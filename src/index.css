@@ -1,150 +1,82 @@
 @import 'tailwindcss';
 
 :root {
-  --cream: #F3EFE6;
-  --cream-dark: #E8E0D2;
-  --espresso: #30251F;
-  --charcoal: #1E1A17;
-  --caramel: #B77B4A;
-  --gold: #D49B63;
-  --beige: #D9CBB7;
-  --taupe: #81786C;
-  --sage: #5C724A;
+  /* Official Approved Palette */
+  --brand-mocha: #3B261D;
+  --brand-caramel: #8C5E3C;
+  --brand-antique-gold: #C5A059;
+  --brand-champagne: #EFE6D8;
+
+  /* Supporting Neutrals */
+  --brand-ivory: #F7F2EA;
+  --brand-espresso: #241710;
+  --brand-soft-mocha: #493126;
+  --brand-bronze: #A67B5B;
+
+  /* Semantic Tokens */
+  --surface-primary: var(--brand-mocha);
+  --surface-secondary: var(--brand-caramel);
+  --text-primary: var(--brand-champagne);
+  --accent-primary: var(--brand-antique-gold);
+
+  --line-dark: rgba(59, 38, 29, 0.16);
+  --line-light: rgba(239, 230, 216, 0.16);
+  --line-gold: rgba(197, 160, 89, 0.3);
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+  --shadow-luxe: 0 24px 64px rgba(36, 23, 16, 0.36);
 }
 
 @layer base {
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+  html {
+    scroll-behavior: smooth;
   }
 
   body {
-    background-color: var(--cream);
-    color: var(--espresso);
-    font-family: 'DM Sans', 'Cairo', -apple-system, BlinkMacSystemFont, sans-serif;
+    margin: 0;
+    background: var(--brand-mocha);
+    color: var(--brand-champagne);
+    font-family: 'DM Sans', 'IBM Plex Sans Arabic', sans-serif;
+    line-height: 1.65;
     overflow-x: hidden;
-    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
 
-  h1, h2, h3, h4, .font-serif {
-    font-family: 'Fraunces', 'Amiri', Georgia, serif;
-    font-variation-settings: 'SOFT' 80, 'WONK' 1;
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-serif {
+    font-family: 'Cormorant Garamond', 'IBM Plex Sans Arabic', Georgia, serif;
+  }
+
+  button {
+    cursor: pointer;
   }
 }
 
-/* Subtle tactile paper grain overlay */
+/* ==========================================================================
+   ATMOSPHERIC OVERLAYS & CHOREOGRAPHY
+   ========================================================================== */
 .grain-overlay {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 90;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  opacity: 0.032;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* Top Scroll Progress Hairline */
 .scroll-progress-bar {
   position: fixed;
-  top: 0;
-  left: 0;
+  inset: 0 auto auto 0;
   height: 3px;
-  width: 0%;
-  background: linear-gradient(90deg, var(--sage), var(--caramel), var(--espresso));
+  width: 0;
   z-index: 120;
+  background: linear-gradient(90deg, var(--brand-caramel), var(--brand-antique-gold));
+  box-shadow: 0 0 12px rgba(197, 160, 89, 0.45);
   transition: width 0.06s linear;
 }
 
-/* Header Navigation */
-.site-header {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: 100;
-  padding: 1.1rem 5vw;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: rgba(243, 239, 230, 0.85);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(48, 37, 31, 0.08);
-}
-
-.brand-mark {
-  font-family: 'Fraunces', Georgia, serif;
-  font-variation-settings: 'SOFT' 100, 'WONK' 1;
-  font-weight: 700;
-  font-size: 1.4rem;
-  letter-spacing: 0.12em;
-  color: var(--espresso);
-  text-decoration: none;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-}
-
-.brand-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--caramel);
-  display: inline-block;
-}
-
-nav.nav-links {
-  display: flex;
-  gap: 1.65rem;
-  align-items: center;
-}
-
-nav.nav-links a {
-  text-decoration: none;
-  color: var(--espresso);
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  opacity: 0.72;
-  transition: opacity 0.25s, color 0.25s;
-}
-
-nav.nav-links a:hover {
-  opacity: 1;
-  color: var(--caramel);
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.cart-trigger {
-  background: var(--espresso);
-  color: var(--cream);
-  border: none;
-  padding: 0.62rem 1.25rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  transition: transform 0.2s, background 0.25s;
-}
-
-.cart-trigger:hover {
-  background: var(--caramel);
-  transform: translateY(-1px);
-}
-
-/* Fixed Continuous Choreography Canvas Layer */
 #choreography-canvas {
   position: fixed;
   inset: 0;
@@ -154,77 +86,185 @@ nav.nav-links a:hover {
   z-index: 45;
 }
 
-/* Live Stage Telemetry HUD Badge */
 .stage-hud {
   position: fixed;
-  bottom: 1.65rem;
+  bottom: 1.4rem;
   left: 5vw;
   z-index: 80;
-  background: rgba(30, 26, 23, 0.92);
-  color: var(--cream);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  padding: 0.65rem 1.2rem;
-  border-radius: 999px;
+  max-width: 90vw;
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
+  padding: 0.65rem 1.05rem;
+  color: var(--brand-champagne);
+  background: rgba(36, 23, 16, 0.88);
+  border: 1px solid rgba(197, 160, 89, 0.34);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 12px 32px rgba(36, 23, 16, 0.35);
+  font: 600 0.62rem 'DM Sans', 'IBM Plex Sans Arabic', sans-serif;
+  letter-spacing: 0.13em;
   text-transform: uppercase;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
-  border: 1px solid rgba(217, 203, 183, 0.2);
-  max-width: 90vw;
 }
 
 .stage-hud-dot {
-  width: 8px;
-  height: 8px;
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
   border-radius: 50%;
-  background: #769656;
-  box-shadow: 0 0 10px #769656;
-  transition: background 0.4s, box-shadow 0.4s;
-  flex-shrink: 0;
+  background: var(--brand-antique-gold) !important;
+  box-shadow: 0 0 12px var(--brand-antique-gold) !important;
 }
 
-/* Story Sections Layout */
-section.story-stage {
-  min-height: 78vh;
-  padding: 4.5rem 5vw;
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
+/* ==========================================================================
+   HEADER NAVIGATION
+   ========================================================================== */
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  padding: 0.95rem 5vw;
+  display: flex;
   align-items: center;
-  gap: 2.5rem;
-  position: relative;
-  z-index: 20;
+  justify-content: space-between;
+  gap: 1.2rem;
+  color: var(--brand-champagne);
+  background: rgba(36, 23, 16, 0.86);
+  border-bottom: 1px solid rgba(197, 160, 89, 0.22);
+  backdrop-filter: blur(18px);
 }
 
-section.story-stage::after {
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--brand-champagne);
+  text-decoration: none;
+  font: 700 1.08rem 'Cormorant Garamond', 'IBM Plex Sans Arabic', serif;
+  letter-spacing: 0.16em;
+  white-space: nowrap;
+}
+
+.brand-dot {
+  width: 9px;
+  height: 9px;
+  border: 1.2px solid var(--brand-antique-gold);
+  transform: rotate(45deg);
+  display: inline-block;
+  box-shadow: inset 0 0 0 2px rgba(197, 160, 89, 0.2);
+}
+
+nav.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1.35rem;
+}
+
+nav.nav-links a {
+  position: relative;
+  color: rgba(239, 230, 216, 0.74);
+  text-decoration: none;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  padding: 0.25rem 0;
+  transition: color 0.22s ease;
+}
+
+nav.nav-links a::after {
   content: '';
   position: absolute;
-  left: 56.5%;
-  top: 4.5rem;
-  bottom: 4.5rem;
-  width: 1px;
-  background: rgba(48, 37, 31, 0.14);
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: var(--brand-antique-gold);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 0.25s var(--ease-luxe);
+}
+
+nav.nav-links a:hover {
+  color: var(--brand-champagne);
+}
+
+nav.nav-links a:hover::after {
+  transform: scaleX(1);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.lang-toggle,
+.cart-trigger {
+  color: var(--brand-champagne);
+  border: 1px solid rgba(239, 230, 216, 0.28);
+  background: transparent;
+  border-radius: 999px;
+  padding: 0.48rem 0.9rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  transition: all 0.22s var(--ease-luxe);
+}
+
+.cart-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background: var(--brand-antique-gold);
+  border-color: var(--brand-antique-gold);
+  color: var(--brand-espresso);
+  text-transform: uppercase;
+}
+
+.lang-toggle:hover {
+  border-color: var(--brand-antique-gold);
+  color: var(--brand-antique-gold);
+}
+
+.cart-trigger:hover {
+  background: var(--brand-champagne);
+  border-color: var(--brand-champagne);
+}
+
+/* ==========================================================================
+   STORYTELLING STAGES (01 ORIGIN — 04 PACKAGING)
+   ========================================================================== */
+section.story-stage {
+  min-height: 92vh;
+  padding: 8.5rem 8vw 6.5rem;
+  position: relative;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 5vw;
+  background: radial-gradient(circle at 80% 35%, rgba(140, 94, 60, 0.22), transparent 52%), var(--brand-mocha);
+  color: var(--brand-champagne);
+  overflow: hidden;
+}
+
+section.story-stage:nth-of-type(even) {
+  background: radial-gradient(circle at 18% 50%, rgba(197, 160, 89, 0.1), transparent 50%), var(--brand-ivory);
+  color: var(--brand-espresso);
+}
+
+section.story-stage::before,
+#anatomy::before,
+#brewing-ritual::before {
+  content: '';
+  position: absolute;
+  width: 34vw;
+  height: 34vw;
+  right: -13vw;
+  top: -13vw;
+  border: 1px solid rgba(197, 160, 89, 0.18);
+  transform: rotate(45deg);
   pointer-events: none;
-}
-
-section.story-stage.reverse {
-  grid-template-columns: 0.85fr 1.15fr;
-}
-
-section.story-stage.reverse::after {
-  left: 43.5%;
-}
-
-section.story-stage#origin {
-  padding-top: 6.5rem;
-  padding-bottom: 4.5rem;
-}
-
-section.story-stage#origin::after {
-  top: 7.5rem;
 }
 
 section.story-stage.reverse .stage-copy {
@@ -235,361 +275,379 @@ section.story-stage.reverse .stage-anchor-wrap {
   order: 1;
 }
 
+section.story-stage#origin {
+  padding-top: 10.5rem;
+  min-height: 100vh;
+}
+
 .stage-copy {
-  width: 100%;
-  max-width: 100%;
-  background: transparent;
-  padding: 1.75rem 0 1.85rem;
-  border-top: 1px solid rgba(48, 37, 31, 0.32);
-  border-bottom: 1px solid rgba(48, 37, 31, 0.16);
-  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+  max-width: 650px;
+  padding: 2.2rem 0;
+  border-top: 1px solid var(--brand-antique-gold);
+  border-bottom: 1px solid rgba(197, 160, 89, 0.25);
 }
 
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.2em;
+  gap: 0.65rem;
+  margin-bottom: 1.1rem;
+  color: var(--brand-antique-gold);
+  font: 700 0.68rem 'DM Sans', 'IBM Plex Sans Arabic', sans-serif;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  color: var(--caramel);
-  margin-bottom: 1rem;
 }
 
 .eyebrow::before {
   content: '';
-  width: 24px;
+  width: 28px;
   height: 1px;
-  background: var(--caramel);
+  background: currentColor;
 }
 
 .stage-title {
-  font-size: clamp(2.4rem, 4.4vw, 4.1rem);
-  font-weight: 600;
-  line-height: 1.04;
-  letter-spacing: -0.02em;
-  color: var(--espresso);
-  margin-bottom: 1.25rem;
+  margin: 0 0 1.25rem;
+  color: inherit;
+  font: 600 clamp(3.1rem, 6.2vw, 6.5rem) / 0.9 'Cormorant Garamond', 'IBM Plex Sans Arabic', serif;
+  letter-spacing: -0.03em;
 }
 
 .stage-title em {
   display: block;
+  color: var(--brand-antique-gold);
   font-style: italic;
-  color: var(--caramel);
   font-weight: 500;
 }
 
 .stage-desc {
+  max-width: 560px;
+  margin: 0 0 1.8rem;
+  color: rgba(239, 230, 216, 0.78);
   font-size: 1rem;
-  color: rgba(48, 37, 31, 0.82);
-  margin-bottom: 1.75rem;
-  line-height: 1.75;
+  line-height: 1.85;
 }
 
-.spec-pills {
+section.story-stage:nth-of-type(even) .stage-desc {
+  color: rgba(36, 23, 16, 0.76);
+}
+
+.stage-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.2rem;
+  margin: 1.6rem 0 2rem;
+  padding: 1.15rem 0;
+  border-top: 1px solid rgba(197, 160, 89, 0.28);
+  border-bottom: 1px solid rgba(197, 160, 89, 0.28);
+}
+
+.metric-box {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.65rem;
-  margin-bottom: 1.75rem;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-right: 0.75rem;
+  border-right: 1px solid rgba(197, 160, 89, 0.22);
 }
 
-.spec-pill {
-  padding: 0.45rem 0.9rem;
-  border-radius: 999px;
-  font-size: 0.74rem;
+.metric-box:last-child {
+  border-right: 0;
+}
+
+.metric-label {
+  color: var(--brand-bronze);
+  font-size: 0.62rem;
   font-weight: 600;
-  background: rgba(217, 203, 183, 0.45);
-  color: var(--espresso);
-  border: 1px solid rgba(48, 37, 31, 0.1);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.metric-value {
+  color: inherit;
+  font: 600 1.55rem 'Cormorant Garamond', 'IBM Plex Sans Arabic', serif;
 }
 
 .btn-primary {
   display: inline-flex;
   align-items: center;
   gap: 0.65rem;
-  background: var(--espresso);
-  color: var(--cream);
+  padding: 0.9rem 1.55rem;
+  border: 1px solid var(--brand-antique-gold);
+  background: var(--brand-antique-gold);
+  color: var(--brand-espresso);
   text-decoration: none;
-  border: none;
-  padding: 0.9rem 1.75rem;
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: 0.72rem;
+  font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.25s ease;
+  box-shadow: 0 10px 28px rgba(36, 23, 16, 0.22);
+  transition: transform 0.24s var(--ease-luxe), background 0.24s ease, box-shadow 0.24s ease;
 }
 
-.btn-primary:hover {
-  background: var(--caramel);
+.btn-primary:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(183, 123, 74, 0.28);
+  background: var(--brand-champagne);
+  border-color: var(--brand-champagne);
+  box-shadow: 0 14px 34px rgba(36, 23, 16, 0.3);
 }
 
-/* Visual Anchor Zones */
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Architectural Portals */
 .stage-anchor-wrap {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 400px;
-  position: relative;
+  min-height: 440px;
 }
 
-.anchor-portal {
-  width: min(370px, 84vw);
-  height: 440px;
-  border-radius: 999px 999px 2px 2px;
+.anchor-portal,
+.bag-showcase-dock,
+.ritual-stage-zone {
+  width: min(390px, 84vw);
+  height: 460px;
   position: relative;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: center;
-  background: radial-gradient(circle at 50% 42%, rgba(255, 252, 246, 0.7), rgba(232, 224, 210, 0.45) 75%, rgba(217, 203, 183, 0.42) 100%);
-  border: 1px solid rgba(183, 123, 74, 0.48);
-  outline: 1px solid rgba(183, 123, 74, 0.25);
-  outline-offset: 7px;
-  box-shadow: inset 0 14px 36px rgba(48, 37, 31, 0.08);
-  margin-bottom: 1.75rem;
-  transition: transform 0.4s ease;
+  padding: 1.4rem;
+  border: 1px solid rgba(197, 160, 89, 0.48);
+  outline: 1px solid rgba(197, 160, 89, 0.2);
+  outline-offset: 10px;
+  background: radial-gradient(circle at 50% 52%, rgba(197, 160, 89, 0.22), rgba(36, 23, 16, 0.45) 72%);
+  box-shadow: var(--shadow-luxe), inset 0 0 90px rgba(36, 23, 16, 0.42);
+  overflow: hidden;
 }
 
-.anchor-portal::before {
+.anchor-portal::after,
+.bag-showcase-dock::after,
+.ritual-stage-zone::after {
+  content: '';
   position: absolute;
-  top: 3.25rem;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 68%;
-  text-align: center;
-  font-family: 'IBM Plex Mono', 'Cairo', monospace;
-  font-size: 0.62rem;
+  inset: 13% 19%;
+  border: 1px solid rgba(197, 160, 89, 0.24);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.anchor-portal::before,
+.bag-showcase-dock::before,
+.ritual-stage-zone::before {
+  content: 'BRONZE HERITAGE · PURE TURKISH COFFEE';
+  position: absolute;
+  top: 2.1rem;
+  width: 72%;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid rgba(197, 160, 89, 0.32);
+  color: rgba(239, 230, 216, 0.78);
+  font-size: 0.54rem;
   font-weight: 600;
   letter-spacing: 0.18em;
-  color: rgba(48, 37, 31, 0.72);
-  border-bottom: 1px solid rgba(48, 37, 31, 0.18);
-  padding-bottom: 0.55rem;
-  white-space: nowrap;
-  z-index: 4;
-}
-
-.anchor-portal .portal-caption {
-  bottom: -2.4rem;
-  color: rgba(48, 37, 31, 0.75);
-  font-size: 0.66rem;
-  letter-spacing: 0.16em;
-  white-space: nowrap;
-}
-
-.origin-pedestal::before {
-  content: '2,150M · CLOUD FOREST CANOPY';
+  text-align: center;
 }
 
 .portal-caption {
-  position: absolute;
-  bottom: 1rem;
-  font-size: 0.68rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--taupe);
-  font-weight: 600;
+  position: relative;
+  z-index: 2;
+  padding: 0.45rem 0.9rem;
+  background: rgba(36, 23, 16, 0.72);
+  border: 1px solid rgba(197, 160, 89, 0.28);
+  backdrop-filter: blur(8px);
+  color: var(--brand-champagne);
+  font: 600 0.6rem 'DM Sans', 'IBM Plex Sans Arabic', sans-serif;
+  letter-spacing: 0.16em;
   text-align: center;
-  padding: 0 1rem;
-  z-index: 5;
+  text-transform: uppercase;
 }
 
 .roaster-machine {
-  background: radial-gradient(circle at 50% 48%, rgba(255, 248, 240, 0.75), rgba(235, 115, 38, 0.12) 72%, rgba(217, 203, 183, 0.4) 100%);
-}
-
-.roaster-machine::before {
-  content: '204°C · RADIANT DRUM CORE';
-  color: #B8521A;
-  border-bottom-color: rgba(217, 104, 39, 0.28);
+  background: radial-gradient(circle at 50% 55%, rgba(197, 160, 89, 0.34), rgba(59, 38, 29, 0.62) 68%);
 }
 
 .grinder-machine {
-  background: radial-gradient(circle at 50% 48%, rgba(255, 252, 246, 0.78), rgba(217, 203, 183, 0.36) 75%, rgba(48, 37, 31, 0.08) 100%);
-}
-
-.grinder-machine::before {
-  content: '64MM TITANIUM BURRS · 420μm';
+  background: radial-gradient(circle at 50% 55%, rgba(140, 94, 60, 0.34), rgba(36, 23, 16, 0.45) 68%);
 }
 
 .bag-station {
-  background: radial-gradient(circle at 50% 48%, rgba(255, 252, 246, 0.74), rgba(183, 123, 74, 0.14) 74%, rgba(217, 203, 183, 0.42) 100%);
+  background: radial-gradient(circle at 50% 55%, rgba(197, 160, 89, 0.24), rgba(59, 38, 29, 0.72) 68%);
 }
 
-.bag-station::before {
-  content: 'N₂ FLUSH · ONE-WAY CO₂ VALVE';
+#origin .anchor-portal {
+  background: radial-gradient(circle at 50% 55%, rgba(140, 94, 60, 0.36), rgba(36, 23, 16, 0.52) 68%);
 }
 
-/* Alternating Editorial Band Tones */
 #roaster,
 #packaging {
-  background: rgba(232, 224, 210, 0.42);
-  border-top: 1px solid rgba(48, 37, 31, 0.08);
-  border-bottom: 1px solid rgba(48, 37, 31, 0.08);
+  background: var(--brand-ivory);
+  color: var(--brand-espresso);
 }
 
-#origin .stage-copy { border-top-color: var(--sage); }
-#origin .eyebrow { color: var(--sage); }
-#origin .eyebrow::before { background: var(--sage); }
+/* Roast Profile & Seal Checklist */
+.roast-profile-card {
+  padding: 1.15rem 1.25rem;
+  background: rgba(59, 38, 29, 0.05);
+  border: 1px solid var(--line-dark);
+}
 
-#roaster .stage-copy { border-top-color: #C2581E; }
-#roaster .eyebrow { color: #C2581E; }
-#roaster .eyebrow::before { background: #C2581E; }
+.roast-profile-head,
+.roast-phases {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: var(--brand-caramel);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
 
-#grinder .stage-copy { border-top-color: var(--espresso); }
+.roast-curve-track {
+  height: 5px;
+  margin: 0.9rem 0;
+  background: rgba(59, 38, 29, 0.14);
+}
 
-#packaging .stage-copy { border-top-color: var(--caramel); }
+.roast-curve-fill {
+  width: 86%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--brand-caramel), var(--brand-antique-gold));
+}
 
-/* Stage 5: Bag Anatomy & Benefits Section */
+.seal-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 0 0;
+  border-top: 1px solid var(--line-dark);
+}
+
+.seal-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--line-dark);
+  font-size: 0.86rem;
+  font-weight: 500;
+}
+
+.seal-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--brand-antique-gold);
+}
+
+/* ==========================================================================
+   STAGE 05: BAG BENEFITS / ANATOMY
+   ========================================================================== */
 #anatomy {
-  min-height: auto;
-  padding: 4rem 5vw;
+  min-height: 78vh;
+  padding: 7.5rem 8vw;
   position: relative;
   z-index: 20;
   display: grid;
-  grid-template-columns: 1fr 1.05fr 1fr;
+  grid-template-columns: 1fr 1.1fr 1fr;
   align-items: center;
-  gap: 2rem;
+  gap: 2.5rem;
+  background: linear-gradient(155deg, var(--brand-caramel) 0%, #6f472b 50%, var(--brand-soft-mocha) 100%);
+  color: var(--brand-champagne);
+  overflow: hidden;
 }
 
 .benefit-column {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 1.35rem;
 }
 
 .benefit-card {
-  background: transparent;
-  border: none;
-  border-top: 1px solid rgba(48, 37, 31, 0.18);
-  border-radius: 0;
-  padding: 1.15rem 0.25rem;
-  box-shadow: none;
-  transition: transform 0.35s ease, border-color 0.35s ease, padding-left 0.35s ease;
+  padding: 1.4rem 1.5rem;
+  background: rgba(36, 23, 16, 0.68);
+  border: 1px solid rgba(197, 160, 89, 0.24);
+  backdrop-filter: blur(10px);
+  transition: transform 0.3s var(--ease-luxe), border-color 0.3s ease, background 0.3s ease;
 }
 
-.benefit-card.active-callout {
-  border-top: 2px solid var(--caramel);
-  transform: none;
-  padding-left: 0.75rem;
-  box-shadow: none;
-  background: rgba(183, 123, 74, 0.06);
+.benefit-card:hover,
+.benefit-card.active {
+  transform: translateY(-3px);
+  border-color: var(--brand-antique-gold);
+  background: rgba(36, 23, 16, 0.86);
 }
 
 .benefit-card h4 {
-  font-size: 1.35rem;
-  margin-bottom: 0.4rem;
-  color: var(--espresso);
+  margin: 0.2rem 0 0.45rem;
+  color: var(--brand-champagne);
+  font-size: 1.55rem;
+  line-height: 1.08;
 }
 
 .benefit-card p {
-  font-size: 0.86rem;
-  color: rgba(48, 37, 31, 0.78);
+  margin: 0;
+  color: rgba(239, 230, 216, 0.78);
+  font-size: 0.84rem;
   line-height: 1.6;
 }
 
 .bag-showcase-dock {
-  width: min(370px, 84vw);
-  height: 440px;
-  margin: 0 auto 1.75rem;
-  border-radius: 999px 999px 2px 2px;
-  border: 1px solid rgba(183, 123, 74, 0.48);
-  outline: 1px solid rgba(183, 123, 74, 0.25);
-  outline-offset: 7px;
-  box-shadow: inset 0 14px 36px rgba(48, 37, 31, 0.08);
-  background: radial-gradient(circle at 50% 42%, rgba(255, 252, 246, 0.72), rgba(232, 224, 210, 0.45) 75%, rgba(217, 203, 183, 0.42) 100%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  padding-bottom: 1.5rem;
-  position: relative;
+  margin: auto;
+  background: radial-gradient(circle at 50% 58%, rgba(197, 160, 89, 0.28), rgba(36, 23, 16, 0.74) 72%);
 }
 
-.bag-showcase-dock::before {
-  content: 'SPECIFICATION · 4-LAYER BARRIER';
-  position: absolute;
-  top: 3.25rem;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 68%;
-  text-align: center;
-  font-family: 'IBM Plex Mono', 'Cairo', monospace;
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  color: rgba(48, 37, 31, 0.72);
-  border-bottom: 1px solid rgba(48, 37, 31, 0.18);
-  padding-bottom: 0.55rem;
-  white-space: nowrap;
-}
-
-.bag-showcase-dock .portal-caption {
-  bottom: -2.4rem;
-  color: rgba(48, 37, 31, 0.75);
-  font-size: 0.66rem;
-  letter-spacing: 0.16em;
-  white-space: nowrap;
-}
-
-.bag-showcase-dock::after {
-  content: none;
-}
-
-/* Stage 6: Products Slider Section */
+/* ==========================================================================
+   STAGE 06: PRODUCT COLLECTION
+   ========================================================================== */
 #collection {
-  padding: 4rem 5vw 3rem;
+  padding: 7.5rem 8vw 6.5rem;
   position: relative;
   z-index: 20;
-  background: linear-gradient(180deg, rgba(232, 224, 210, 0.48), rgba(243, 239, 230, 0.96));
-  border-top: 1px solid rgba(48, 37, 31, 0.08);
+  background: var(--brand-mocha);
+  color: var(--brand-champagne);
 }
 
-.collection-header {
+.collection-header,
+.gallery-header {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
   align-items: flex-end;
+  justify-content: space-between;
   gap: 1.5rem;
   margin-bottom: 3rem;
 }
 
 .slider-controls {
   display: flex;
-  gap: 0.75rem;
+  gap: 0.65rem;
 }
 
 .slider-btn {
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(239, 230, 216, 0.32);
+  background: rgba(36, 23, 16, 0.45);
+  color: var(--brand-champagne);
   border-radius: 50%;
-  border: 1px solid rgba(48, 37, 31, 0.22);
-  background: var(--cream);
-  color: var(--espresso);
-  font-size: 1.1rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s ease;
+  transition: all 0.22s ease;
 }
 
 .slider-btn:hover {
-  background: var(--espresso);
-  color: var(--cream);
+  border-color: var(--brand-antique-gold);
+  color: var(--brand-antique-gold);
+  background: var(--brand-espresso);
 }
 
 .products-track {
   display: grid;
-  grid-template-columns: repeat(4, minmax(260px, 1fr));
-  gap: 1.75rem;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(275px, 295px);
+  gap: 1.35rem;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
+  padding-bottom: 0.5rem;
   scrollbar-width: none;
-  padding-bottom: 1rem;
 }
 
 .products-track::-webkit-scrollbar {
@@ -597,236 +655,313 @@ section.story-stage.reverse .stage-anchor-wrap {
 }
 
 .product-card {
-  scroll-snap-align: start;
-  background: #FAF7F1;
-  border: 1px solid rgba(48, 37, 31, 0.14);
-  border-radius: 6px;
-  padding: 1.4rem;
+  min-height: 470px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: transform 0.25s ease, border-color 0.25s ease;
-  position: relative;
+  padding: 1.25rem;
+  scroll-snap-align: start;
+  background: linear-gradient(180deg, var(--brand-espresso) 0%, #1c120c 100%);
+  border: 1px solid rgba(197, 160, 89, 0.24);
+  color: var(--brand-champagne);
+  box-shadow: 0 18px 42px rgba(20, 12, 8, 0.35);
+  transition: transform 0.32s var(--ease-luxe), border-color 0.32s ease;
 }
 
 .product-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--espresso);
+  transform: translateY(-6px);
+  border-color: var(--brand-antique-gold);
 }
 
 .product-card.hero-slot {
-  border: 1.5px solid var(--caramel);
-  background: #FFFDF8;
+  border-color: var(--brand-antique-gold);
 }
 
 .product-visual-slot {
-  height: 230px;
-  border-radius: 4px;
-  background: radial-gradient(circle at 50% 60%, rgba(217, 203, 183, 0.45), rgba(243, 239, 230, 0.2));
-  border-bottom: 1px solid rgba(48, 37, 31, 0.08);
-  margin-bottom: 1.25rem;
+  height: 235px;
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  position: relative;
+  margin-bottom: 1.25rem;
   overflow: hidden;
+  border: 1px solid rgba(197, 160, 89, 0.14);
+  background: radial-gradient(circle at 50% 55%, rgba(140, 94, 60, 0.42), rgba(36, 23, 16, 0.45) 70%);
 }
 
 .slot-badge {
   position: absolute;
-  top: 0.75rem;
-  left: 0.75rem;
-  font-size: 0.65rem;
+  top: 0.7rem;
+  left: 0.7rem;
+  padding: 0.28rem 0.6rem;
+  color: var(--brand-espresso);
+  background: var(--brand-antique-gold);
+  font-size: 0.56rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  padding: 0.3rem 0.65rem;
-  border-radius: 999px;
-  background: var(--espresso);
-  color: var(--cream);
 }
 
 .product-meta {
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  color: var(--caramel);
+  color: var(--brand-bronze);
+  font-size: 0.62rem;
   font-weight: 700;
-  margin-bottom: 0.35rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .product-name {
-  font-size: 1.55rem;
-  font-weight: 600;
-  color: var(--espresso);
-  margin-bottom: 0.45rem;
+  margin: 0.4rem 0 0.5rem;
+  color: var(--brand-champagne);
+  font-size: 1.65rem;
+  line-height: 1.05;
 }
 
 .product-notes {
-  font-size: 0.84rem;
-  color: var(--taupe);
-  margin-bottom: 1.25rem;
+  margin: 0;
+  color: rgba(239, 230, 216, 0.68);
+  font-size: 0.82rem;
+  line-height: 1.55;
 }
 
 .product-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.65rem;
   padding-top: 1rem;
-  border-top: 1px solid rgba(48, 37, 31, 0.08);
+  margin-top: 1rem;
+  border-top: 1px solid rgba(239, 230, 216, 0.12);
 }
 
 .product-price {
-  font-family: 'Fraunces', Georgia, serif;
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--espresso);
+  color: var(--brand-champagne);
+  font: 600 1.02rem 'Cormorant Garamond', 'IBM Plex Sans Arabic', serif;
 }
 
 .add-btn {
-  background: var(--espresso);
-  color: var(--cream);
-  border: none;
-  padding: 0.55rem 1.1rem;
-  border-radius: 999px;
-  font-size: 0.74rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--brand-antique-gold);
+  background: transparent;
+  color: var(--brand-champagne);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  cursor: pointer;
-  transition: background 0.2s;
+  white-space: nowrap;
+  transition: all 0.2s ease;
 }
 
-.add-btn:hover {
-  background: var(--caramel);
+.add-btn:hover:not(:disabled) {
+  background: var(--brand-antique-gold);
+  color: var(--brand-espresso);
 }
 
-/* Stage 6.5: Editorial Roastery Gallery */
-#gallery {
-  padding: 4rem 5vw;
+.add-btn:disabled {
+  opacity: 0.55;
+  border-color: rgba(239, 230, 216, 0.24);
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   STAGE 07: BREWING RITUAL
+   ========================================================================== */
+#brewing-ritual {
+  min-height: 92vh;
+  padding: 7.5rem 8vw;
   position: relative;
   z-index: 20;
-  background: var(--cream);
-  border-top: 1px solid rgba(48, 37, 31, 0.08);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 5vw;
+  background: linear-gradient(160deg, var(--brand-soft-mocha) 0%, var(--brand-mocha) 55%, var(--brand-espresso) 100%);
+  color: var(--brand-champagne);
+  overflow: hidden;
 }
 
-.gallery-header {
+#brewing-ritual .stage-desc {
+  color: rgba(239, 230, 216, 0.78);
+}
+
+.ritual-steps {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 0.9rem;
+  margin-top: 2rem;
+}
+
+.ritual-step {
+  display: flex;
+  gap: 1.1rem;
+  padding: 1.15rem 1.25rem;
+  background: rgba(36, 23, 16, 0.52);
+  border: 1px solid rgba(197, 160, 89, 0.2);
+  transition: border-color 0.28s ease, background 0.28s ease, transform 0.28s var(--ease-luxe);
+}
+
+.ritual-step.active,
+.ritual-step:hover {
+  border-color: var(--brand-antique-gold);
+  background: rgba(36, 23, 16, 0.85);
+  transform: translateX(4px);
+}
+
+.step-num {
+  color: var(--brand-antique-gold);
+  font: 600 1.45rem 'Cormorant Garamond', serif;
+  line-height: 1.1;
+}
+
+.ritual-step-body {
+  flex: 1;
+}
+
+.ritual-step-head {
+  display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  gap: 1.5rem;
-  margin-bottom: 2.5rem;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.ritual-step-body strong {
+  font-family: 'Cormorant Garamond', 'IBM Plex Sans Arabic', serif;
+  font-size: 1.32rem;
+  color: var(--brand-champagne);
+}
+
+.ritual-step-body p {
+  margin: 0.3rem 0 0;
+  color: rgba(239, 230, 216, 0.74);
+  font-size: 0.84rem;
+}
+
+.ritual-badge {
+  color: var(--brand-antique-gold);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ritual-stage-zone {
+  margin: auto;
+  background: radial-gradient(circle at 50% 58%, rgba(197, 160, 89, 0.3), rgba(36, 23, 16, 0.62) 70%);
+}
+
+/* ==========================================================================
+   STAGE 08: GALLERY & LIGHTBOX
+   ========================================================================== */
+#gallery {
+  padding: 7.5rem 8vw;
+  position: relative;
+  z-index: 20;
+  background: var(--brand-ivory);
+  color: var(--brand-espresso);
 }
 
 .gallery-filters {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: 0.55rem;
 }
 
 .filter-pill {
-  padding: 0.52rem 1.15rem;
-  border-radius: 999px;
-  border: 1px solid rgba(48, 37, 31, 0.18);
+  padding: 0.52rem 1rem;
+  border: 1px solid var(--line-dark);
   background: transparent;
-  color: var(--espresso);
-  font-size: 0.74rem;
+  color: var(--brand-espresso);
+  font-size: 0.65rem;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  cursor: pointer;
-  transition: all 0.25s ease;
+  transition: all 0.22s ease;
 }
 
-.filter-pill:hover,
-.filter-pill.active {
-  background: var(--espresso);
-  color: var(--cream);
-  border-color: var(--espresso);
+.filter-pill.active,
+.filter-pill:hover {
+  background: var(--brand-mocha);
+  border-color: var(--brand-mocha);
+  color: var(--brand-champagne);
 }
 
 .gallery-grid {
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  gap: 1.5rem;
+  gap: 1.15rem;
 }
 
 .gallery-item {
   position: relative;
-  border-radius: 24px;
+  height: 320px;
   overflow: hidden;
-  height: 310px;
+  grid-column: span 4;
   cursor: pointer;
-  background: #261D18;
-  border: 1px solid rgba(48, 37, 31, 0.1);
-  box-shadow: 0 16px 38px rgba(48, 37, 31, 0.08);
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+  background: var(--brand-espresso);
+  border: 1px solid rgba(59, 38, 29, 0.14);
 }
 
-.gallery-item.span-7 { grid-column: span 7; }
-.gallery-item.span-5 { grid-column: span 5; }
-.gallery-item.span-4 { grid-column: span 4; }
+.gallery-item.span-7 {
+  grid-column: span 7;
+}
 
-.gallery-item:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 24px 50px rgba(48, 37, 31, 0.16);
+.gallery-item.span-5 {
+  grid-column: span 5;
 }
 
 .gallery-item img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-  display: block;
+  filter: sepia(0.14) contrast(1.04) brightness(0.92);
+  transition: transform 0.7s var(--ease-luxe), filter 0.5s ease;
 }
 
 .gallery-item:hover img {
   transform: scale(1.06);
+  filter: sepia(0.08) contrast(1.06) brightness(0.98);
 }
 
 .gallery-caption {
   position: absolute;
   inset: 0;
-  padding: 1.5rem;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  background: linear-gradient(180deg, rgba(23, 18, 15, 0.05) 35%, rgba(23, 18, 15, 0.86) 100%);
-  color: var(--cream);
-  transition: opacity 0.3s ease;
+  padding: 1.35rem;
+  background: linear-gradient(transparent 32%, rgba(36, 23, 16, 0.92));
+  color: var(--brand-champagne);
 }
 
 .gallery-tag {
-  font-size: 0.65rem;
+  color: var(--brand-antique-gold);
+  font-size: 0.6rem;
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
-  color: var(--gold);
-  margin-bottom: 0.3rem;
 }
 
 .gallery-caption h4 {
-  font-size: 1.45rem;
-  font-weight: 600;
-  line-height: 1.15;
+  margin: 0.32rem 0 0;
+  font-size: 1.5rem;
+  line-height: 1.05;
 }
 
-/* Gallery Lightbox Modal */
 .lightbox-modal {
   position: fixed;
   inset: 0;
-  z-index: 200;
-  background: rgba(18, 14, 12, 0.9);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  z-index: 220;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 2rem;
+  background: rgba(24, 15, 10, 0.94);
+  backdrop-filter: blur(10px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.28s ease;
 }
 
 .lightbox-modal.open {
@@ -835,239 +970,128 @@ section.story-stage.reverse .stage-anchor-wrap {
 }
 
 .lightbox-content {
-  max-width: 880px;
-  width: 100%;
-  background: #231B17;
-  border-radius: 28px;
-  overflow: hidden;
-  border: 1px solid rgba(217, 203, 183, 0.2);
-  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.5);
+  width: min(880px, 100%);
   position: relative;
+  overflow: hidden;
+  background: var(--brand-espresso);
+  color: var(--brand-champagne);
+  border: 1px solid rgba(197, 160, 89, 0.42);
+  box-shadow: var(--shadow-luxe);
 }
 
 .lightbox-content img {
+  display: block;
   width: 100%;
   max-height: 62vh;
   object-fit: cover;
-  display: block;
 }
 
 .lightbox-info {
-  padding: 1.5rem 2rem;
-  color: var(--cream);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
+  padding: 1.4rem 1.65rem;
 }
 
 .lightbox-close {
   position: absolute;
-  top: 1rem;
-  right: 1rem;
-  width: 42px;
-  height: 42px;
+  top: 0.9rem;
+  right: 0.9rem;
+  z-index: 2;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(239, 230, 216, 0.35);
   border-radius: 50%;
-  border: none;
-  background: rgba(23, 18, 15, 0.8);
-  color: var(--cream);
-  font-size: 1.2rem;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: rgba(36, 23, 16, 0.85);
+  color: var(--brand-champagne);
 }
 
-/* Stage 7: Post-Products Brewing Ritual */
-#brewing-ritual {
-  min-height: 92vh;
-  padding: 4rem 5vw 4.5rem;
-  position: relative;
-  z-index: 20;
-  display: grid;
-  grid-template-columns: 1fr 1.1fr;
-  align-items: center;
-  gap: 2.5rem;
-  background: linear-gradient(180deg, var(--cream), #EBE2D3);
-}
-
-.ritual-steps {
-  display: flex;
-  flex-direction: column;
-  gap: 1.1rem;
-  margin-top: 2rem;
-}
-
-.ritual-step {
-  display: flex;
-  align-items: flex-start;
-  gap: 1rem;
-  padding: 1rem 0.25rem;
-  border-radius: 0;
-  background: transparent;
-  border: none;
-  border-top: 1px solid rgba(48, 37, 31, 0.15);
-  transition: all 0.35s ease;
-}
-
-.ritual-step.active {
-  background: rgba(183, 123, 74, 0.08);
-  border-top: 2px solid var(--caramel);
-  box-shadow: none;
-  padding-left: 0.75rem;
-  transform: none;
-}
-
-.step-num {
-  font-family: 'Fraunces', Georgia, serif;
-  font-size: 1.35rem;
-  font-weight: 700;
-  color: var(--caramel);
-  min-width: 28px;
-}
-
-.ritual-stage-zone {
-  width: min(400px, 88vw);
-  height: 440px;
-  margin: 0 auto 1.75rem;
-  border-radius: 999px 999px 2px 2px;
-  background: radial-gradient(circle at 50% 62%, rgba(242, 133, 48, 0.18), rgba(232, 224, 210, 0.45) 75%, rgba(217, 203, 183, 0.42) 100%);
-  border: 1px solid rgba(183, 123, 74, 0.48);
-  outline: 1px solid rgba(183, 123, 74, 0.25);
-  outline-offset: 7px;
-  box-shadow: inset 0 14px 36px rgba(48, 37, 31, 0.08);
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 1.5rem;
-}
-
-.ritual-stage-zone::before {
-  content: '93°C · COPPER KANAKA HEARTH';
-  position: absolute;
-  top: 3.25rem;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 68%;
-  text-align: center;
-  font-family: 'IBM Plex Mono', 'Cairo', monospace;
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  color: #9E5929;
-  border-bottom: 1px solid rgba(183, 123, 74, 0.28);
-  padding-bottom: 0.55rem;
-  white-space: nowrap;
-}
-
-.ritual-stage-zone .portal-caption {
-  bottom: -2.4rem;
-  color: rgba(48, 37, 31, 0.75);
-  font-size: 0.66rem;
-  letter-spacing: 0.16em;
-  white-space: nowrap;
-}
-
-.ritual-stage-zone::after {
-  content: none;
-}
-
-/* Stage 8: Footer */
+/* ==========================================================================
+   FOOTER & CART DRAWER
+   ========================================================================== */
 footer#contact {
-  background: var(--charcoal);
-  color: var(--cream);
-  padding: 4.5rem 5vw 2.5rem;
   position: relative;
   z-index: 20;
-  overflow: hidden;
+  padding: 7.5rem 8vw 2.5rem;
+  background: radial-gradient(circle at 85% 20%, rgba(140, 94, 60, 0.16), transparent 50%), var(--brand-espresso);
+  color: var(--brand-champagne);
 }
 
 .footer-hero-row {
   display: grid;
-  grid-template-columns: 1.35fr 0.85fr;
+  grid-template-columns: 1.25fr 0.75fr;
   align-items: center;
-  gap: 3rem;
-  padding-bottom: 4.5rem;
-  border-bottom: 1px solid rgba(217, 203, 183, 0.15);
+  gap: 4rem;
+  padding-bottom: 5rem;
+  border-bottom: 1px solid rgba(239, 230, 216, 0.16);
 }
 
 .footer-title {
-  font-size: clamp(2.8rem, 5.2vw, 5rem);
-  line-height: 1.02;
-  font-weight: 600;
-  color: var(--cream);
-  margin-bottom: 1.25rem;
+  margin: 0 0 1.25rem;
+  font: 600 clamp(3rem, 5.8vw, 6.2rem) / 0.9 'Cormorant Garamond', 'IBM Plex Sans Arabic', serif;
 }
 
 .footer-title span {
-  color: var(--gold);
+  display: block;
+  color: var(--brand-antique-gold);
   font-style: italic;
 }
 
 .footer-subtitle {
-  color: rgba(243, 239, 230, 0.74);
-  max-width: 500px;
-  font-size: 1rem;
-  margin-bottom: 2rem;
+  max-width: 540px;
+  margin: 0 0 2.1rem;
+  color: rgba(239, 230, 216, 0.74);
 }
 
 .footer-cup-dock {
-  height: 300px;
-  border-radius: 28px;
-  background: radial-gradient(circle at 50% 65%, rgba(212, 155, 99, 0.2), rgba(255, 255, 255, 0.02) 70%);
-  border: 1px solid rgba(217, 203, 183, 0.15);
+  height: 310px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  padding-bottom: 1.25rem;
-  position: relative;
+  padding-bottom: 1.4rem;
+  border: 1px solid rgba(197, 160, 89, 0.3);
+  background: radial-gradient(circle, rgba(197, 160, 89, 0.2), transparent 68%);
 }
 
 .coaster-ring {
-  width: 150px;
-  height: 34px;
+  width: 155px;
+  height: 36px;
+  margin-bottom: 0.7rem;
+  border: 1px solid var(--brand-antique-gold);
   border-radius: 50%;
-  border: 1.5px solid rgba(212, 155, 99, 0.45);
-  background: radial-gradient(ellipse at center, rgba(212, 155, 99, 0.18), transparent 70%);
-  margin-bottom: 0.65rem;
 }
 
 .footer-bottom {
-  padding-top: 2.25rem;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;
-  gap: 1.5rem;
-  font-size: 0.8rem;
-  color: rgba(243, 239, 230, 0.58);
+  align-items: flex-start;
+  gap: 1.25rem;
+  padding: 1.75rem 0 0.5rem;
+  color: rgba(239, 230, 216, 0.6);
+  font-size: 0.75rem;
 }
 
 .footer-links {
   display: flex;
-  gap: 1.75rem;
+  flex-wrap: wrap;
+  gap: 1.5rem;
 }
 
 .footer-links a {
-  color: rgba(243, 239, 230, 0.74);
+  color: rgba(239, 230, 216, 0.78);
   text-decoration: none;
-  transition: color 0.2s;
+  transition: color 0.2s ease;
 }
 
 .footer-links a:hover {
-  color: var(--gold);
+  color: var(--brand-antique-gold);
 }
 
-/* Slide-Out Cart Drawer */
 .cart-drawer-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(20, 16, 14, 0.55);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
   z-index: 150;
+  background: rgba(24, 15, 10, 0.7);
+  backdrop-filter: blur(4px);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.3s ease;
@@ -1080,20 +1104,18 @@ footer#contact {
 
 .cart-drawer {
   position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: min(420px, 92vw);
-  background: var(--cream);
-  color: var(--espresso);
+  inset: 0 0 0 auto;
   z-index: 160;
-  padding: 2rem;
+  width: min(420px, 92vw);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  padding: 2rem;
+  background: var(--brand-ivory);
+  color: var(--brand-espresso);
   transform: translateX(100%);
-  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
-  box-shadow: -20px 0 60px rgba(0, 0, 0, 0.22);
+  transition: transform 0.38s var(--ease-luxe);
+  box-shadow: -20px 0 60px rgba(36, 23, 16, 0.35);
 }
 
 .cart-drawer.open {
@@ -1106,164 +1128,17 @@ footer#contact {
   margin: 1.5rem 0;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.85rem;
 }
 
 .cart-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 0.9rem 1rem;
-  background: #FAF7F1;
-  border-radius: 14px;
-  border: 1px solid rgba(48, 37, 31, 0.08);
-}
-
-/* Section UI Micro-Components — Editorial Ledger Style */
-.stage-metrics {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
-  margin-bottom: 1.75rem;
-  padding: 0.9rem 0;
-  border-top: 1px solid rgba(48, 37, 31, 0.14);
-  border-bottom: 1px solid rgba(48, 37, 31, 0.14);
-}
-
-.metric-box {
-  background: transparent;
-  border: none;
-  border-right: 1px solid rgba(48, 37, 31, 0.12);
-  border-radius: 0;
-  padding: 0 0.75rem 0 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-.metric-box:last-child {
-  border-right: none;
-}
-
-.metric-label {
-  font-size: 0.64rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--taupe);
-}
-
-.metric-value {
-  font-family: 'Fraunces', Georgia, serif;
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--espresso);
-  line-height: 1.05;
-}
-
-.roast-profile-card {
-  background: transparent;
-  border: none;
-  border-top: 1px solid rgba(48, 37, 31, 0.16);
-  border-bottom: 1px solid rgba(48, 37, 31, 0.16);
-  border-radius: 0;
-  padding: 0.9rem 0;
-  margin-bottom: 0.5rem;
-}
-
-.roast-profile-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: #B8521A;
-  margin-bottom: 0.55rem;
-}
-
-.roast-curve-track {
-  height: 4px;
-  border-radius: 0;
-  background: rgba(48, 37, 31, 0.12);
-  overflow: hidden;
-  margin-bottom: 0.55rem;
-}
-
-.roast-curve-fill {
-  width: 86%;
-  height: 100%;
-  border-radius: 0;
-  background: linear-gradient(90deg, var(--sage), var(--gold), #E87326);
-}
-
-.roast-phases {
-  display: flex;
-  justify-content: space-between;
-  font-size: 0.7rem;
-  font-weight: 600;
-  color: rgba(48, 37, 31, 0.74);
-}
-
-.seal-checklist {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  border-top: 1px solid rgba(48, 37, 31, 0.15);
-}
-
-.seal-checklist li {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--espresso);
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid rgba(48, 37, 31, 0.12);
-  padding: 0.68rem 0;
-  border-radius: 0;
-}
-
-.seal-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--caramel);
-  box-shadow: 0 0 8px rgba(183, 123, 74, 0.55);
-  flex-shrink: 0;
-}
-
-.ritual-step-body {
-  flex: 1;
-}
-
-.ritual-step-body p {
-  font-size: 0.84rem;
-  color: var(--taupe);
-  margin-top: 0.2rem;
-}
-
-.ritual-step-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.ritual-badge {
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--caramel);
-  background: rgba(183, 123, 74, 0.12);
-  padding: 0.22rem 0.55rem;
-  border-radius: 999px;
-  white-space: nowrap;
+  gap: 0.8rem;
+  padding: 0.95rem;
+  border: 1px solid var(--line-dark);
+  background: #ffffff;
 }
 
 .cart-item-actions {
@@ -1276,110 +1151,56 @@ footer#contact {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  background: var(--cream);
-  border: 1px solid rgba(48, 37, 31, 0.14);
-  border-radius: 999px;
   padding: 0.15rem 0.45rem;
-  font-size: 0.82rem;
-  font-weight: 600;
+  border: 1px solid var(--line-dark);
+  border-radius: 999px;
 }
 
-.qty-stepper button {
+.qty-stepper button,
+.cart-remove-btn {
+  border: 0;
   background: none;
-  border: none;
-  color: var(--espresso);
-  cursor: pointer;
-  font-size: 0.95rem;
-  line-height: 1;
-  padding: 0.15rem 0.25rem;
+  color: var(--brand-caramel);
 }
 
 .cart-remove-btn {
-  background: none;
-  border: none;
-  color: var(--caramel);
-  cursor: pointer;
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-size: 0.72rem;
 }
 
-.stage-hud,
-.eyebrow,
-.portal-caption,
-.metric-label,
-.roast-profile-head,
-.ritual-badge,
-.slot-badge {
-  font-family: 'IBM Plex Mono', 'Cairo', monospace;
+/* ==========================================================================
+   RTL & RESPONSIVE RULES
+   ========================================================================== */
+[dir='rtl'] .eyebrow {
+  letter-spacing: 0.03em;
 }
 
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
+[dir='rtl'] .metric-box {
+  padding-right: 0;
+  padding-left: 0.75rem;
+  border-right: 0;
+  border-left: 1px solid rgba(197, 160, 89, 0.22);
 }
 
-.lang-toggle {
-  background: transparent;
-  color: var(--espresso);
-  border: 1px solid rgba(48, 37, 31, 0.24);
-  padding: 0.55rem 0.95rem;
-  border-radius: 999px;
-  font-family: 'IBM Plex Mono', 'Cairo', sans-serif;
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  cursor: pointer;
-  transition: all 0.2s ease;
+[dir='rtl'] .metric-box:last-child {
+  border-left: 0;
 }
 
-.lang-toggle:hover {
-  background: var(--espresso);
-  color: var(--cream);
-}
-
-[dir="rtl"] .metric-box {
-  border-right: none;
-  border-left: 1px solid rgba(48, 37, 31, 0.12);
-  padding: 0 0 0 0.75rem;
-}
-
-[dir="rtl"] .metric-box:last-child {
-  border-left: none;
-}
-
-[dir="rtl"] .benefit-card.active-callout,
-[dir="rtl"] .ritual-step.active {
-  padding-left: 0.25rem;
-  padding-right: 0.75rem;
-}
-
-[dir="rtl"] .eyebrow,
-[dir="rtl"] .portal-caption,
-[dir="rtl"] .stage-hud {
-  letter-spacing: 0.02em;
-}
-
-[dir="rtl"] section.story-stage::after {
-  left: auto;
-  right: 56.5%;
-}
-
-[dir="rtl"] section.story-stage.reverse::after {
-  left: auto;
-  right: 43.5%;
+[dir='rtl'] .ritual-step.active,
+[dir='rtl'] .ritual-step:hover {
+  transform: translateX(-4px);
 }
 
 @media (max-width: 980px) {
-  section.story-stage::after {
+  nav.nav-links {
     display: none;
   }
+
   section.story-stage,
   #anatomy,
   #brewing-ritual,
   .footer-hero-row {
     grid-template-columns: 1fr;
-    gap: 2.25rem;
+    gap: 2.5rem;
   }
 
   section.story-stage.reverse .stage-copy,
@@ -1388,24 +1209,601 @@ footer#contact {
   }
 
   .products-track {
-    grid-template-columns: repeat(4, 82vw);
+    grid-auto-columns: 82vw;
   }
 
+  .gallery-item,
   .gallery-item.span-7,
-  .gallery-item.span-5,
-  .gallery-item.span-4 {
+  .gallery-item.span-5 {
     grid-column: span 12;
     height: 260px;
   }
+}
 
-  nav.nav-links {
-    display: none;
+@media (max-width: 560px) {
+  .site-header {
+    padding: 0.8rem 4vw;
   }
 
-  .stage-anchor-wrap,
+  .brand-mark {
+    font-size: 0.82rem;
+    letter-spacing: 0.1em;
+  }
+
+  .lang-toggle,
+  .cart-trigger {
+    padding: 0.4rem 0.65rem;
+    font-size: 0.64rem;
+  }
+
+  section.story-stage,
+  #anatomy,
+  #brewing-ritual,
+  #collection,
+  #gallery,
+  footer#contact {
+    padding-left: 6vw;
+    padding-right: 6vw;
+  }
+
+  .stage-title {
+    font-size: clamp(2.8rem, 13.5vw, 4.6rem);
+  }
+
+  .stage-metrics {
+    gap: 0.55rem;
+  }
+
+  .metric-value {
+    font-size: 1.25rem;
+  }
+
+  .anchor-portal,
   .bag-showcase-dock,
   .ritual-stage-zone {
-    min-height: 360px;
-    height: 380px;
+    height: 360px;
   }
+
+  .footer-links {
+    gap: 0.85rem;
+  }
+
+  .ritual-step-head {
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+}
+
+/* ==========================================================================
+   ATELIER LAYOUT — same palette, new composition language
+   ========================================================================== */
+body { background: var(--brand-espresso); }
+
+.site-header {
+  height: 82px;
+  padding: 0 6vw;
+  background: var(--brand-espresso);
+  color: var(--brand-champagne);
+  box-shadow: none;
+}
+
+.site-header::before { color: var(--brand-antique-gold); }
+.brand-mark { color: var(--brand-champagne); font-size: 1.35rem; }
+nav.nav-links a { color: rgba(239, 230, 216, 0.72); }
+nav.nav-links a:hover { color: var(--brand-antique-gold); }
+.lang-toggle, .cart-trigger { color: var(--brand-champagne); }
+.lang-toggle:hover, .cart-trigger:hover { color: var(--brand-antique-gold); }
+.cart-trigger { background: var(--brand-caramel); color: var(--brand-champagne); }
+
+section.story-stage {
+  min-height: 100vh;
+  padding: 12rem 8vw 8rem;
+  grid-template-columns: 0.88fr 1.12fr;
+  gap: 7vw;
+  background: var(--brand-mocha);
+  color: var(--brand-champagne);
+}
+
+#origin, #packaging { background: var(--brand-mocha); color: var(--brand-champagne); }
+#roaster, #grinder { background: var(--brand-ivory); color: var(--brand-espresso); }
+#roaster .stage-desc, #grinder .stage-desc { color: rgba(36, 23, 16, 0.68); }
+#roaster .stage-title em, #grinder .stage-title em { color: var(--brand-caramel); }
+#origin .stage-title em, #packaging .stage-title em { color: var(--brand-antique-gold); }
+
+.stage-copy { max-width: 590px; padding: 0; }
+.stage-title { font-size: clamp(4rem, 8vw, 8.5rem); line-height: 0.78; }
+.stage-desc { max-width: 460px; color: rgba(239, 230, 216, 0.7); }
+.stage-metrics { max-width: 470px; margin-top: 2.6rem; }
+#roaster .metric-box, #grinder .metric-box { border-color: rgba(36, 23, 16, 0.16); }
+#roaster .metric-label, #grinder .metric-label { color: var(--brand-bronze); }
+
+.stage-anchor-wrap { min-height: 540px; }
+.anchor-portal, .bag-showcase-dock, .ritual-stage-zone {
+  width: min(480px, 88vw);
+  height: 540px;
+  background: var(--brand-soft-mocha);
+  box-shadow: 28px 28px 0 var(--brand-caramel);
+}
+
+#roaster .anchor-portal, #grinder .anchor-portal {
+  background: var(--brand-champagne);
+  box-shadow: 28px 28px 0 var(--brand-antique-gold);
+}
+
+#anatomy {
+  min-height: 88vh;
+  padding: 9rem 8vw;
+  grid-template-columns: 1fr 0.8fr 1fr;
+  background: var(--brand-ivory);
+  color: var(--brand-espresso);
+}
+
+#anatomy::after {
+  content: 'PURE / TURKISH / COFFEE';
+  position: absolute;
+  right: 8vw;
+  top: 3.5rem;
+  color: var(--brand-bronze);
+  font: 600 0.58rem 'DM Sans', sans-serif;
+  letter-spacing: 0.3em;
+}
+
+.benefit-card { border-color: rgba(36, 23, 16, 0.17); }
+.benefit-card h4 { color: var(--brand-espresso); }
+.benefit-card p { color: rgba(36, 23, 16, 0.66); }
+.bag-showcase-dock { background: var(--brand-mocha); box-shadow: 22px 22px 0 var(--brand-caramel); }
+
+#collection {
+  padding: 9rem 8vw;
+  background: var(--brand-mocha);
+  color: var(--brand-champagne);
+}
+#collection .stage-title { color: var(--brand-champagne); }
+#collection .stage-title em { color: var(--brand-antique-gold); }
+.product-card {
+  min-height: 510px;
+  background: var(--brand-champagne);
+  color: var(--brand-espresso);
+  box-shadow: none;
+  padding: 1.5rem;
+}
+.product-card:hover { transform: translateY(-8px); box-shadow: 0 20px 0 rgba(197, 160, 89, 0.7); }
+.product-visual-slot { background: var(--brand-soft-mocha); }
+.product-name { color: var(--brand-espresso); font-size: 2rem; }
+.product-notes { color: rgba(36, 23, 16, 0.62); }
+.product-footer { border-color: rgba(36, 23, 16, 0.14); }
+.product-price { color: var(--brand-caramel); }
+.add-btn { background: var(--brand-mocha); color: var(--brand-champagne); }
+.add-btn:hover:not(:disabled) { background: var(--brand-caramel); color: var(--brand-champagne); }
+
+#gallery {
+  padding: 9rem 8vw;
+  background: var(--brand-champagne);
+  color: var(--brand-espresso);
+}
+.gallery-item { box-shadow: none; }
+.gallery-item:nth-child(2n) { transform: translateY(2.5rem); }
+.gallery-item:nth-child(2n):hover { transform: translateY(2rem); }
+.filter-pill { color: var(--brand-espresso); background: transparent; }
+.filter-pill.active, .filter-pill:hover { background: var(--brand-caramel); color: var(--brand-champagne); }
+
+#brewing-ritual {
+  min-height: 100vh;
+  padding: 9rem 8vw;
+  background: var(--brand-caramel);
+}
+#brewing-ritual .ritual-stage-zone { background: var(--brand-mocha); box-shadow: 24px 24px 0 var(--brand-antique-gold); }
+
+footer#contact { padding: 9rem 8vw 2.5rem; background: var(--brand-espresso); }
+.footer-title { font-size: clamp(4rem, 8vw, 8rem); }
+
+@media (max-width: 980px) {
+  section.story-stage { padding: 10rem 7vw 7rem; }
+  .stage-title { font-size: clamp(4rem, 13vw, 7rem); }
+  #anatomy, #collection, #gallery, #brewing-ritual, footer#contact { padding-left: 7vw; padding-right: 7vw; }
+  .gallery-item:nth-child(2n), .gallery-item:nth-child(2n):hover { transform: none; }
+}
+
+@media (max-width: 560px) {
+  .site-header { height: 68px; padding: 0 5vw; }
+  .brand-mark { color: var(--brand-champagne); font-size: 0.75rem; }
+  section.story-stage { padding: 9rem 6vw 6rem; }
+  .stage-title { font-size: clamp(3.7rem, 17vw, 5.5rem); }
+  .anchor-portal, .bag-showcase-dock, .ritual-stage-zone { height: 370px; box-shadow: 12px 12px 0 var(--brand-caramel); }
+  #roaster .anchor-portal, #grinder .anchor-portal { box-shadow: 12px 12px 0 var(--brand-antique-gold); }
+  #anatomy::after { display: none; }
+  .product-card { min-height: 450px; }
+  #brewing-ritual .ritual-stage-zone { box-shadow: 12px 12px 0 var(--brand-antique-gold); }
+}
+
+/* Final UI polish: open surfaces, larger navigation, clearer icon controls. */
+.site-header {
+  border-bottom: 0;
+  box-shadow: 0 10px 26px rgba(36, 23, 16, 0.04);
+}
+
+.brand-mark {
+  font-size: 1.42rem;
+  letter-spacing: 0.1em;
+}
+
+nav.nav-links { gap: 1.45rem; }
+nav.nav-links a {
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+}
+
+.header-actions { gap: 0.9rem; }
+.lang-toggle,
+.cart-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  border: 0;
+  padding: 0.6rem 0.25rem;
+  background: transparent;
+  color: var(--ui-ink);
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+}
+
+.cart-trigger {
+  padding: 0.62rem 0.2rem;
+  background: transparent;
+  color: var(--ui-ink);
+}
+
+.cart-trigger:hover,
+.lang-toggle:hover { background: transparent; color: var(--brand-caramel); }
+
+.header-icon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.cart-trigger .header-icon { width: 22px; height: 22px; }
+
+.stage-copy,
+.stage-metrics,
+.metric-box,
+.roast-profile-card,
+.seal-checklist,
+.seal-checklist li,
+.ritual-step,
+.product-footer,
+.footer-hero-row {
+  border-top: 0;
+  border-bottom: 0;
+}
+
+section.story-stage::before,
+#anatomy::before,
+#brewing-ritual::before { display: none; }
+
+/* Remove decorative section rules while keeping the section structure intact. */
+.stage-copy { border: 0 !important; }
+.eyebrow::before { display: none; }
+.stage-hud { display: none; }
+
+.stage-copy { padding-top: 0; }
+.stage-metrics { padding: 0.4rem 0; }
+.metric-box { border-right: 0; }
+.stage-hud {
+  border: 0;
+  box-shadow: 0 12px 30px rgba(36, 23, 16, 0.2);
+}
+
+.anchor-portal,
+.bag-showcase-dock,
+.ritual-stage-zone {
+  border: 0;
+  box-shadow: 14px 14px 0 rgba(140, 94, 60, 0.12), inset 0 0 80px rgba(36, 23, 16, 0.3);
+}
+
+.product-card,
+.gallery-item,
+.lightbox-content,
+.cart-item {
+  border: 0;
+}
+
+.product-card { box-shadow: 12px 12px 0 rgba(59, 38, 29, 0.1); }
+.product-card:hover { box-shadow: 12px 18px 0 rgba(59, 38, 29, 0.14); }
+.filter-pill,
+.slider-btn,
+.add-btn { border: 0; }
+
+@media (max-width: 560px) {
+  .brand-mark { max-width: 60vw; overflow: visible; font-size: 0.72rem; letter-spacing: 0.035em; white-space: nowrap; }
+  nav.nav-links { display: none; }
+  .lang-toggle,
+  .cart-trigger { padding: 0.45rem 0.15rem; font-size: 0.72rem; }
+  .cart-trigger span:first-of-type { display: none; }
+  .cart-trigger { width: 30px; justify-content: center; }
+  .cart-trigger #cartCount { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* ==========================================================================
+   EDITORIAL UI REFRAME
+   A separate visual layer keeps the choreography and interaction selectors
+   untouched while giving the interface a new art-directed composition.
+   ========================================================================== */
+:root {
+  --ui-paper: #F7F2EA;
+  --ui-ink: #241710;
+  --ui-brown: #3B261D;
+  --ui-rule: rgba(36, 23, 16, 0.18);
+  --ui-gold-rule: rgba(197, 160, 89, 0.46);
+}
+
+body {
+  background: var(--ui-paper);
+  color: var(--ui-ink);
+}
+
+.site-header {
+  height: 76px;
+  padding: 0 4.5vw;
+  background: var(--ui-paper);
+  color: var(--ui-ink);
+  border-bottom: 1px solid var(--ui-rule);
+  box-shadow: 0 8px 30px rgba(36, 23, 16, 0.06);
+}
+
+.site-header::before {
+  content: 'TURKISH COFFEE / CAIRO';
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  transform: translateX(-50%);
+  color: var(--brand-bronze);
+  font: 600 0.48rem 'DM Sans', sans-serif;
+  letter-spacing: 0.25em;
+}
+
+.brand-mark {
+  margin-top: 8px;
+  color: var(--ui-ink);
+  font-size: 1.24rem;
+  letter-spacing: 0.12em;
+}
+
+.brand-dot {
+  width: 11px;
+  height: 11px;
+  background: var(--brand-antique-gold);
+  border: 0;
+  box-shadow: none;
+}
+
+nav.nav-links { margin-top: 8px; gap: 1.1rem; }
+nav.nav-links a {
+  color: rgba(36, 23, 16, 0.64);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+}
+nav.nav-links a:hover { color: var(--ui-ink); }
+
+.lang-toggle,
+.cart-trigger {
+  margin-top: 8px;
+  border-radius: 0;
+  padding: 0.58rem 0.82rem;
+}
+
+.lang-toggle {
+  border-color: var(--ui-rule);
+  color: var(--ui-ink);
+}
+
+.cart-trigger {
+  background: var(--ui-brown);
+  border-color: var(--ui-brown);
+  color: var(--brand-champagne);
+}
+
+.scroll-progress-bar { background: var(--brand-antique-gold); box-shadow: none; }
+
+section.story-stage {
+  min-height: 94vh;
+  padding: 10rem 9vw 7rem;
+  grid-template-columns: minmax(0, 1.08fr) minmax(360px, 0.92fr);
+  gap: 8vw;
+  background: var(--ui-paper);
+  color: var(--ui-ink);
+}
+
+section.story-stage::before {
+  width: 42vw;
+  height: 42vw;
+  right: -18vw;
+  top: 20%;
+  border-color: rgba(140, 94, 60, 0.16);
+}
+
+#origin,
+#grinder {
+  background: var(--ui-paper);
+  color: var(--ui-ink);
+}
+
+#roaster,
+#packaging {
+  background: var(--ui-brown);
+  color: var(--brand-champagne);
+}
+
+#roaster .stage-desc,
+#packaging .stage-desc { color: rgba(239, 230, 216, 0.74); }
+#roaster .metric-value,
+#packaging .metric-value { color: var(--brand-champagne); }
+
+.stage-copy {
+  max-width: 680px;
+  padding: 2.2rem 0 2.5rem;
+  border-top: 1px solid var(--brand-antique-gold);
+  border-bottom: 0;
+}
+
+.stage-title {
+  max-width: 730px;
+  margin-bottom: 1.65rem;
+  font-size: clamp(3.4rem, 7.2vw, 7.6rem);
+  line-height: 0.84;
+  letter-spacing: -0.045em;
+}
+
+.stage-title em { color: var(--brand-caramel); }
+#roaster .stage-title em,
+#packaging .stage-title em { color: var(--brand-antique-gold); }
+
+.stage-desc {
+  max-width: 500px;
+  font-size: 0.92rem;
+  line-height: 1.9;
+  color: rgba(36, 23, 16, 0.68);
+}
+
+.eyebrow { margin-bottom: 1.25rem; font-size: 0.61rem; letter-spacing: 0.24em; }
+.eyebrow::before { width: 40px; background: currentColor; }
+
+.stage-metrics {
+  max-width: 590px;
+  margin: 2.1rem 0 2.2rem;
+  border-color: var(--ui-rule);
+}
+
+.metric-box { border-color: var(--ui-rule); }
+.metric-label { font-size: 0.58rem; letter-spacing: 0.18em; }
+.metric-value { font-size: 1.7rem; }
+
+.btn-primary {
+  border-radius: 0;
+  padding: 0.95rem 1.35rem;
+  letter-spacing: 0.13em;
+  box-shadow: 5px 5px 0 rgba(140, 94, 60, 0.23);
+}
+.btn-primary:hover { box-shadow: 2px 2px 0 rgba(140, 94, 60, 0.23); }
+
+.stage-anchor-wrap { min-height: 480px; }
+.anchor-portal,
+.bag-showcase-dock,
+.ritual-stage-zone {
+  width: min(410px, 86vw);
+  height: 500px;
+  border-radius: 0;
+  outline: 0;
+  border: 1px solid var(--ui-gold-rule);
+  background: var(--ui-brown);
+  box-shadow: 14px 14px 0 rgba(140, 94, 60, 0.15), inset 0 0 80px rgba(36, 23, 16, 0.34);
+}
+
+#roaster .anchor-portal,
+#packaging .anchor-portal { background: var(--brand-soft-mocha); }
+.anchor-portal::before,
+.bag-showcase-dock::before,
+.ritual-stage-zone::before { top: 1.8rem; color: rgba(239, 230, 216, 0.66); }
+.anchor-portal::after,
+.bag-showcase-dock::after,
+.ritual-stage-zone::after { inset: 10% 15%; border-color: rgba(197, 160, 89, 0.2); }
+
+#anatomy {
+  padding: 8rem 9vw;
+  grid-template-columns: 0.9fr 1.2fr 0.9fr;
+  gap: 4vw;
+  background: var(--brand-caramel);
+}
+
+.benefit-card { padding: 1.5rem 0; border-top-color: rgba(239, 230, 216, 0.3); }
+.benefit-card h4 { font-size: 1.85rem; }
+
+#collection {
+  padding: 8rem 9vw 7rem;
+  background: var(--ui-paper);
+  color: var(--ui-ink);
+  border-top: 1px solid var(--ui-rule);
+}
+
+#collection .stage-title { color: var(--ui-ink); }
+#collection .stage-title em { color: var(--brand-caramel); }
+.collection-header { margin-bottom: 3.5rem; }
+.slider-btn { border-radius: 0; border-color: var(--ui-rule); color: var(--ui-ink); }
+.slider-btn:hover { background: var(--ui-brown); color: var(--brand-champagne); }
+
+.product-card {
+  min-height: 490px;
+  border-radius: 0;
+  padding: 1.25rem;
+  background: var(--brand-espresso);
+  border-color: rgba(197, 160, 89, 0.28);
+  box-shadow: 10px 10px 0 rgba(59, 38, 29, 0.08);
+}
+
+.product-card:hover { transform: translateY(-8px); box-shadow: 10px 18px 0 rgba(59, 38, 29, 0.13); }
+.product-visual-slot { border-radius: 0; height: 260px; background: var(--brand-soft-mocha); }
+.product-name { font-size: 1.9rem; }
+.add-btn { border-radius: 0; }
+
+#brewing-ritual {
+  padding: 8rem 9vw;
+  background: var(--brand-soft-mocha);
+}
+
+#gallery {
+  padding: 8rem 9vw;
+  background: var(--ui-paper);
+}
+
+.gallery-item { border-radius: 0; height: 330px; box-shadow: 8px 8px 0 rgba(59, 38, 29, 0.1); }
+.gallery-caption { padding: 1.5rem; }
+.gallery-caption h4 { font-size: 1.7rem; }
+.filter-pill { border-radius: 0; }
+
+footer#contact { padding: 8rem 9vw 2rem; }
+.footer-title { font-size: clamp(3.8rem, 7vw, 7.2rem); }
+.footer-cup-dock { border-radius: 0; box-shadow: 12px 12px 0 rgba(140, 94, 60, 0.18); }
+
+.cart-drawer { border-left: 1px solid var(--brand-antique-gold); }
+.cart-item { border-radius: 0; }
+
+@media (max-width: 980px) {
+  .site-header::before { display: none; }
+  section.story-stage { padding: 9rem 7vw 6rem; grid-template-columns: 1fr; gap: 3rem; }
+  .stage-title { font-size: clamp(3.8rem, 11vw, 6.5rem); }
+  .stage-anchor-wrap { min-height: 420px; }
+  .anchor-portal, .bag-showcase-dock, .ritual-stage-zone { height: 420px; }
+  #anatomy, #brewing-ritual { padding: 7rem 7vw; }
+  #collection, #gallery, footer#contact { padding-left: 7vw; padding-right: 7vw; }
+}
+
+@media (max-width: 560px) {
+  .site-header { height: 64px; padding: 0 5vw; }
+  .brand-mark { margin-top: 0; font-size: 0.98rem; }
+  .lang-toggle, .cart-trigger { margin-top: 0; padding: 0.48rem 0.65rem; }
+  .cart-trigger span:first-child { display: none; }
+  section.story-stage { padding: 8rem 6vw 5rem; }
+  .stage-title { font-size: clamp(3.2rem, 16vw, 5.3rem); }
+  .stage-desc { font-size: 0.9rem; }
+  .stage-metrics { gap: 0.45rem; }
+  .metric-value { font-size: 1.35rem; }
+  .anchor-portal, .bag-showcase-dock, .ritual-stage-zone { width: 86vw; height: 360px; box-shadow: 7px 7px 0 rgba(140, 94, 60, 0.15); }
+  #anatomy, #brewing-ritual, #collection, #gallery, footer#contact { padding: 5.5rem 6vw; }
+  .product-card { min-height: 440px; }
+  .gallery-item { height: 250px; }
+  .stage-hud { left: 4vw; bottom: 1rem; font-size: 0.55rem; }
 }

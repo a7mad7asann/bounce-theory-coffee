@@ -12,6 +12,7 @@ import OriginSection from "./components/OriginSection";
 import PackagingSection from "./components/PackagingSection";
 import RoasterSection from "./components/RoasterSection";
 import type { CartItem } from "./data/catalog";
+import { BRAND_CONFIG } from "./data/catalog";
 import type { Lang } from "./data/translations";
 
 export default function App() {
@@ -58,12 +59,20 @@ export default function App() {
 
   const checkoutWhatsApp = () => {
     if (cart.length === 0) return;
+    const brandName = lang === "ar" ? BRAND_CONFIG.nameAr : BRAND_CONFIG.nameEn;
+    const currency = lang === "ar" ? BRAND_CONFIG.currencyAr : BRAND_CONFIG.currency;
     const lines = cart
-      .map((i) => `• ${i.name} (x${i.qty}) — $${(i.price * i.qty).toFixed(2)}`)
+      .map((i) => `• ${i.name} (x${i.qty}) — ${i.price.toFixed(2)} ${currency}`)
       .join("%0A");
     const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0).toFixed(2);
-    const msg = `Hello BOUNCE THEORY! I would like to order:%0A${lines}%0A%0ATotal: $${total}`;
-    window.open(`https://wa.me/?text=${msg}`, "_blank");
+    const msg =
+      lang === "ar"
+        ? `مرحباً ${brandName}، أود طلب:%0A${lines}%0A%0Aالإجمالي: ${total} ${currency}`
+        : `Hello ${brandName}. I would like to order:%0A${lines}%0A%0ATotal: ${total} ${currency}`;
+    const base = BRAND_CONFIG.whatsappNumber
+      ? `https://wa.me/${BRAND_CONFIG.whatsappNumber}`
+      : "https://wa.me/";
+    window.open(`${base}?text=${msg}`, "_blank");
   };
 
   const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);

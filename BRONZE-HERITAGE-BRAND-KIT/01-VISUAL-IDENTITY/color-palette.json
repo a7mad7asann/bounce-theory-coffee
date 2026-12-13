@@ -1,0 +1,10 @@
+{
+  "official": {
+    "deepMochaBrown": "#3B261D",
+    "warmCaramel": "#8C5E3C",
+    "antiqueGold": "#C5A059",
+    "champagneCream": "#EFE6D8"
+  },
+  "supporting": { "warmIvory": "#F7F2EA", "darkEspresso": "#241710", "softMochaSurface": "#493126", "mutedBronze": "#A67B5B" },
+  "distribution": { "deepMochaBrown": "55%", "ivoryOrCream": "20%", "warmCaramel": "15%", "goldAndDetails": "10%" }
+}

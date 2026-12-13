@@ -1,4 +1,4 @@
-import type { CartItem } from "../data/catalog";
+import { BRAND_CONFIG, type CartItem } from "../data/catalog";
 import { TRANSLATIONS, type Lang } from "../data/translations";
 
 interface CartDrawerProps {
@@ -23,6 +23,7 @@ export default function CartDrawer({
   onCheckoutWhatsApp,
 }: CartDrawerProps) {
   const t = TRANSLATIONS[lang].cart;
+  const currency = lang === "ar" ? BRAND_CONFIG.currencyAr : BRAND_CONFIG.currency;
 
   return (
     <>
@@ -43,10 +44,10 @@ export default function CartDrawer({
               justifyContent: "space-between",
               alignItems: "center",
               paddingBottom: "1rem",
-              borderBottom: "1px solid rgba(48,37,31,0.1)",
+              borderBottom: "1px solid var(--line-dark)",
             }}
           >
-            <h3 style={{ fontSize: "1.75rem" }}>{t.title}</h3>
+            <h3 style={{ fontSize: "1.75rem", color: "var(--brand-espresso)" }}>{t.title}</h3>
             <button
               type="button"
               id="closeCartBtn"
@@ -55,7 +56,7 @@ export default function CartDrawer({
                 border: "none",
                 fontSize: "1.4rem",
                 cursor: "pointer",
-                color: "var(--espresso)",
+                color: "var(--brand-espresso)",
               }}
               aria-label="Close Cart"
               onClick={onClose}
@@ -67,7 +68,7 @@ export default function CartDrawer({
             {cart.length === 0 ? (
               <p
                 style={{
-                  color: "var(--taupe)",
+                  color: "var(--brand-bronze)",
                   fontSize: "0.9rem",
                   textAlign: "center",
                   marginTop: "3rem",
@@ -80,8 +81,9 @@ export default function CartDrawer({
                 <div className="cart-item" key={item.name}>
                   <div>
                     <div style={{ fontWeight: 600, fontSize: "0.92rem" }}>{item.name}</div>
-                    <div style={{ fontSize: "0.78rem", color: "var(--taupe)" }}>
-                      ${item.price.toFixed(2)} {t.each} · ${(item.price * item.qty).toFixed(2)}
+                    <div style={{ fontSize: "0.78rem", color: "var(--brand-bronze)" }}>
+                      {item.price.toFixed(2)} {currency} {t.each} ·{" "}
+                      {(item.price * item.qty).toFixed(2)} {currency}
                     </div>
                   </div>
                   <div className="cart-item-actions">
@@ -118,7 +120,7 @@ export default function CartDrawer({
         <div
           style={{
             paddingTop: "1.25rem",
-            borderTop: "1px solid rgba(48,37,31,0.12)",
+            borderTop: "1px solid var(--line-dark)",
           }}
         >
           <div
@@ -127,16 +129,20 @@ export default function CartDrawer({
               justifyContent: "space-between",
               marginBottom: "1rem",
               fontWeight: 700,
+              color: "var(--brand-espresso)",
             }}
           >
             <span>{t.total}</span>
-            <span id="cartTotal">${totalPrice.toFixed(2)}</span>
+            <span id="cartTotal">
+              {totalPrice.toFixed(2)} {currency}
+            </span>
           </div>
           <button
             type="button"
             className="btn-primary"
             style={{ width: "100%", justifyContent: "center" }}
             onClick={onCheckoutWhatsApp}
+            disabled={cart.length === 0}
           >
             {t.checkout}
           </button>

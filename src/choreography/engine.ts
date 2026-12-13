@@ -329,29 +329,29 @@ export function drawCoffeeBag(
   ctx.roundRect(-40, -32, 80, 98, 8);
   ctx.fill();
 
-  ctx.fillStyle = "#261D18";
-  ctx.font = '700 8px "Plus Jakarta Sans", sans-serif';
+  ctx.fillStyle = "#241710";
+  ctx.font = '700 5.5px "DM Sans", sans-serif';
   ctx.textAlign = "center";
-  ctx.fillText("BOUNCE THEORY", 0, -14);
+  ctx.fillText("[BRAND NAME PENDING]", 0, -14);
 
-  ctx.fillStyle = "#B77B4A";
+  ctx.fillStyle = "#8C5E3C";
   ctx.font = '700 13px "Cormorant Garamond", serif';
   ctx.fillText(code, 0, 8);
 
-  ctx.fillStyle = "rgba(38, 29, 24, 0.65)";
-  ctx.font = '600 6.5px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText("SPECIALTY ROAST · 250G", 0, 26);
+  ctx.fillStyle = "rgba(36, 23, 16, 0.72)";
+  ctx.font = '600 5.8px "DM Sans", sans-serif';
+  ctx.fillText("PURE TURKISH COFFEE", 0, 26);
 
-  ctx.strokeStyle = "#B77B4A";
+  ctx.strokeStyle = "#C5A059";
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(-24, 38);
   ctx.lineTo(24, 38);
   ctx.stroke();
 
-  ctx.fillStyle = "#261D18";
-  ctx.font = '600 6px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText("WHOLE BEAN & GROUND", 0, 52);
+  ctx.fillStyle = "#241710";
+  ctx.font = '600 5.4px "DM Sans", sans-serif';
+  ctx.fillText("100% COFFEE · NO ADDITIVES", 0, 52);
 
   ctx.restore();
 }
@@ -1541,28 +1541,28 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
         hudDotEl.style.boxShadow = "0 0 10px #769656";
       } else if (y < secGrinder + 60) {
         hudTextEl.textContent = isAr
-          ? "02 · تحميص وكرمَلة على 204°م في الأسطوانة"
-          : "02 · CARAMELIZING AT 204°C IN CAST-IRON DRUM";
-        hudDotEl.style.background = "#E87326";
-        hudDotEl.style.boxShadow = "0 0 10px #E87326";
+          ? "02 · رحلة التحميص · التفاصيل قيد الاعتماد"
+          : "02 · ROASTING JOURNEY · DETAILS PENDING";
+        hudDotEl.style.background = "#C5A059";
+        hudDotEl.style.boxShadow = "0 0 10px #C5A059";
       } else if (y < secPack + 60) {
         hudTextEl.textContent = isAr
-          ? "03 · طحن دقيق عبر تروس التيتانيوم 64مم"
-          : "03 · MILLING THROUGH 64MM TITANIUM BURRS";
-        hudDotEl.style.background = "#B77B4A";
-        hudDotEl.style.boxShadow = "0 0 10px #B77B4A";
+          ? "03 · طحن ناعم للقهوة التركية النقية"
+          : "03 · PRECISION GRINDING · 100% PURE COFFEE";
+        hudDotEl.style.background = "#8C5E3C";
+        hudDotEl.style.boxShadow = "0 0 10px #8C5E3C";
       } else if (y < secAnatomy + 60) {
         hudTextEl.textContent = isAr
-          ? "04 · تعبئة الكيس المميز وتفريغه بالنيتروجين"
-          : "04 · NITROGEN-FLUSHED SIGNATURE POUCH FILLING";
-        hudDotEl.style.background = "#C98A52";
-        hudDotEl.style.boxShadow = "0 0 10px #C98A52";
+          ? "04 · تعبئة الكيس الموكا المطفي"
+          : "04 · MATTE MOCHA POUCH PRESENTATION";
+        hudDotEl.style.background = "#C5A059";
+        hudDotEl.style.boxShadow = "0 0 10px #C5A059";
       } else if (y < secCollection + 60) {
         hudTextEl.textContent = isAr
-          ? "05 · استعراض طبقات الحفظ وصمام الغاز"
-          : "05 · INSPECTING TRIPLE-LAYER BAG ARCHITECTURE";
-        hudDotEl.style.background = "#5C724A";
-        hudDotEl.style.boxShadow = "0 0 10px #5C724A";
+          ? "05 · تفاصيل التغليف والهوية البصرية"
+          : "05 · PACKAGING DIRECTION & GEOMETRIC RELIEF";
+        hudDotEl.style.background = "#A67B5B";
+        hudDotEl.style.boxShadow = "0 0 10px #A67B5B";
       } else if (y < secRitual + 80) {
         hudTextEl.textContent = isAr
           ? "06 · استكشاف مجموعة التحميصات المختصة"
@@ -1584,7 +1584,7 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
       } else {
         hudTextEl.textContent = isAr
           ? "09 · تُقدم طازجة على 93°م بجانبك"
-          : "09 · SERVED FRESH AT 93°C BESIDE YOU";
+          : "09 · SERVED FRESH · TURKISH COFFEE RITUAL";
         hudDotEl.style.background = "#D49B63";
         hudDotEl.style.boxShadow = "0 0 12px #D49B63";
       }

@@ -1,0 +1,102 @@
+/**
+ * BRONZE HERITAGE — CENTRALIZED DESIGN TOKENS
+ * Official Brand Identity System
+ * Do not scatter hardcoded color or typography values across components.
+ */
+
+:root {
+  /* ========================================================================
+     1. OFFICIAL APPROVED PALETTE
+     ======================================================================== */
+  --brand-mocha: #3B261D;         /* Primary — 55% distribution */
+  --brand-caramel: #8C5E3C;       /* Secondary — 15% distribution */
+  --brand-antique-gold: #C5A059;  /* Metallic Accent — 10% max, never primary product heading */
+  --brand-champagne: #EFE6D8;     /* Primary Text on Dark — 20% with Ivory */
+
+  /* Supporting Neutrals (use only when necessary) */
+  --brand-ivory: #F7F2EA;
+  --brand-espresso: #241710;
+  --brand-soft-mocha: #493126;
+  --brand-bronze: #A67B5B;
+
+  /* ========================================================================
+     2. SEMANTIC SURFACES & TEXT
+     ======================================================================== */
+  --surface-primary: var(--brand-mocha);
+  --surface-secondary: var(--brand-caramel);
+  --surface-light: var(--brand-ivory);
+  --surface-elevated: var(--brand-espresso);
+  --surface-soft: var(--brand-soft-mocha);
+
+  --text-primary: var(--brand-champagne);
+  --text-on-light: var(--brand-espresso);
+  --text-muted-dark: rgba(239, 230, 216, 0.72);
+  --text-muted-light: rgba(36, 23, 16, 0.72);
+  --accent-primary: var(--brand-antique-gold);
+  --accent-muted: var(--brand-bronze);
+
+  --line-dark: rgba(59, 38, 29, 0.18);
+  --line-light: rgba(239, 230, 216, 0.18);
+  --line-gold: rgba(197, 160, 89, 0.28);
+
+  /* ========================================================================
+     3. BILINGUAL TYPOGRAPHY
+     ======================================================================== */
+  --font-serif-en: 'Cormorant Garamond', Georgia, serif;
+  --font-sans-en: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-sans-ar: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', sans-serif;
+
+  --font-display: var(--font-serif-en), var(--font-sans-ar);
+  --font-body: var(--font-sans-en), var(--font-sans-ar);
+
+  --text-display: clamp(3.2rem, 6.5vw, 6.8rem);
+  --text-section: clamp(2.2rem, 4.2vw, 3.8rem);
+  --text-body: 0.98rem;
+  --text-nav: 0.66rem;
+  --text-label: 0.62rem;
+  --text-button: 0.72rem;
+  --text-caption: 0.63rem;
+
+  /* ========================================================================
+     4. SPACING, RADII & SHADOWS
+     ======================================================================== */
+  --space-unit: 8px;
+  --space-xs: 0.5rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 3rem;
+  --space-xl: 6rem;
+
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-pill: 999px;
+
+  --shadow-deep: 0 24px 70px rgba(36, 23, 16, 0.28);
+  --shadow-inset-portal: inset 0 0 80px rgba(36, 23, 16, 0.35);
+
+  /* ========================================================================
+     5. COMPONENT TOKENS (BUTTONS, CARDS, NAV, INPUTS)
+     ======================================================================== */
+  --btn-bg: var(--brand-antique-gold);
+  --btn-text: var(--brand-espresso);
+  --btn-hover-bg: var(--brand-champagne);
+  --btn-padding: 0.85rem 1.4rem;
+
+  --card-bg: var(--brand-espresso);
+  --card-border: 1px solid rgba(197, 160, 89, 0.24);
+  --card-padding: 1.15rem;
+
+  --nav-bg: rgba(59, 38, 29, 0.9);
+  --nav-border: 1px solid rgba(197, 160, 89, 0.18);
+
+  --input-border: var(--line-dark);
+  --input-bg: #ffffff;
+
+  /* ========================================================================
+     6. MOTION & BREAKPOINTS (Reference: tablet 980px, mobile 560px)
+     ======================================================================== */
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 180ms;
+  --duration-standard: 320ms;
+  --duration-story: 700ms;
+}

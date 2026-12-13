@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { drawCoffeeBag } from "../choreography/engine";
-import { MINI_BAGS, type MiniBag } from "../data/catalog";
+import { BRAND_CONFIG, PRODUCT_FORMATS, type ProductFormat } from "../data/catalog";
 import { TRANSLATIONS, type Lang } from "../data/translations";
 
 interface CollectionSectionProps {
@@ -8,7 +8,7 @@ interface CollectionSectionProps {
   onAddToCart: (name: string, price: number) => void;
 }
 
-function MiniBagCanvas({ bag }: { bag: MiniBag }) {
+function MiniBagCanvas({ bag }: { bag: ProductFormat }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -32,6 +32,7 @@ export default function CollectionSection({ lang, onAddToCart }: CollectionSecti
   const trackRef = useRef<HTMLDivElement>(null);
   const [recentlyAdded, setRecentlyAdded] = useState<string | null>(null);
   const t = TRANSLATIONS[lang].collection;
+  const currency = lang === "ar" ? BRAND_CONFIG.currencyAr : BRAND_CONFIG.currency;
 
   const handleAdd = (name: string, price: number) => {
     onAddToCart(name, price);
@@ -84,7 +85,7 @@ export default function CollectionSection({ lang, onAddToCart }: CollectionSecti
       </div>
 
       <div className="products-track" id="productsTrack" ref={trackRef}>
-        {/* Card 01: Hero Docking Slot */}
+        {/* Card 01: Hero Docking Slot for Scroll Choreography */}
         <article className="product-card hero-slot">
           <div>
             <div className="product-visual-slot" id="anchor-product-slot">
@@ -95,44 +96,58 @@ export default function CollectionSection({ lang, onAddToCart }: CollectionSecti
             <p className="product-notes">{t.heroNotes}</p>
           </div>
           <div className="product-footer">
-            <span className="product-price">$24.00</span>
-            <button
-              type="button"
-              className="add-btn"
-              onClick={() => handleAdd("Theory No. 01 — Velvet", 24)}
-            >
-              {recentlyAdded === "Theory No. 01 — Velvet" ? t.addedBtn : t.addBtn}
+            <span className="product-price">{t.pricePending}</span>
+            <button type="button" className="add-btn" disabled>
+              {t.awaitingApproval}
             </button>
           </div>
         </article>
 
-        {MINI_BAGS.map((bag) => (
-          <article className="product-card" key={bag.id}>
-            <div>
-              <div
-                className="product-visual-slot"
-                data-bag-color={bag.bagColor}
-                data-label-color={bag.labelColor}
-                data-code={bag.code}
-              >
-                <MiniBagCanvas bag={bag} />
+        {PRODUCT_FORMATS.map((fmt) => {
+          const name = lang === "ar" ? fmt.nameAr : fmt.nameEn;
+          const meta = lang === "ar" ? fmt.metaAr : fmt.metaEn;
+          const notes = lang === "ar" ? fmt.notesAr : fmt.notesEn;
+          const isOrderable = fmt.approvedForSale && fmt.priceEgp !== null;
+
+          return (
+            <article className="product-card" key={fmt.id}>
+              <div>
+                <div
+                  className="product-visual-slot"
+                  data-bag-color={fmt.bagColor}
+                  data-label-color={fmt.labelColor}
+                  data-code={fmt.code}
+                >
+                  {fmt.isDesignReference && <span className="slot-badge">{t.designRefBadge}</span>}
+                  <MiniBagCanvas bag={fmt} />
+                </div>
+                <div className="product-meta">{meta}</div>
+                <h3 className="product-name">{name}</h3>
+                <p className="product-notes">{notes}</p>
               </div>
-              <div className="product-meta">{bag.meta}</div>
-              <h3 className="product-name">{bag.name}</h3>
-              <p className="product-notes">{bag.notes}</p>
-            </div>
-            <div className="product-footer">
-              <span className="product-price">${bag.price.toFixed(2)}</span>
-              <button
-                type="button"
-                className="add-btn"
-                onClick={() => handleAdd(bag.name, bag.price)}
-              >
-                {recentlyAdded === bag.name ? t.addedBtn : t.addBtn}
-              </button>
-            </div>
-          </article>
-        ))}
+              <div className="product-footer">
+                <span className="product-price">
+                  {isOrderable && fmt.priceEgp !== null
+                    ? `${fmt.priceEgp.toFixed(0)} ${currency}`
+                    : t.pricePending}
+                </span>
+                {isOrderable && fmt.priceEgp !== null ? (
+                  <button
+                    type="button"
+                    className="add-btn"
+                    onClick={() => handleAdd(name, fmt.priceEgp!)}
+                  >
+                    {recentlyAdded === name ? t.addedBtn : t.addBtn}
+                  </button>
+                ) : (
+                  <button type="button" className="add-btn" disabled>
+                    {t.awaitingApproval}
+                  </button>
+                )}
+              </div>
+            </article>
+          );
+        })}
       </div>
     </section>
   );
