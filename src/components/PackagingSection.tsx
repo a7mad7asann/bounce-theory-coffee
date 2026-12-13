@@ -1,37 +1,41 @@
 import { TRANSLATIONS, type Lang } from "../data/translations";
+import Container from "./ui/Container";
+import SectionBackground from "./ui/SectionBackground";
+import SectionHeading from "./ui/SectionHeading";
 
 export default function PackagingSection({ lang }: { lang: Lang }) {
   const t = TRANSLATIONS[lang].packaging;
 
   return (
-    <section className="story-stage light-section reverse" id="packaging">
-      <div className="stage-copy">
-        <div className="chapter-marker">
-          <span className="chapter-roman">IV</span>
-          <span className="chapter-rule" />
-          <span className="chapter-label">{t.eyebrow}</span>
-        </div>
-        <h2 className="stage-title">
-          {t.titleStart}
-          <em>{t.titleEm}</em>
-        </h2>
-        <p className="stage-desc">{t.desc}</p>
+    <section className="packaging-band panel-band" id="packaging">
+      <SectionBackground sectionId="packaging" variant="panel" />
+      <Container>
+        <div className="section-panel section-panel--background">
+          <SectionHeading
+            numeral="IV"
+            eyebrow={t.eyebrow}
+            titleStart={t.titleStart}
+            titleEm={t.titleEm}
+            description={t.desc}
+            align="center"
+          />
 
-        <ul className="seal-checklist">
-          {t.checks.map((item) => (
-            <li key={item}>
-              <span className="seal-diamond" aria-hidden="true" />
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
+          <div className="packaging-grid">
+            <ul className="seal-checklist">
+              {t.checks.map((item, idx) => (
+                <li key={item}>
+                  <span className="seal-index">0{idx + 1}</span>
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
 
-      <div className="stage-anchor-wrap">
-        <div className="anchor-portal bag-station" id="anchor-bag-fill">
-          <span className="portal-caption">{t.caption}</span>
+            <div className="stage-frame bag-station" id="anchor-bag-fill">
+              <span className="stage-caption">{t.caption}</span>
+            </div>
+          </div>
         </div>
-      </div>
+      </Container>
     </section>
   );
 }

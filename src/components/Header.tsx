@@ -46,16 +46,19 @@ export default function Header({ lang, onToggleLang, totalQty, onOpenCart }: Hea
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen]);
+
   return (
     <div className="site-header-wrap">
       <header className="site-header">
         <a href="#origin" className="brand-mark" onClick={() => setMobileMenuOpen(false)}>
-          <span className="brand-emblem" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <path d="M12 3c4.5 0 8 4 8 9s-3.5 9-8 9-8-4-8-9 3.5-9 8-9Z" />
-              <path d="M12 3c-1.8 4.2-1.8 13.8 0 18" />
-            </svg>
-          </span>
           <span>{brandName}</span>
         </a>
 
@@ -78,10 +81,6 @@ export default function Header({ lang, onToggleLang, totalQty, onOpenCart }: Hea
             onClick={onToggleLang}
             aria-label="Switch Language"
           >
-            <svg className="header-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="8.5" />
-              <path d="M3.8 12h16.4M12 3.5c2.2 2.3 3.2 5.1 3.2 8.5s-1 6.2-3.2 8.5c-2.2-2.3-3.2-5.1-3.2-8.5S9.8 5.8 12 3.5Z" />
-            </svg>
             <span>{lang === "en" ? "عربي" : "EN"}</span>
           </button>
 
@@ -92,10 +91,6 @@ export default function Header({ lang, onToggleLang, totalQty, onOpenCart }: Hea
             aria-label="Open Shopping Bag"
             onClick={onOpenCart}
           >
-            <svg className="header-icon" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M6 8h12l1 12H5L6 8Z" />
-              <path d="M9 8V6a3 3 0 0 1 6 0v2" />
-            </svg>
             <span>{t.bag}</span>
             <span className="cart-badge-count" id="cartCount">
               {totalQty}

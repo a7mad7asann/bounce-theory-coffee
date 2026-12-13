@@ -15,5 +15,6 @@
   --color-success:       #3F6B3A;
   --color-error:         #A33A2B;
   --color-overlay:       rgb(46 31 23 / 0.55);
+  --color-overlay-image: rgb(46 31 23 / 0.7);
   --shadow-card:         0 1px 3px rgb(46 31 23 / 0.08);
 }

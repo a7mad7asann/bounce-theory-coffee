@@ -1,46 +1,57 @@
 import { TRANSLATIONS, type Lang } from "../data/translations";
+import Container from "./ui/Container";
+import SectionBackground from "./ui/SectionBackground";
+import SectionHeading from "./ui/SectionHeading";
 
 export default function GrinderSection({ lang }: { lang: Lang }) {
   const t = TRANSLATIONS[lang].grinder;
 
   return (
-    <section className="story-stage dark-section" id="grinder">
-      <div className="stage-copy">
-        <div className="chapter-marker">
-          <span className="chapter-roman">III</span>
-          <span className="chapter-rule" />
-          <span className="chapter-label">{t.eyebrow}</span>
-        </div>
-        <h2 className="stage-title">
-          {t.titleStart}
-          <em>{t.titleEm}</em>
-        </h2>
-        <p className="stage-desc">{t.desc}</p>
+    <section className="grinder-band panel-band" id="grinder">
+      <SectionBackground sectionId="grinder" variant="panel" />
+      <Container>
+        <div className="section-panel">
+          <div className="grinder-header-row">
+            <SectionHeading
+              numeral="III"
+              eyebrow={t.eyebrow}
+              titleStart={t.titleStart}
+              titleEm={t.titleEm}
+            />
+            <p className="grinder-intro">{t.desc}</p>
+          </div>
 
-        <div className="stage-metrics-monolith">
-          <div className="metric-monolith">
-            <span className="metric-roman">01</span>
-            <span className="metric-label">{t.burrLabel}</span>
-            <strong className="metric-value">{t.burrVal}</strong>
-          </div>
-          <div className="metric-monolith">
-            <span className="metric-roman">02</span>
-            <span className="metric-label">{t.sizeLabel}</span>
-            <strong className="metric-value">{t.sizeVal}</strong>
-          </div>
-          <div className="metric-monolith">
-            <span className="metric-roman">03</span>
-            <span className="metric-label">{t.uniformityLabel}</span>
-            <strong className="metric-value">{t.uniformityVal}</strong>
-          </div>
-        </div>
-      </div>
+          <div className="grinder-body-grid">
+            <div className="stage-frame grinder-machine" id="anchor-grinder">
+              <span className="stage-caption">{t.caption}</span>
+            </div>
 
-      <div className="stage-anchor-wrap">
-        <div className="anchor-portal grinder-machine" id="anchor-grinder">
-          <span className="portal-caption">{t.caption}</span>
+            <dl className="spec-table">
+              <div className="spec-row">
+                <dt>
+                  <span className="spec-index">01</span>
+                  {t.burrLabel}
+                </dt>
+                <dd>{t.burrVal}</dd>
+              </div>
+              <div className="spec-row">
+                <dt>
+                  <span className="spec-index">02</span>
+                  {t.sizeLabel}
+                </dt>
+                <dd>{t.sizeVal}</dd>
+              </div>
+              <div className="spec-row">
+                <dt>
+                  <span className="spec-index">03</span>
+                  {t.uniformityLabel}
+                </dt>
+                <dd>{t.uniformityVal}</dd>
+              </div>
+            </dl>
+          </div>
         </div>
-      </div>
+      </Container>
     </section>
   );
 }

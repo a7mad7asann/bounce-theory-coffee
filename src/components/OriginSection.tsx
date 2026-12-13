@@ -1,56 +1,60 @@
 import { TRANSLATIONS, type Lang } from "../data/translations";
+import Button from "./ui/Button";
+import Container from "./ui/Container";
+import SectionBackground from "./ui/SectionBackground";
+import SectionHeading from "./ui/SectionHeading";
 
 export default function OriginSection({ lang }: { lang: Lang }) {
   const t = TRANSLATIONS[lang].origin;
   const navT = TRANSLATIONS[lang].nav;
 
   return (
-    <section className="story-stage dark-section" id="origin">
-      <div className="stage-copy">
-        <div className="chapter-marker">
-          <span className="chapter-roman">I</span>
-          <span className="chapter-rule" />
-          <span className="chapter-label">{t.eyebrow}</span>
-        </div>
-        <h1 className="stage-title">
-          {t.titleStart}
-          <em>{t.titleEm}</em>
-        </h1>
-        <p className="stage-desc">{t.desc}</p>
+    <section className="origin-hero dark-band" id="origin">
+      <SectionBackground sectionId="origin" variant="dark" eager />
+      <Container>
+        <div className="origin-grid">
+          <div className="origin-copy">
+            <SectionHeading
+              as="h1"
+              numeral="I"
+              eyebrow={t.eyebrow}
+              titleStart={t.titleStart}
+              titleEm={t.titleEm}
+              description={t.desc}
+            />
 
-        <div className="stage-metrics-monolith">
-          <div className="metric-monolith">
-            <span className="metric-roman">01</span>
-            <span className="metric-label">{t.elevationLabel}</span>
-            <strong className="metric-value">{t.elevationVal}</strong>
-          </div>
-          <div className="metric-monolith">
-            <span className="metric-roman">02</span>
-            <span className="metric-label">{t.moistureLabel}</span>
-            <strong className="metric-value">{t.moistureVal}</strong>
-          </div>
-          <div className="metric-monolith">
-            <span className="metric-roman">03</span>
-            <span className="metric-label">{t.varietalLabel}</span>
-            <strong className="metric-value">{t.varietalVal}</strong>
-          </div>
-        </div>
+            <div className="origin-actions">
+              <Button href="#roaster" variant="primary">
+                <span>{t.cta}</span>
+              </Button>
+              <a href="#collection" className="text-link">
+                {navT.products}
+              </a>
+            </div>
 
-        <div style={{ display: "flex", flexWrap: "wrap", gap: "0.95rem" }}>
-          <a href="#roaster" className="btn-primary">
-            <span>{t.cta}</span>
-          </a>
-          <a href="#collection" className="btn-secondary">
-            <span>{navT.products}</span>
-          </a>
-        </div>
-      </div>
+            <dl className="origin-ledger">
+              <div className="origin-ledger-item">
+                <dt>{t.elevationLabel}</dt>
+                <dd>{t.elevationVal}</dd>
+              </div>
+              <div className="origin-ledger-item">
+                <dt>{t.moistureLabel}</dt>
+                <dd>{t.moistureVal}</dd>
+              </div>
+              <div className="origin-ledger-item">
+                <dt>{t.varietalLabel}</dt>
+                <dd>{t.varietalVal}</dd>
+              </div>
+            </dl>
+          </div>
 
-      <div className="stage-anchor-wrap">
-        <div className="anchor-portal origin-pedestal" id="anchor-origin">
-          <span className="portal-caption">{t.caption}</span>
+          <div className="origin-visual">
+            <div className="stage-frame origin-pedestal" id="anchor-origin">
+              <span className="stage-caption">{t.caption}</span>
+            </div>
+          </div>
         </div>
-      </div>
+      </Container>
     </section>
   );
 }

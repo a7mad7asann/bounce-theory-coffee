@@ -1,8 +1,12 @@
 import { BRAND_CONFIG } from "../data/catalog";
 import { TRANSLATIONS, type Lang } from "../data/translations";
+import Button from "./ui/Button";
+import Container from "./ui/Container";
+import SectionBackground from "./ui/SectionBackground";
 
 export default function FooterSection({ lang }: { lang: Lang }) {
   const t = TRANSLATIONS[lang].footer;
+  const brandName = lang === "ar" ? BRAND_CONFIG.nameAr : BRAND_CONFIG.nameEn;
   const waHref = BRAND_CONFIG.whatsappNumber
     ? `https://wa.me/${BRAND_CONFIG.whatsappNumber}`
     : `https://wa.me/?text=${encodeURIComponent(
@@ -12,64 +16,87 @@ export default function FooterSection({ lang }: { lang: Lang }) {
       )}`;
 
   return (
-    <footer id="contact">
-      <div className="footer-hero-row">
-        <div>
-          <div className="chapter-marker">
-            <span className="chapter-roman">IX</span>
-            <span className="chapter-rule" />
-            <span className="chapter-label">{t.eyebrow}</span>
+    <footer className="dark-band" id="contact">
+      <SectionBackground sectionId="contact" variant="dark" />
+      <Container>
+        <div className="footer-hero-row">
+          <div>
+            <div className="chapter-marker">
+              <span className="chapter-roman">IX</span>
+              <span className="chapter-rule" aria-hidden="true" />
+              <span className="chapter-label">{t.eyebrow}</span>
+            </div>
+            <h2 className="footer-title">
+              {t.titleStart}
+              <span>{t.titleSpan}</span>
+            </h2>
+            <p className="footer-subtitle">{t.subtitle}</p>
+            <div className="footer-cta-row">
+              <Button
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                variant="primary"
+              >
+                {t.whatsappBtn}
+              </Button>
+              <a href="#collection" className="footer-text-link">
+                {t.orderBtn}
+              </a>
+              <a href="#origin" className="footer-text-link">
+                {t.replayBtn}
+              </a>
+            </div>
           </div>
-          <h2 className="footer-title">
-            {t.titleStart}
-            <span>{t.titleSpan}</span>
-          </h2>
-          <p className="footer-subtitle">{t.subtitle}</p>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: "0.95rem" }}>
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-primary"
-            >
-              {t.whatsappBtn}
-            </a>
-            <a href="#collection" className="btn-secondary">
-              {t.orderBtn}
-            </a>
-            <a href="#origin" className="btn-secondary">
-              {t.replayBtn}
-            </a>
+
+          <div className="footer-cup-dock" id="anchor-footer-cup">
+            <div className="coaster-ring" aria-hidden="true" />
+            <span className="stage-caption">{t.cupCaption}</span>
           </div>
         </div>
 
-        <div className="footer-cup-dock" id="anchor-footer-cup">
-          <div className="coaster-ring" />
-          <span className="portal-caption">{t.cupCaption}</span>
-        </div>
-      </div>
+        <div className="footer-columns">
+          <div className="footer-col">
+            <div className="footer-col-brand">{brandName}</div>
+            <p className="footer-policy-note">
+              {lang === "ar" ? BRAND_CONFIG.salesPolicyNoteAr : BRAND_CONFIG.salesPolicyNoteEn}
+            </p>
+            <p className="footer-policy-note">
+              {lang === "ar" ? BRAND_CONFIG.privacyPolicyNoteAr : BRAND_CONFIG.privacyPolicyNoteEn}
+            </p>
+          </div>
 
-      <div className="footer-bottom">
-        <div>
-          <div>{t.rights}</div>
-          <div style={{ marginTop: "0.35rem", fontSize: "0.72rem", opacity: 0.72 }}>
-            {lang === "ar" ? BRAND_CONFIG.salesPolicyNoteAr : BRAND_CONFIG.salesPolicyNoteEn} ·{" "}
-            {lang === "ar" ? BRAND_CONFIG.privacyPolicyNoteAr : BRAND_CONFIG.privacyPolicyNoteEn}
+          <div className="footer-col">
+            <div className="footer-col-heading">{t.links.origin} / {t.links.shop}</div>
+            <ul className="footer-link-list">
+              <li><a href="#origin">{t.links.origin}</a></li>
+              <li><a href="#roaster">{t.links.roast}</a></li>
+              <li><a href="#anatomy">{t.links.pack}</a></li>
+              <li><a href="#collection">{t.links.shop}</a></li>
+            </ul>
+          </div>
+
+          <div className="footer-col">
+            <div className="footer-col-heading">{t.eyebrow}</div>
+            <ul className="footer-link-list">
+              <li>
+                <a href={waHref} target="_blank" rel="noopener noreferrer">
+                  WhatsApp
+                </a>
+              </li>
+              <li>
+                <a href={BRAND_CONFIG.instagramUrl} aria-label="Instagram (Pending)">
+                  Instagram
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
-        <div className="footer-links">
-          <a href="#origin">{t.links.origin}</a>
-          <a href="#roaster">{t.links.roast}</a>
-          <a href="#anatomy">{t.links.pack}</a>
-          <a href="#collection">{t.links.shop}</a>
-          <a href={waHref} target="_blank" rel="noopener noreferrer">
-            WhatsApp
-          </a>
-          <a href={BRAND_CONFIG.instagramUrl} aria-label="Instagram (Pending)">
-            Instagram
-          </a>
+
+        <div className="footer-bottom">
+          <span>{t.rights}</span>
         </div>
-      </div>
+      </Container>
     </footer>
   );
 }

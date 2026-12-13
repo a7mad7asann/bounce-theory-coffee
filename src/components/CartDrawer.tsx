@@ -1,5 +1,7 @@
+import { useEffect } from "react";
 import { BRAND_CONFIG, type CartItem } from "../data/catalog";
 import { TRANSLATIONS, type Lang } from "../data/translations";
+import Button from "./ui/Button";
 
 interface CartDrawerProps {
   lang: Lang;
@@ -25,6 +27,15 @@ export default function CartDrawer({
   const t = TRANSLATIONS[lang].cart;
   const currency = lang === "ar" ? BRAND_CONFIG.currencyAr : BRAND_CONFIG.currency;
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
   return (
     <>
       <div
@@ -35,36 +46,18 @@ export default function CartDrawer({
       <aside
         className={`cart-drawer ${open ? "open" : ""}`}
         id="cartDrawer"
+        role="dialog"
+        aria-modal="true"
         aria-label="Shopping Bag Drawer"
+        aria-hidden={!open}
       >
         <div>
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              paddingBottom: "1rem",
-              borderBottom: "1px solid var(--color-border)",
-            }}
-          >
-            <h3 style={{ fontSize: "1.8rem", margin: 0, color: "var(--color-text)" }}>
-              {t.title}
-            </h3>
+          <div className="cart-drawer-header">
+            <h3 className="cart-drawer-title">{t.title}</h3>
             <button
               type="button"
               id="closeCartBtn"
-              style={{
-                width: "36px",
-                height: "36px",
-                borderRadius: "50%",
-                background: "transparent",
-                border: "1px solid var(--color-border-strong)",
-                fontSize: "1rem",
-                cursor: "pointer",
-                color: "var(--color-text)",
-                display: "grid",
-                placeItems: "center",
-              }}
+              className="cart-close-btn"
               aria-label="Close Cart"
               onClick={onClose}
             >
@@ -74,43 +67,15 @@ export default function CartDrawer({
 
           <div className="cart-items" id="cartItemsContainer">
             {cart.length === 0 ? (
-              <div
-                style={{
-                  color: "var(--color-muted)",
-                  fontSize: "0.92rem",
-                  textAlign: "center",
-                  marginTop: "3.5rem",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  gap: "0.85rem",
-                }}
-              >
-                <div
-                  style={{
-                    width: "56px",
-                    height: "56px",
-                    borderRadius: "50%",
-                    background: "var(--color-background)",
-                    border: "1px solid var(--color-border)",
-                    display: "grid",
-                    placeItems: "center",
-                    color: "var(--color-primary)",
-                  }}
-                >
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-                    <path d="M6 8h12l1 12H5L6 8Z" />
-                    <path d="M9 8V6a3 3 0 0 1 6 0v2" />
-                  </svg>
-                </div>
-                <p style={{ margin: 0 }}>{t.empty}</p>
+              <div className="cart-empty-state">
+                <p>{t.empty}</p>
               </div>
             ) : (
               cart.map((item, idx) => (
                 <div className="cart-item" key={item.name}>
                   <div>
-                    <div style={{ fontWeight: 600, fontSize: "0.92rem" }}>{item.name}</div>
-                    <div style={{ fontSize: "0.78rem", color: "var(--color-muted)" }}>
+                    <div className="cart-item-name">{item.name}</div>
+                    <div className="cart-item-meta">
                       {item.price.toFixed(2)} {currency} {t.each} ·{" "}
                       {(item.price * item.qty).toFixed(2)} {currency}
                     </div>
@@ -147,35 +112,22 @@ export default function CartDrawer({
           </div>
         </div>
 
-        <div
-          style={{
-            paddingTop: "1.25rem",
-            borderTop: "1px solid var(--color-border)",
-          }}
-        >
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "space-between",
-              marginBottom: "1rem",
-              fontWeight: 700,
-              color: "var(--color-text)",
-            }}
-          >
+        <div className="cart-drawer-footer">
+          <div className="cart-total-row">
             <span>{t.total}</span>
             <span id="cartTotal">
               {totalPrice.toFixed(2)} {currency}
             </span>
           </div>
-          <button
+          <Button
             type="button"
-            className="btn-primary"
-            style={{ width: "100%", justifyContent: "center" }}
+            variant="primary"
+            className="cart-checkout-btn"
             onClick={onCheckoutWhatsApp}
             disabled={cart.length === 0}
           >
             {t.checkout}
-          </button>
+          </Button>
         </div>
       </aside>
     </>
