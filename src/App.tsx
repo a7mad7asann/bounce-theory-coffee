@@ -21,14 +21,20 @@ export default function App() {
   const [lang, setLang] = useState<Lang>("ar");
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
+  const [showTopBtn, setShowTopBtn] = useState(false);
 
-  // Sync document language and RTL/LTR direction
+  useEffect(() => {
+    const onScroll = () => setShowTopBtn(window.scrollY > 520);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   }, [lang]);
 
-  // Start continuous 60fps Canvas Choreography loop
   useEffect(() => {
     if (!canvasRef.current) return;
     return startChoreographyLoop(canvasRef.current);
@@ -80,10 +86,7 @@ export default function App() {
 
   return (
     <>
-      <div className="grain-overlay" />
       <div className="scroll-progress-bar" id="scrollProgress" />
-
-      {/* Continuous 60fps Scroll-Driven Choreography Canvas */}
       <canvas id="choreography-canvas" ref={canvasRef} />
 
       <Header
@@ -93,14 +96,17 @@ export default function App() {
         onOpenCart={() => setCartOpen(true)}
       />
 
-      <OriginSection lang={lang} />
-      <RoasterSection lang={lang} />
-      <GrinderSection lang={lang} />
-      <PackagingSection lang={lang} />
-      <AnatomySection lang={lang} />
-      <CollectionSection lang={lang} onAddToCart={addToCart} />
-      <BrewingRitualSection lang={lang} />
-      <GallerySection lang={lang} />
+      <main>
+        <OriginSection lang={lang} />
+        <RoasterSection lang={lang} />
+        <GrinderSection lang={lang} />
+        <PackagingSection lang={lang} />
+        <AnatomySection lang={lang} />
+        <CollectionSection lang={lang} onAddToCart={addToCart} />
+        <BrewingRitualSection lang={lang} />
+        <GallerySection lang={lang} />
+      </main>
+
       <FooterSection lang={lang} />
 
       <CartDrawer
@@ -113,6 +119,17 @@ export default function App() {
         onRemoveItem={removeFromCart}
         onCheckoutWhatsApp={checkoutWhatsApp}
       />
+
+      {showTopBtn && (
+        <button
+          type="button"
+          className="back-to-top-btn"
+          aria-label={lang === "ar" ? "العودة للأعلى" : "Back to top"}
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+        >
+          ↑
+        </button>
+      )}
     </>
   );
 }

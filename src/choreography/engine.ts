@@ -1,4 +1,5 @@
 import logoWordSrc from "../assets/brand/logo-word.png";
+import standupPackSrc from "../assets/products/standup.jpg";
 
 export interface BagDrawOptions {
   bagColor?: string;
@@ -38,6 +39,7 @@ interface RealisticAssets {
   ceramicCupFull: HTMLImageElement;
   coffeeMachineVideo: HTMLVideoElement;
   logoWord: HTMLImageElement;
+  standupPack: HTMLImageElement;
 }
 
 let cachedAssets: RealisticAssets | null = null;
@@ -88,6 +90,7 @@ function getRealisticAssets(): RealisticAssets {
       ceramicCupFull: loadImage("/assets/ceramic-cup-full.png"),
       coffeeMachineVideo: createLoopingVideo("/assets/coffee-machine.mp4"),
       logoWord: loadImage(logoWordSrc),
+      standupPack: loadImage(standupPackSrc),
     };
   }
   return cachedAssets;
@@ -115,6 +118,49 @@ function resolveCssColor(color: string, fallback: string): string {
 }
 
 export function drawCoffeeBag(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  scale: number,
+  tilt: number,
+  _opts: BagDrawOptions = {}
+) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.rotate(tilt);
+
+  const { standupPack } = getRealisticAssets();
+  if (isImageReady(standupPack)) {
+    const imgW = standupPack.naturalWidth;
+    const imgH = standupPack.naturalHeight;
+    // Crop the 250g stand-up pouch from standup.jpg
+    const sx = imgW * 0.675;
+    const sy = imgH * 0.15;
+    const sw = imgW * 0.295;
+    const sh = imgH * 0.72;
+    const drawW = 136;
+    const drawH = drawW * (sh / sw);
+    // 3D foreshortening & metallic sheen sweep as the pouch tilts
+    const foreshortenX = Math.max(0.76, Math.cos(tilt * 0.85));
+    ctx.save();
+    ctx.scale(foreshortenX, 1);
+    ctx.drawImage(standupPack, sx, sy, sw, sh, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+    const sheenAlpha = Math.min(0.18, Math.abs(tilt) * 0.35);
+    if (sheenAlpha > 0.01) {
+      const sheenGrad = ctx.createLinearGradient(-drawW * 0.5, 0, drawW * 0.5, 0);
+      sheenGrad.addColorStop(0, "rgba(255, 250, 243, 0)");
+      sheenGrad.addColorStop(0.5, `rgba(255, 250, 243, ${sheenAlpha})`);
+      sheenGrad.addColorStop(1, "rgba(255, 250, 243, 0)");
+      ctx.fillStyle = sheenGrad;
+      ctx.fillRect(-drawW * 0.5, -drawH * 0.5, drawW, drawH);
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawCoffeeBagLegacyUnused(
   ctx: CanvasRenderingContext2D,
   x: number,
   y: number,
@@ -734,63 +780,6 @@ function drawBurrGrinderMachine(
   activity: number,
   timeSec: number
 ) {
-  const { coffeeMachineVideo } = getRealisticAssets();
-  if (isVideoReady(coffeeMachineVideo)) {
-    if (coffeeMachineVideo.paused) {
-      coffeeMachineVideo.play().catch(() => {});
-    }
-
-    const boxW = 250;
-    const boxH = 270;
-    const radius = 24;
-    const vibX = activity > 0.05 ? Math.sin(timeSec * 52) * activity * 1.4 : 0;
-
-    ctx.save();
-    ctx.translate(cx + vibX, cy - 10);
-
-    // Soft ground shadow
-    ctx.fillStyle = "rgba(30, 22, 18, 0.16)";
-    ctx.beginPath();
-    ctx.ellipse(0, boxH * 0.5 + 14, 108, 12, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Active milling glow
-    if (activity > 0.05) {
-      const glow = ctx.createRadialGradient(0, 0, 40, 0, 0, 180);
-      glow.addColorStop(0, `rgba(183, 123, 74, ${0.26 * activity})`);
-      glow.addColorStop(1, "rgba(183, 123, 74, 0)");
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(0, 0, 180, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Rounded portal frame for the animated machine video
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect(-boxW * 0.5, -boxH * 0.5, boxW, boxH, radius);
-    ctx.clip();
-
-    const vw = coffeeMachineVideo.videoWidth;
-    const vh = coffeeMachineVideo.videoHeight;
-    const scale = Math.max(boxW / vw, boxH / vh);
-    const dw = vw * scale;
-    const dh = vh * scale;
-    ctx.drawImage(coffeeMachineVideo, -dw * 0.5, -dh * 0.5, dw, dh);
-    ctx.restore();
-
-    // Crisp espresso/caramel border
-    ctx.strokeStyle =
-      activity > 0.05 ? "rgba(212, 155, 99, 0.72)" : "rgba(48, 37, 31, 0.22)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(-boxW * 0.5, -boxH * 0.5, boxW, boxH, radius);
-    ctx.stroke();
-
-    ctx.restore();
-    return;
-  }
-
   ctx.save();
   ctx.translate(cx, cy);
 
@@ -1387,7 +1376,17 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
   const assets = getRealisticAssets();
 
   let smoothScrollY = window.scrollY;
+  let targetPtrX = 0;
+  let targetPtrY = 0;
+  let smoothPtrX = 0;
+  let smoothPtrY = 0;
   let rafId = 0;
+
+  const onPointerMove = (e: PointerEvent) => {
+    targetPtrX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
+    targetPtrY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
+  };
+  window.addEventListener("pointermove", onPointerMove, { passive: true });
 
   const renderChoreography = (nowMs: number) => {
     const timeSec = nowMs * 0.001;
@@ -1395,6 +1394,10 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
     const height = window.innerHeight;
 
     smoothScrollY += (window.scrollY - smoothScrollY) * 0.12;
+    smoothPtrX += (targetPtrX - smoothPtrX) * 0.08;
+    smoothPtrY += (targetPtrY - smoothPtrY) * 0.08;
+    const parallaxX = smoothPtrX * 14;
+    const parallaxY = smoothPtrY * 10;
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - height);
     const scrollRatio = Math.min(1, Math.max(0, smoothScrollY / maxScroll));
     if (scrollProgressEl) {
@@ -1520,16 +1523,20 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
       document.getElementById("rstep-1"),
       document.getElementById("rstep-2"),
       document.getElementById("rstep-3"),
+      document.getElementById("rstep-4"),
     ];
 
-    // Draw Stationary Stage Machines
-    if (pOrigin.y > -350 && pOrigin.y < height + 350) {
-      drawCoffeeBranch(ctx, pOrigin.x, pOrigin.y, timeSec);
-    }
+    // Hero coffee tree removed in Stage 1 so standup.jpg remains unobstructed
 
     const roasterHeat = tRoasting * (1 - tToGrinder * 0.85);
     if (pRoaster.y > -350 && pRoaster.y < height + 350) {
-      drawDrumRoasterMachine(ctx, pRoaster.x, pRoaster.y, roasterHeat, timeSec);
+      drawDrumRoasterMachine(
+        ctx,
+        pRoaster.x + parallaxX * 0.7,
+        pRoaster.y + parallaxY * 0.7,
+        roasterHeat,
+        timeSec
+      );
     }
 
     const grinderActivity =
@@ -1539,8 +1546,8 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
       drawBurrGrinderMachine(ctx, pGrinder.x, pGrinder.y, grinderActivity, timeSec);
     }
 
-    // Actor A: Single Traveling Coffee Bean
-    const beanVisible = tToGrinder < 0.78;
+    // Actor A: Single Traveling Coffee Bean (only visible once past Hero)
+    const beanVisible = tBranchFall > 0.05 && tToGrinder < 0.78;
     if (beanVisible) {
       const usingRealisticTree = isImageReady(assets.coffeeTree);
       let startX = pOrigin.x - 42 + Math.sin(timeSec * 1.3) * 2;
@@ -1648,7 +1655,8 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
 
         const gx = lerp(restX, targetX, gather);
         const gy = lerp(restY, targetY, gather) - Math.sin(gather * Math.PI) * (12 + idx * 2);
-        const gRadius = lerp(gb.size, 13.5, gather);
+        const zDepth = Math.sin(phase) * 0.22;
+        const gRadius = lerp(gb.size, 13.5, gather) * (1 + zDepth * gather);
         const gRot = gb.rot + gather * (beanRot + idx * 0.7);
 
         drawRealisticBean(
@@ -1667,9 +1675,9 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
       drawBurrGrinderMachine(ctx, pGrinder.x, pGrinder.y, grinderActivity, timeSec);
     }
 
-    // Actor B: Continuous Granular Ground Coffee Cascade
-    const bagVisibleInView = pBagFill.y < height + 180;
-    const streamStart = bagVisibleInView ? smoothstep(0.18, 0.42, tToBagFill) : 0;
+    // Actor B: Continuous Granular Ground Coffee Cascade (contained inside #grinder)
+    const grinderInView = pGrinder.y > -250 && pGrinder.y < height + 250;
+    const streamStart = grinderInView ? smoothstep(0.18, 0.42, tToBagFill) : 0;
     const streamStop = 1 - smoothstep(0.45, 0.9, tBagSeal);
     const streamIntensity = streamStart * streamStop;
 
@@ -1677,9 +1685,9 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
       drawContinuousGroundStream(
         ctx,
         pGrinder.x,
-        pGrinder.y + 92,
-        pBagFill.x,
-        pBagFill.y - 68,
+        pGrinder.y + 42,
+        pGrinder.x,
+        pGrinder.y + 165,
         16,
         30,
         streamIntensity,
@@ -1687,87 +1695,25 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
       );
     }
 
-    // Actor C: Signature Coffee Bag
-    const bagAppear = smoothstep(0.1, 0.35, tToBagFill);
-    if (bagAppear > 0.01) {
-      let bagX = pBagFill.x;
-      let bagY = pBagFill.y + 18;
-      let bagScale = 0.85 + bagAppear * 0.25;
-      let bagTilt = 0;
-      let openTop = (1 - tBagSeal) * 0.92;
-      const bagFillAmount = smoothstep(0.28, 0.92, tToBagFill);
-
-      if (tBagToAnatomy > 0) {
-        bagX = lerp(pBagFill.x, pBagAnatomy.x, tBagToAnatomy);
-        bagY = lerp(pBagFill.y + 18, pBagAnatomy.y - 10, tBagToAnatomy);
-        bagScale = lerp(1.1, 1.32, tBagToAnatomy);
-        bagTilt = Math.sin(tBagToAnatomy * Math.PI) * -0.06;
-      }
-
-      if (tAnatomyToSlider > 0) {
-        bagX = lerp(pBagAnatomy.x, pProductSlot.x, tAnatomyToSlider);
-        bagY = lerp(pBagAnatomy.y - 10, pProductSlot.y + 6, tAnatomyToSlider);
-        bagScale = lerp(1.32, 0.84, tAnatomyToSlider);
-        bagTilt = lerp(0, -0.03, tAnatomyToSlider);
-      }
-
-      const isRtl = document.documentElement.dir === "rtl";
-      const ritualCenterX = isRtl ? pRitual.x + 36 : pRitual.x;
-
-      const descendToRitual = smoothstep(0.0, 0.34, tRitual);
-      const scoopPhase = smoothstep(0.32, 0.68, tRitual);
-      const returnToSlider = smoothstep(0.7, 1.0, tRitual);
-      if (tRitual > 0) {
-        const ritualEdgeX = ritualCenterX - 148;
-        const ritualEdgeY = pRitual.y - 88;
-        const bagPhase = descendToRitual * (1 - returnToSlider);
-
-        bagX = lerp(pProductSlot.x, ritualEdgeX, bagPhase);
-        bagY = lerp(pProductSlot.y + 6, ritualEdgeY, bagPhase);
-        bagScale = lerp(0.84, 0.88, bagPhase);
-        bagTilt = lerp(-0.03, 0.34, bagPhase);
-        openTop = Math.max(openTop, bagPhase * 0.88);
-      }
+    // Actor C: Signature Coffee Bag (stays cleanly inside Packaging section)
+    const inPackagingView = y >= secPack - height * 0.75 && y <= secAnatomy - 80;
+    if (inPackagingView && pBagFill.y > -260 && pBagFill.y < height + 260) {
+      const bagX = pBagFill.x + parallaxX * 0.85;
+      const bagY = pBagFill.y + parallaxY * 0.65;
+      const bagScale = 1.18;
+      const bagTilt = smoothPtrX * 0.08;
 
       drawCoffeeBag(ctx, bagX, bagY, bagScale, bagTilt, {
-        bagColor: "var(--color-text)",
+        bagColor: "var(--color-blush)",
         labelColor: "var(--color-surface)",
-        code: "NO. 01",
-        openTop,
-        fillLevel: bagFillAmount,
+        code: "250g",
+        openTop: 0,
+        fillLevel: 1,
       });
-
-      if (scoopPhase > 0.02 && scoopPhase < 0.98) {
-        const bagMouthPosX = ritualCenterX - 148 + 26;
-        const bagMouthPosY = pRitual.y - 88 - 62;
-        const kanakaMouthX = ritualCenterX - 6;
-        const kanakaMouthY = pRitual.y - 44;
-
-        let scoopX = bagMouthPosX;
-        let scoopY = bagMouthPosY;
-        let scoopTilt = 0.12;
-        let groundsLoad = 1;
-
-        if (scoopPhase < 0.5) {
-          const u = scoopPhase / 0.5;
-          scoopX = lerp(bagMouthPosX, kanakaMouthX, u);
-          scoopY = lerp(bagMouthPosY, kanakaMouthY, u) - Math.sin(u * Math.PI) * 32;
-          scoopTilt = lerp(0.1, 0.55, smoothstep(0.65, 1.0, u));
-          groundsLoad = 1 - smoothstep(0.72, 1.0, u);
-        } else {
-          const u = (scoopPhase - 0.5) / 0.5;
-          scoopX = lerp(kanakaMouthX, bagMouthPosX, u);
-          scoopY = lerp(kanakaMouthY, bagMouthPosY, u) - Math.sin(u * Math.PI) * 26;
-          scoopTilt = lerp(0.55, 0, u);
-          groundsLoad = 0;
-        }
-
-        drawCoffeeScoop(ctx, scoopX, scoopY, scoopTilt, groundsLoad);
-      }
     }
 
-    // Actor D: Copper Kanaka & Ceramic Cup
-    if (tRitual > 0.02) {
+    // Actor D: Copper Kanaka & Ceramic Cup (contained within #brewing-ritual, never floating over Gallery or Footer)
+    if (tRitual > 0.02 && y < secGallery - 120) {
       const kanakaEnter = smoothstep(0.0, 0.32, tRitual);
       const groundsInKanaka = smoothstep(0.35, 0.65, tRitual);
 
@@ -1789,7 +1735,11 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
         "active",
         simmerHeat >= 0.35 && pourToCup < 0.1
       );
-      ritualSteps[2]?.classList.toggle("active", pourToCup >= 0.1);
+      ritualSteps[2]?.classList.toggle(
+        "active",
+        pourToCup >= 0.1 && pourToCup < 0.45
+      );
+      ritualSteps[3]?.classList.toggle("active", pourToCup >= 0.45);
 
       const isRtl = document.documentElement.dir === "rtl";
       const ritualCenterX = isRtl ? pRitual.x + 36 : pRitual.x;
@@ -1798,23 +1748,30 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
       const kanakaY = pRitual.y - 10 - pourToCup * 18;
       const kanakaTilt = pourToCup * 0.64;
 
-      const ritualCupStartX = ritualCenterX + 88;
-      const ritualCupStartY = pRitual.y + 150;
-      const galleryWayX = isRtl ? 95 : width - 95;
-      const galleryWayY = height * 0.62 + Math.sin(timeSec * 1.8) * 6;
-
-      let cupX = lerp(ritualCupStartX, galleryWayX, tCupOverGallery);
-      let cupY = lerp(ritualCupStartY, galleryWayY, tCupOverGallery);
-      if (tCupToFooter > 0) {
-        cupX = lerp(cupX, pFooterCup.x, tCupToFooter);
-        cupY = lerp(cupY, pFooterCup.y + 18, tCupToFooter);
-      }
-      const cupScale = lerp(0.95, 1.15, tCupToFooter);
+      const cupX = ritualCenterX + 88;
+      const cupY = pRitual.y + 150;
+      const cupScale = 0.95;
       const cupFill = smoothstep(0.15, 0.95, pourToCup);
       const steamIntensity = smoothstep(0.25, 1.0, pourToCup);
 
+      // Subtle warm highlight backdrop behind the copper kanaka & cup on dark espresso background
+      const stageHalo = ctx.createRadialGradient(
+        ritualCenterX + 32,
+        pRitual.y + 40,
+        24,
+        ritualCenterX + 32,
+        pRitual.y + 40,
+        210
+      );
+      stageHalo.addColorStop(0, "rgba(232, 184, 106, 0.22)");
+      stageHalo.addColorStop(1, "rgba(232, 184, 106, 0)");
+      ctx.fillStyle = stageHalo;
+      ctx.beginPath();
+      ctx.arc(ritualCenterX + 32, pRitual.y + 40, 210, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.save();
-      ctx.globalAlpha = kanakaEnter;
+      ctx.globalAlpha = kanakaEnter * (1 - kanakaExit);
       drawCeramicCup(ctx, cupX, cupY, cupScale, cupFill, steamIntensity, timeSec);
       ctx.restore();
 
@@ -1859,5 +1816,6 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
   return () => {
     cancelAnimationFrame(rafId);
     window.removeEventListener("resize", resizeCanvas);
+    window.removeEventListener("pointermove", onPointerMove);
   };
 }

@@ -2,11 +2,10 @@ import { useEffect, useState } from "react";
 import { GALLERY_ITEMS, type GalleryItem } from "../data/catalog";
 import { TRANSLATIONS, type Lang } from "../data/translations";
 import Container from "./ui/Container";
-import SectionBackground from "./ui/SectionBackground";
 import SectionHeading from "./ui/SectionHeading";
 
 export default function GallerySection({ lang }: { lang: Lang }) {
-  const [galleryFilter, setGalleryFilter] = useState<"all" | "origin" | "roast" | "brew">("all");
+  const [galleryFilter, setGalleryFilter] = useState<"all" | "roast" | "brew">("all");
   const [lightboxItem, setLightboxItem] = useState<GalleryItem | null>(null);
   const t = TRANSLATIONS[lang].gallery;
 
@@ -19,63 +18,66 @@ export default function GallerySection({ lang }: { lang: Lang }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [lightboxItem]);
 
+  const visibleItems = GALLERY_ITEMS.filter(
+    (item) => galleryFilter === "all" || item.category === galleryFilter
+  );
+
   return (
     <>
-      <section className="gallery-band panel-band" id="gallery">
-        <SectionBackground sectionId="gallery" variant="panel" />
+      <section className="gallery-band light-band" id="gallery">
         <Container>
-          <div className="section-panel section-panel--background">
-            <div className="gallery-header">
-              <SectionHeading
-                numeral="VIII"
-                eyebrow={t.eyebrow}
-                titleStart={t.titleStart}
-                titleEm={t.titleEm}
-              />
+          <div className="gallery-header">
+            <SectionHeading
+              titleStart={t.titleStart}
+              titleEm={t.titleEm}
+            />
 
-              <div className="gallery-filters" id="galleryFilters">
-                {t.filters.map((f) => (
+            <div className="gallery-filters" id="galleryFilters">
+              {t.filters.map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  className={`filter-tab ${galleryFilter === f.id ? "active" : ""}`}
+                  onClick={() => setGalleryFilter(f.id)}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="gallery-grid" id="galleryGrid">
+            {visibleItems.map((item, idx) => {
+              const heading = lang === "ar" ? item.headingAr : item.heading;
+              const alt = lang === "ar" ? item.altAr : item.alt;
+              const title = lang === "ar" ? item.titleAr : item.title;
+              const spanClass =
+                visibleItems.length === 1
+                  ? "span-12"
+                  : idx === 0
+                    ? "span-7"
+                    : idx === 1
+                      ? "span-5"
+                      : "span-12";
+
+              return (
+                <article key={item.title} className={`gallery-item ${spanClass}`}>
                   <button
-                    key={f.id}
                     type="button"
-                    className={`filter-tab ${galleryFilter === f.id ? "active" : ""}`}
-                    onClick={() => setGalleryFilter(f.id)}
+                    className="gallery-item-btn"
+                    onClick={() => setLightboxItem(item)}
+                    aria-label={title}
                   >
-                    {f.label}
+                    <div className="gallery-media">
+                      <img src={item.image} alt={alt} loading="lazy" decoding="async" />
+                    </div>
+                    <div className="gallery-caption">
+                      <h4>{heading}</h4>
+                    </div>
                   </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="gallery-grid" id="galleryGrid">
-              {GALLERY_ITEMS.filter(
-                (item) => galleryFilter === "all" || item.category === galleryFilter
-              ).map((item) => {
-                const heading = lang === "ar" ? item.headingAr : item.heading;
-                const tag = lang === "ar" ? item.tagAr : item.tag;
-                const alt = lang === "ar" ? item.altAr : item.alt;
-                const title = lang === "ar" ? item.titleAr : item.title;
-
-                return (
-                  <article key={item.title} className={`gallery-item ${item.span}`}>
-                    <button
-                      type="button"
-                      className="gallery-item-btn"
-                      onClick={() => setLightboxItem(item)}
-                      aria-label={title}
-                    >
-                      <div className="gallery-media">
-                        <img src={item.image} alt={alt} loading="lazy" decoding="async" />
-                      </div>
-                      <div className="gallery-caption">
-                        <span className="gallery-tag">{tag}</span>
-                        <h4>{heading}</h4>
-                      </div>
-                    </button>
-                  </article>
-                );
-              })}
-            </div>
+                </article>
+              );
+            })}
           </div>
         </Container>
       </section>

@@ -13,12 +13,8 @@ interface HeaderProps {
 const NAV_SECTIONS = [
   { id: "origin", key: "origin" },
   { id: "roaster", key: "roast" },
-  { id: "grinder", key: "grind" },
-  { id: "packaging", key: "pack" },
-  { id: "anatomy", key: "benefits" },
   { id: "collection", key: "products" },
   { id: "brewing-ritual", key: "ritual" },
-  { id: "gallery", key: "gallery" },
 ] as const;
 
 export default function Header({ lang, onToggleLang, totalQty, onOpenCart }: HeaderProps) {
@@ -28,23 +24,21 @@ export default function Header({ lang, onToggleLang, totalQty, onOpenCart }: Hea
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveId(entry.target.id);
-          }
+    const onScroll = () => {
+      const scrollPos = window.scrollY + 140;
+      let current: string = NAV_SECTIONS[0].id;
+      for (const item of NAV_SECTIONS) {
+        const el = document.getElementById(item.id);
+        if (el && el.offsetTop <= scrollPos) {
+          current = item.id;
         }
-      },
-      { rootMargin: "-40% 0px -45% 0px", threshold: 0.01 }
-    );
+      }
+      setActiveId(current);
+    };
 
-    for (const item of NAV_SECTIONS) {
-      const el = document.getElementById(item.id);
-      if (el) observer.observe(el);
-    }
-
-    return () => observer.disconnect();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   useEffect(() => {
@@ -83,11 +77,11 @@ export default function Header({ lang, onToggleLang, totalQty, onOpenCart }: Hea
         <div className="header-actions">
           <button
             type="button"
-            className="lang-toggle"
+            className="lang-link"
             onClick={onToggleLang}
             aria-label="Switch Language"
           >
-            <span>{lang === "en" ? "عربي" : "EN"}</span>
+            {lang === "en" ? "عربي" : "EN"}
           </button>
 
           <button

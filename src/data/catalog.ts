@@ -1,3 +1,7 @@
+import coffeeBeansImg from "../assets/products/coffee-beans.jpg";
+import galleryCezveImg from "../assets/products/gallery-cezve.jpg";
+import galleryCupImg from "../assets/products/gallery-cup.jpg";
+
 export type ApprovalStatus = "pending" | "approved";
 
 export interface BrandConfig {
@@ -9,10 +13,6 @@ export interface BrandConfig {
   whatsappNumber: string;
   instagramUrl: string;
   facebookUrl: string;
-  salesPolicyNoteEn: string;
-  salesPolicyNoteAr: string;
-  privacyPolicyNoteEn: string;
-  privacyPolicyNoteAr: string;
 }
 
 export const BRAND_CONFIG: BrandConfig = {
@@ -24,10 +24,6 @@ export const BRAND_CONFIG: BrandConfig = {
   whatsappNumber: "",
   instagramUrl: "#contact",
   facebookUrl: "#contact",
-  salesPolicyNoteEn: "Sales & pricing terms pending commercial approval (EGP).",
-  salesPolicyNoteAr: "سياسة البيع والأسعار قيد الاعتماد التجاري (جنيه مصري).",
-  privacyPolicyNoteEn: "Privacy policy pending final publication.",
-  privacyPolicyNoteAr: "سياسة الخصوصية قيد الاعتماد النهائي.",
 };
 
 export interface CartItem {
@@ -41,8 +37,12 @@ export interface ProductFormat {
   weightGrams: number;
   approvalStatus: ApprovalStatus;
   approvedForSale: boolean;
-  metaEn: string;
-  metaAr: string;
+  standupDimAr: string;
+  standupDimEn: string;
+  pillowDimAr: string;
+  pillowDimEn: string;
+  gussetAr: string;
+  gussetEn: string;
   nameEn: string;
   nameAr: string;
   notesEn: string;
@@ -54,7 +54,7 @@ export interface ProductFormat {
 }
 
 /**
- * The five official RAWNQ net weights matching standup.jpg and pillow.jpg:
+ * The five official RAWNQ net weights and exact dimensions from the production spec PDF:
  * 10g, 50g, 100g, 125g, 250g.
  */
 export const PRODUCT_FORMATS: ProductFormat[] = [
@@ -63,11 +63,15 @@ export const PRODUCT_FORMATS: ProductFormat[] = [
     weightGrams: 10,
     approvalStatus: "pending",
     approvedForSale: false,
-    metaEn: "Pure Turkish Coffee · Net Weight: 10g",
-    metaAr: "قهوة تركية فاخرة · الوزن الصافي: 10g",
+    standupDimAr: "7 × 11 سم (بدون سوستة لصغر الحجم)",
+    standupDimEn: "7 × 11 cm (no zipper due to compact size)",
+    pillowDimAr: "6.5 × 9.5 سم",
+    pillowDimEn: "6.5 × 9.5 cm",
+    gussetAr: "عرض القاعدة السفلية: 3 سم",
+    gussetEn: "Bottom gusset: 3 cm",
     nameEn: `${BRAND_CONFIG.nameEn} — 10g`,
     nameAr: `${BRAND_CONFIG.nameAr} — 10g`,
-    notesEn: "Light Plain • Authentic Coffee. A distinctive blend of the finest carefully roasted coffee beans.",
+    notesEn: "A distinctive blend of the finest carefully roasted coffee beans, crafted to give you a rich cup with a captivating aroma.",
     notesAr: "توليفة مميزة من أجود حبوب البُن المُحمَّصة بعناية لتمنحك فنجاناً غنياً برائحة تأسر القلوب",
     priceEgp: null,
     bagColor: "var(--color-blush)",
@@ -79,11 +83,15 @@ export const PRODUCT_FORMATS: ProductFormat[] = [
     weightGrams: 50,
     approvalStatus: "pending",
     approvedForSale: false,
-    metaEn: "Pure Turkish Coffee · Net Weight: 50g",
-    metaAr: "قهوة تركية فاخرة · الوزن الصافي: 50g",
+    standupDimAr: "10 × 15 سم",
+    standupDimEn: "10 × 15 cm",
+    pillowDimAr: "9 × 13 سم",
+    pillowDimEn: "9 × 13 cm",
+    gussetAr: "عرض القاعدة السفلية: 5 سم",
+    gussetEn: "Bottom gusset: 5 cm",
     nameEn: `${BRAND_CONFIG.nameEn} — 50g`,
     nameAr: `${BRAND_CONFIG.nameAr} — 50g`,
-    notesEn: "Light Plain • Authentic Coffee. A distinctive blend of the finest carefully roasted coffee beans.",
+    notesEn: "A distinctive blend of the finest carefully roasted coffee beans, crafted to give you a rich cup with a captivating aroma.",
     notesAr: "توليفة مميزة من أجود حبوب البُن المُحمَّصة بعناية لتمنحك فنجاناً غنياً برائحة تأسر القلوب",
     priceEgp: null,
     bagColor: "var(--color-blush)",
@@ -95,11 +103,15 @@ export const PRODUCT_FORMATS: ProductFormat[] = [
     weightGrams: 100,
     approvalStatus: "pending",
     approvedForSale: false,
-    metaEn: "Pure Turkish Coffee · Net Weight: 100g",
-    metaAr: "قهوة تركية فاخرة · الوزن الصافي: 100g",
+    standupDimAr: "11 × 17 سم",
+    standupDimEn: "11 × 17 cm",
+    pillowDimAr: "10 × 15 سم",
+    pillowDimEn: "10 × 15 cm",
+    gussetAr: "عرض القاعدة السفلية: 6 سم",
+    gussetEn: "Bottom gusset: 6 cm",
     nameEn: `${BRAND_CONFIG.nameEn} — 100g`,
     nameAr: `${BRAND_CONFIG.nameAr} — 100g`,
-    notesEn: "Light Plain • Authentic Coffee. A distinctive blend of the finest carefully roasted coffee beans.",
+    notesEn: "A distinctive blend of the finest carefully roasted coffee beans, crafted to give you a rich cup with a captivating aroma.",
     notesAr: "توليفة مميزة من أجود حبوب البُن المُحمَّصة بعناية لتمنحك فنجاناً غنياً برائحة تأسر القلوب",
     priceEgp: null,
     bagColor: "var(--color-blush)",
@@ -111,11 +123,15 @@ export const PRODUCT_FORMATS: ProductFormat[] = [
     weightGrams: 125,
     approvalStatus: "pending",
     approvedForSale: false,
-    metaEn: "Pure Turkish Coffee · Net Weight: 125g",
-    metaAr: "قهوة تركية فاخرة · الوزن الصافي: 125g",
+    standupDimAr: "12 × 18 سم",
+    standupDimEn: "12 × 18 cm",
+    pillowDimAr: "11 × 16.5 سم",
+    pillowDimEn: "11 × 16.5 cm",
+    gussetAr: "عرض القاعدة السفلية: 6 سم",
+    gussetEn: "Bottom gusset: 6 cm",
     nameEn: `${BRAND_CONFIG.nameEn} — 125g`,
     nameAr: `${BRAND_CONFIG.nameAr} — 125g`,
-    notesEn: "Light Plain • Authentic Coffee. A distinctive blend of the finest carefully roasted coffee beans.",
+    notesEn: "A distinctive blend of the finest carefully roasted coffee beans, crafted to give you a rich cup with a captivating aroma.",
     notesAr: "توليفة مميزة من أجود حبوب البُن المُحمَّصة بعناية لتمنحك فنجاناً غنياً برائحة تأسر القلوب",
     priceEgp: null,
     bagColor: "var(--color-blush)",
@@ -127,11 +143,15 @@ export const PRODUCT_FORMATS: ProductFormat[] = [
     weightGrams: 250,
     approvalStatus: "pending",
     approvedForSale: false,
-    metaEn: "Pure Turkish Coffee · Net Weight: 250g",
-    metaAr: "قهوة تركية فاخرة · الوزن الصافي: 250g",
+    standupDimAr: "15 × 22 سم",
+    standupDimEn: "15 × 22 cm",
+    pillowDimAr: "13 × 20 سم",
+    pillowDimEn: "13 × 20 cm",
+    gussetAr: "عرض القاعدة السفلية: 8 سم",
+    gussetEn: "Bottom gusset: 8 cm",
     nameEn: `${BRAND_CONFIG.nameEn} — 250g`,
     nameAr: `${BRAND_CONFIG.nameAr} — 250g`,
-    notesEn: "Light Plain • Authentic Coffee. A distinctive blend of the finest carefully roasted coffee beans.",
+    notesEn: "A distinctive blend of the finest carefully roasted coffee beans, crafted to give you a rich cup with a captivating aroma.",
     notesAr: "توليفة مميزة من أجود حبوب البُن المُحمَّصة بعناية لتمنحك فنجاناً غنياً برائحة تأسر القلوب",
     priceEgp: null,
     bagColor: "var(--color-blush)",
@@ -142,13 +162,11 @@ export const PRODUCT_FORMATS: ProductFormat[] = [
 
 export interface GalleryItem {
   span: string;
-  category: "origin" | "roast" | "brew";
+  category: "roast" | "brew";
   title: string;
   titleAr: string;
   desc: string;
   descAr: string;
-  tag: string;
-  tagAr: string;
   heading: string;
   headingAr: string;
   image: string;
@@ -159,82 +177,41 @@ export interface GalleryItem {
 export const GALLERY_ITEMS: GalleryItem[] = [
   {
     span: "span-7",
-    category: "origin",
-    title: "Coffee Origin · Details pending",
-    titleAr: "مصدر البن · التفاصيل قيد الاعتماد",
-    desc: "Origin and sourcing details are pending approval. This visual journal preserves the coffee journey without making unsupported claims.",
-    descAr: "تفاصيل المصدر والتوريد قيد الاعتماد. توثّق هذه اليوميات رحلة القهوة دون أي ادعاءات غير معتمدة.",
-    tag: "Origin · Pending",
-    tagAr: "المصدر · قيد الاعتماد",
-    heading: "The Coffee Origin",
-    headingAr: "أصل حبوب البن",
-    image:
-      "https://images.unsplash.com/photo-1511537190424-bbbab87ac5eb?auto=format&fit=crop&w=1100&q=80",
-    alt: "Fresh coffee cherries on branch",
-    altAr: "ثمار القهوة الطازجة على الغصن",
+    category: "roast",
+    title: "Freshly Roasted Coffee Beans",
+    titleAr: "حبوب البن المحمصة طازجاً",
+    desc: "Carefully roasted coffee beans cooling after drum development.",
+    descAr: "حبوب البن المحمصة بعناية لإبراز القوام والرائحة العطرية.",
+    heading: "Carefully Roasted Beans",
+    headingAr: "حبوب البن المحمصة بعناية",
+    image: coffeeBeansImg,
+    alt: "Freshly roasted coffee beans on wood and marble",
+    altAr: "حبوب البن المحمصة على الخشب والرخام",
   },
   {
     span: "span-5",
-    category: "roast",
-    title: "Roasting Journey",
-    titleAr: "رحلة التحميص",
-    desc: "A visual study of the roasting journey; exact roast profile details remain pending approval.",
-    descAr: "دراسة بصرية لرحلة التحميص؛ تفاصيل منحنى التحميص الدقيقة قيد الاعتماد.",
-    tag: "Roastery · Pending",
-    tagAr: "المحمصة · قيد الاعتماد",
-    heading: "Roasting Development",
-    headingAr: "تطوير التحميص",
-    image:
-      "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=900&q=80",
-    alt: "Freshly roasted coffee beans cooling",
-    altAr: "حبوب البن المحمصة طازجاً",
-  },
-  {
-    span: "span-4",
-    category: "roast",
-    title: "Roasted Coffee, Ground Fresh",
-    titleAr: "بن محمص ومطحون طازجاً",
-    desc: "A visual study of roasted coffee becoming a fine ground coffee prepared for Turkish brewing.",
-    descAr: "تحوّل البن المحمص إلى طحن ناعم مخصص لتحضير القهوة التركية.",
-    tag: "Grind · Process",
-    tagAr: "الطحن · التحضير",
-    heading: "The Ground Coffee",
-    headingAr: "البن المطحون",
-    image:
-      "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=80",
-    alt: "Specialty coffee preparation",
-    altAr: "تحضير القهوة المختصة",
-  },
-  {
-    span: "span-4",
     category: "brew",
-    title: "Copper Kanaka Slow Simmer",
-    titleAr: "تسخين هادئ بالكنكة النحاسية",
-    desc: "Traditional Turkish coffee preparation using a copper cezve / kanaka.",
-    descAr: "تحضير القهوة التركية التقليدية باستخدام الكنكة النحاسية.",
-    tag: "The Ritual",
-    tagAr: "الطقوس",
+    title: "Copper Kanaka Brewing",
+    titleAr: "تحضير القهوة بالكنكة النحاسية",
+    desc: "Traditional Turkish coffee simmering slowly in a hammered copper cezve.",
+    descAr: "تحضير القهوة التركية التقليدية على نار هادئة في الكنكة النحاسية.",
     heading: "Copper Kanaka Simmer",
-    headingAr: "الكنكة النحاسية",
-    image:
-      "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=800&q=80",
-    alt: "Traditional copper coffee pot brewing",
-    altAr: "تحضير القهوة في الكنكة النحاسية",
+    headingAr: "الكنكة النحاسية على نار هادئة",
+    image: galleryCezveImg,
+    alt: "Traditional hammered copper Turkish coffee cezve simmering",
+    altAr: "كنكة نحاسية مطروقة تغلي القهوة التركية برغوة ذهبية",
   },
   {
-    span: "span-4",
+    span: "span-12",
     category: "brew",
-    title: "The Turkish Coffee Pour",
-    titleAr: "سكب القهوة التركية",
-    desc: "Poured fresh into a warmed cup as part of the Turkish coffee ritual.",
-    descAr: "تُسكب طازجة في فنجان دافئ ضمن طقوس القهوة التركية.",
-    tag: "Final Pour",
-    tagAr: "السكب النهائي",
-    heading: "Velvet Cup Service",
-    headingAr: "تقديم الفنجان",
-    image:
-      "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80",
-    alt: "Velvet coffee pour in ceramic cup",
-    altAr: "فنجان قهوة تركية برغوة غنية",
+    title: "Turkish Coffee Cup Service",
+    titleAr: "تقديم فنجان القهوة التركية",
+    desc: "Poured fresh into a warmed ceramic cup with rich crema foam.",
+    descAr: "تُصب طازجة في فنجان دافئ برغوة غنية ورائحة تأسر القلوب.",
+    heading: "Rich Turkish Coffee Cup",
+    headingAr: "فنجان القهوة التركية الغني",
+    image: galleryCupImg,
+    alt: "Traditional small ceramic Turkish coffee finjan with rich crema",
+    altAr: "فنجان قهوة تركية تقليدي برغوة غنية على الرخام",
   },
 ];
