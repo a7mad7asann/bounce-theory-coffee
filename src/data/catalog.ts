@@ -6,7 +6,7 @@ export interface BrandConfig {
   directionName: string;
   currency: "EGP";
   currencyAr: "جنيه مصري";
-  whatsappNumber: string; // Empty until approved; opens wa.me share sheet cleanly
+  whatsappNumber: string;
   instagramUrl: string;
   facebookUrl: string;
   salesPolicyNoteEn: string;
@@ -16,9 +16,9 @@ export interface BrandConfig {
 }
 
 export const BRAND_CONFIG: BrandConfig = {
-  nameEn: "[BRAND NAME PENDING]",
-  nameAr: "[اسم العلامة قيد الاعتماد]",
-  directionName: "BRONZE HERITAGE",
+  nameEn: "RAWNQ",
+  nameAr: "رُونَق",
+  directionName: "RAWNQ TURKISH COFFEE",
   currency: "EGP",
   currencyAr: "جنيه مصري",
   whatsappNumber: "",
@@ -39,10 +39,8 @@ export interface CartItem {
 export interface ProductFormat {
   id: string;
   weightGrams: number;
-  formatType: "sachet" | "pouch";
   approvalStatus: ApprovalStatus;
   approvedForSale: boolean;
-  isDesignReference?: boolean;
   metaEn: string;
   metaAr: string;
   nameEn: string;
@@ -56,113 +54,89 @@ export interface ProductFormat {
 }
 
 /**
- * Centralized product & format configuration.
- * All 6 potential packaging formats are prepared here.
- * Only items with approvedForSale === true and non-null priceEgp can be added to the cart.
+ * The five official RAWNQ net weights matching standup.jpg and pillow.jpg:
+ * 10g, 50g, 100g, 125g, 250g.
  */
 export const PRODUCT_FORMATS: ProductFormat[] = [
   {
     id: "fmt-10g",
     weightGrams: 10,
-    formatType: "sachet",
     approvalStatus: "pending",
     approvedForSale: false,
-    metaEn: "Pure Turkish Coffee · 10g Sachet (Pending)",
-    metaAr: "قهوة تركية نقية · ظرف 10 جم (قيد الاعتماد)",
+    metaEn: "Pure Turkish Coffee · Net Weight: 10g",
+    metaAr: "قهوة تركية فاخرة · الوزن الصافي: 10g",
     nameEn: `${BRAND_CONFIG.nameEn} — 10g`,
-    nameAr: `${BRAND_CONFIG.nameAr} — 10 جم`,
-    notesEn: "Single-serve format concept. 100% roasted and ground coffee, no cardamom or additives.",
-    notesAr: "مقترح ظرف فردي. بن محمص ومطحون 100% بدون هيل أو إضافات.",
+    nameAr: `${BRAND_CONFIG.nameAr} — 10g`,
+    notesEn: "Light Plain • Authentic Coffee. A distinctive blend of the finest carefully roasted coffee beans.",
+    notesAr: "توليفة مميزة من أجود حبوب البُن المُحمَّصة بعناية لتمنحك فنجاناً غنياً برائحة تأسر القلوب",
     priceEgp: null,
-    bagColor: "var(--color-text)",
+    bagColor: "var(--color-blush)",
     labelColor: "var(--color-surface)",
-    code: "10G",
+    code: "10g",
   },
   {
     id: "fmt-50g",
     weightGrams: 50,
-    formatType: "pouch",
     approvalStatus: "pending",
     approvedForSale: false,
-    isDesignReference: true,
-    metaEn: "Pure Turkish Coffee · 50g Design Reference",
-    metaAr: "قهوة تركية نقية · 50 جم (مرجع تصميمي)",
+    metaEn: "Pure Turkish Coffee · Net Weight: 50g",
+    metaAr: "قهوة تركية فاخرة · الوزن الصافي: 50g",
     nameEn: `${BRAND_CONFIG.nameEn} — 50g`,
-    nameAr: `${BRAND_CONFIG.nameAr} — 50 جم`,
-    notesEn: "Approved visual pouch reference. Final commercial availability and EGP price pending approval.",
-    notesAr: "المرجع التصميمي المعتمد للكيس. التوفر التجاري والسعر بالجنيه المصري قيد الاعتماد.",
+    nameAr: `${BRAND_CONFIG.nameAr} — 50g`,
+    notesEn: "Light Plain • Authentic Coffee. A distinctive blend of the finest carefully roasted coffee beans.",
+    notesAr: "توليفة مميزة من أجود حبوب البُن المُحمَّصة بعناية لتمنحك فنجاناً غنياً برائحة تأسر القلوب",
     priceEgp: null,
-    bagColor: "var(--color-text)",
+    bagColor: "var(--color-blush)",
     labelColor: "var(--color-surface)",
-    code: "50G REF",
+    code: "50g",
   },
   {
     id: "fmt-100g",
     weightGrams: 100,
-    formatType: "pouch",
     approvalStatus: "pending",
     approvedForSale: false,
-    metaEn: "Pure Turkish Coffee · 100g Pouch (Pending)",
-    metaAr: "قهوة تركية نقية · عبوة 100 جم (قيد الاعتماد)",
+    metaEn: "Pure Turkish Coffee · Net Weight: 100g",
+    metaAr: "قهوة تركية فاخرة · الوزن الصافي: 100g",
     nameEn: `${BRAND_CONFIG.nameEn} — 100g`,
-    nameAr: `${BRAND_CONFIG.nameAr} — 100 جم`,
-    notesEn: "100% pure Turkish coffee, roasted and ground, without cardamom or flavouring.",
-    notesAr: "قهوة تركية نقية 100% محمصة ومطحونة بدون هيل أو منكهات.",
+    nameAr: `${BRAND_CONFIG.nameAr} — 100g`,
+    notesEn: "Light Plain • Authentic Coffee. A distinctive blend of the finest carefully roasted coffee beans.",
+    notesAr: "توليفة مميزة من أجود حبوب البُن المُحمَّصة بعناية لتمنحك فنجاناً غنياً برائحة تأسر القلوب",
     priceEgp: null,
-    bagColor: "var(--color-primary-hover)",
+    bagColor: "var(--color-blush)",
     labelColor: "var(--color-surface)",
-    code: "100G",
+    code: "100g",
   },
   {
     id: "fmt-125g",
     weightGrams: 125,
-    formatType: "pouch",
     approvalStatus: "pending",
     approvedForSale: false,
-    metaEn: "Pure Turkish Coffee · 125g Pouch (Pending)",
-    metaAr: "قهوة تركية نقية · عبوة 125 جم (قيد الاعتماد)",
+    metaEn: "Pure Turkish Coffee · Net Weight: 125g",
+    metaAr: "قهوة تركية فاخرة · الوزن الصافي: 125g",
     nameEn: `${BRAND_CONFIG.nameEn} — 125g`,
-    nameAr: `${BRAND_CONFIG.nameAr} — 125 جم`,
-    notesEn: "100% pure Turkish coffee, roasted and ground, without cardamom or flavouring.",
-    notesAr: "قهوة تركية نقية 100% محمصة ومطحونة بدون هيل أو منكهات.",
+    nameAr: `${BRAND_CONFIG.nameAr} — 125g`,
+    notesEn: "Light Plain • Authentic Coffee. A distinctive blend of the finest carefully roasted coffee beans.",
+    notesAr: "توليفة مميزة من أجود حبوب البُن المُحمَّصة بعناية لتمنحك فنجاناً غنياً برائحة تأسر القلوب",
     priceEgp: null,
-    bagColor: "var(--color-primary)",
+    bagColor: "var(--color-blush)",
     labelColor: "var(--color-surface)",
-    code: "125G",
-  },
-  {
-    id: "fmt-200g",
-    weightGrams: 200,
-    formatType: "pouch",
-    approvalStatus: "pending",
-    approvedForSale: false,
-    metaEn: "Pure Turkish Coffee · 200g Pouch (Pending)",
-    metaAr: "قهوة تركية نقية · عبوة 200 جم (قيد الاعتماد)",
-    nameEn: `${BRAND_CONFIG.nameEn} — 200g`,
-    nameAr: `${BRAND_CONFIG.nameAr} — 200 جم`,
-    notesEn: "100% pure Turkish coffee, roasted and ground, without cardamom or flavouring.",
-    notesAr: "قهوة تركية نقية 100% محمصة ومطحونة بدون هيل أو منكهات.",
-    priceEgp: null,
-    bagColor: "var(--color-text)",
-    labelColor: "var(--color-background)",
-    code: "200G",
+    code: "125g",
   },
   {
     id: "fmt-250g",
     weightGrams: 250,
-    formatType: "pouch",
     approvalStatus: "pending",
     approvedForSale: false,
-    metaEn: "Pure Turkish Coffee · 250g Pouch (Pending)",
-    metaAr: "قهوة تركية نقية · عبوة 250 جم (قيد الاعتماد)",
+    metaEn: "Pure Turkish Coffee · Net Weight: 250g",
+    metaAr: "قهوة تركية فاخرة · الوزن الصافي: 250g",
     nameEn: `${BRAND_CONFIG.nameEn} — 250g`,
-    nameAr: `${BRAND_CONFIG.nameAr} — 250 جم`,
-    notesEn: "100% pure Turkish coffee, roasted and ground, without cardamom or flavouring.",
-    notesAr: "قهوة تركية نقية 100% محمصة ومطحونة بدون هيل أو منكهات.",
+    nameAr: `${BRAND_CONFIG.nameAr} — 250g`,
+    notesEn: "Light Plain • Authentic Coffee. A distinctive blend of the finest carefully roasted coffee beans.",
+    notesAr: "توليفة مميزة من أجود حبوب البُن المُحمَّصة بعناية لتمنحك فنجاناً غنياً برائحة تأسر القلوب",
     priceEgp: null,
-    bagColor: "var(--color-text)",
+    bagColor: "var(--color-blush)",
     labelColor: "var(--color-surface)",
-    code: "250G",
+    code: "250g",
   },
 ];
 
@@ -170,12 +144,16 @@ export interface GalleryItem {
   span: string;
   category: "origin" | "roast" | "brew";
   title: string;
+  titleAr: string;
   desc: string;
+  descAr: string;
   tag: string;
+  tagAr: string;
   heading: string;
+  headingAr: string;
   image: string;
   alt: string;
-  fallback: string;
+  altAr: string;
 }
 
 export const GALLERY_ITEMS: GalleryItem[] = [
@@ -183,60 +161,80 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     span: "span-7",
     category: "origin",
     title: "Coffee Origin · Details pending",
+    titleAr: "مصدر البن · التفاصيل قيد الاعتماد",
     desc: "Origin and sourcing details are pending approval. This visual journal preserves the coffee journey without making unsupported claims.",
+    descAr: "تفاصيل المصدر والتوريد قيد الاعتماد. توثّق هذه اليوميات رحلة القهوة دون أي ادعاءات غير معتمدة.",
     tag: "Origin · Pending",
+    tagAr: "المصدر · قيد الاعتماد",
     heading: "The Coffee Origin",
+    headingAr: "أصل حبوب البن",
     image:
       "https://images.unsplash.com/photo-1511537190424-bbbab87ac5eb?auto=format&fit=crop&w=1100&q=80",
     alt: "Fresh coffee cherries on branch",
-    fallback: "https://placehold.co/900x500/3B261D/EFE6D8?text=Coffee+Origin+Pending",
+    altAr: "ثمار القهوة الطازجة على الغصن",
   },
   {
     span: "span-5",
     category: "roast",
     title: "Roasting Journey",
+    titleAr: "رحلة التحميص",
     desc: "A visual study of the roasting journey; exact roast profile details remain pending approval.",
+    descAr: "دراسة بصرية لرحلة التحميص؛ تفاصيل منحنى التحميص الدقيقة قيد الاعتماد.",
     tag: "Roastery · Pending",
+    tagAr: "المحمصة · قيد الاعتماد",
     heading: "Roasting Development",
+    headingAr: "تطوير التحميص",
     image:
       "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=900&q=80",
     alt: "Freshly roasted coffee beans cooling",
-    fallback: "https://placehold.co/700x500/3B261D/EFE6D8?text=Roasting+Journey",
+    altAr: "حبوب البن المحمصة طازجاً",
   },
   {
     span: "span-4",
     category: "roast",
     title: "Roasted Coffee, Ground Fresh",
+    titleAr: "بن محمص ومطحون طازجاً",
     desc: "A visual study of roasted coffee becoming a fine ground coffee prepared for Turkish brewing.",
+    descAr: "تحوّل البن المحمص إلى طحن ناعم مخصص لتحضير القهوة التركية.",
     tag: "Grind · Process",
+    tagAr: "الطحن · التحضير",
     heading: "The Ground Coffee",
+    headingAr: "البن المطحون",
     image:
       "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=800&q=80",
     alt: "Specialty coffee preparation",
-    fallback: "https://placehold.co/600x500/3B261D/EFE6D8?text=Ground+Turkish+Coffee",
+    altAr: "تحضير القهوة المختصة",
   },
   {
     span: "span-4",
     category: "brew",
     title: "Copper Kanaka Slow Simmer",
+    titleAr: "تسخين هادئ بالكنكة النحاسية",
     desc: "Traditional Turkish coffee preparation using a copper cezve / kanaka.",
+    descAr: "تحضير القهوة التركية التقليدية باستخدام الكنكة النحاسية.",
     tag: "The Ritual",
+    tagAr: "الطقوس",
     heading: "Copper Kanaka Simmer",
+    headingAr: "الكنكة النحاسية",
     image:
       "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=800&q=80",
     alt: "Traditional copper coffee pot brewing",
-    fallback: "https://placehold.co/600x500/3B261D/EFE6D8?text=Copper+Kanaka+Ritual",
+    altAr: "تحضير القهوة في الكنكة النحاسية",
   },
   {
     span: "span-4",
     category: "brew",
     title: "The Turkish Coffee Pour",
+    titleAr: "سكب القهوة التركية",
     desc: "Poured fresh into a warmed cup as part of the Turkish coffee ritual.",
+    descAr: "تُسكب طازجة في فنجان دافئ ضمن طقوس القهوة التركية.",
     tag: "Final Pour",
+    tagAr: "السكب النهائي",
     heading: "Velvet Cup Service",
+    headingAr: "تقديم الفنجان",
     image:
       "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80",
     alt: "Velvet coffee pour in ceramic cup",
-    fallback: "https://placehold.co/600x500/3B261D/EFE6D8?text=Turkish+Coffee+Pour",
+    altAr: "فنجان قهوة تركية برغوة غنية",
   },
 ];

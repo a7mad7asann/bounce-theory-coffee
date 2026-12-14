@@ -1,3 +1,5 @@
+import logoWordSrc from "../assets/brand/logo-word.png";
+
 export interface BagDrawOptions {
   bagColor?: string;
   labelColor?: string;
@@ -35,6 +37,7 @@ interface RealisticAssets {
   ceramicCup: HTMLImageElement;
   ceramicCupFull: HTMLImageElement;
   coffeeMachineVideo: HTMLVideoElement;
+  logoWord: HTMLImageElement;
 }
 
 let cachedAssets: RealisticAssets | null = null;
@@ -84,6 +87,7 @@ function getRealisticAssets(): RealisticAssets {
       ceramicCup: loadImage("/assets/ceramic-cup.png"),
       ceramicCupFull: loadImage("/assets/ceramic-cup-full.png"),
       coffeeMachineVideo: createLoopingVideo("/assets/coffee-machine.mp4"),
+      logoWord: loadImage(logoWordSrc),
     };
   }
   return cachedAssets;
@@ -118,9 +122,11 @@ export function drawCoffeeBag(
   tilt: number,
   opts: BagDrawOptions = {}
 ) {
-  const bagColor = resolveCssColor(opts.bagColor || "var(--color-text)", "#2E1F17");
-  const labelColor = resolveCssColor(opts.labelColor || "var(--color-surface)", "#FFFBF6");
-  const code = opts.code || "NO. 01";
+  const bagColor = resolveCssColor(opts.bagColor || "var(--color-blush)", "#E3BC9C");
+  const copperColor = resolveCssColor("var(--color-accent)", "#B9794F");
+  const textColor = resolveCssColor("var(--color-text)", "#3B1D0E");
+  const goldColor = resolveCssColor("var(--color-gold)", "#E8B86A");
+  const code = opts.code || "100g";
   const openTop = opts.openTop || 0;
   const fillLevel = opts.fillLevel || 0;
 
@@ -129,139 +135,12 @@ export function drawCoffeeBag(
   ctx.scale(scale, scale);
   ctx.rotate(tilt);
 
-  ctx.fillStyle = "rgba(20, 15, 12, 0.18)";
+  ctx.fillStyle = "rgba(59, 29, 14, 0.16)";
   ctx.beginPath();
   ctx.ellipse(0, 96, 62, 12, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  const { bagOpen, bagSealed } = getRealisticAssets();
-  if (code === "NO. 01" && isImageReady(bagOpen) && isImageReady(bagSealed)) {
-    const drawSize = 216;
-    const half = drawSize * 0.5;
-    const openBlend = smoothstep(0.04, 0.88, openTop);
-    const closeProgress = 1 - openBlend;
-
-    // 3-stage piece-by-piece closing choreography:
-    // 1) Side gussets pinch inward (0.00 -> 0.45)
-    // 2) Top flap folds down over the open mouth (0.28 -> 0.78)
-    // 3) Final seal crimp & specular lock (0.68 -> 1.00)
-    const pinch = smoothstep(0.0, 0.45, closeProgress);
-    const fold = smoothstep(0.28, 0.78, closeProgress);
-    const lock = smoothstep(0.68, 1.0, closeProgress);
-
-    const imgW = bagOpen.naturalWidth; // 900
-    const imgH = bagOpen.naturalHeight; // 900
-    const creaseImgY = 250; // right below the folded cuff, above the brass valve
-    const creaseLocalY = -half + drawSize * (creaseImgY / imgH);
-    const bodyLocalH = drawSize * ((imgH - creaseImgY) / imgH);
-    const topLocalH = drawSize * (creaseImgY / imgH);
-
-    // Subtle tactile press as the bag is being closed
-    const pressScaleY = 1 - Math.sin(closeProgress * Math.PI) * 0.016;
-    ctx.save();
-    ctx.scale(1, pressScaleY);
-
-    // 1. Lower body + label (y >= creaseImgY): stays rock-solid, smoothly cross-fading lighting
-    ctx.drawImage(
-      bagOpen,
-      0,
-      creaseImgY,
-      imgW,
-      imgH - creaseImgY,
-      -half,
-      creaseLocalY,
-      drawSize,
-      bodyLocalH
-    );
-    if (closeProgress > 0.01) {
-      ctx.save();
-      ctx.globalAlpha *= smoothstep(0.1, 0.9, closeProgress);
-      ctx.drawImage(
-        bagSealed,
-        0,
-        creaseImgY,
-        imgW,
-        imgH - creaseImgY,
-        -half,
-        creaseLocalY,
-        drawSize,
-        bodyLocalH
-      );
-      ctx.restore();
-    }
-
-    // 2. Open mouth & beans (y < creaseImgY): pinches inward and tucks down as flap closes
-    const openTopAlpha = 1 - smoothstep(0.32, 0.74, closeProgress);
-    if (openTopAlpha > 0.01) {
-      const pinchScaleX = lerp(1.0, 0.89, pinch);
-      const tuckY = lerp(0, 14, pinch) + lerp(0, 10, fold);
-      ctx.save();
-      ctx.globalAlpha *= openTopAlpha;
-      ctx.translate(0, creaseLocalY + tuckY);
-      ctx.scale(pinchScaleX, lerp(1.0, 0.72, fold));
-      ctx.drawImage(
-        bagOpen,
-        0,
-        0,
-        imgW,
-        creaseImgY,
-        -half,
-        -topLocalH,
-        drawSize,
-        topLocalH
-      );
-      ctx.restore();
-    }
-
-    // 3. Sealed top cuff (y < creaseImgY): folds down smoothly from the crease line
-    if (fold > 0.01) {
-      const flapScaleY = lerp(0.18, 1.0, fold);
-      const flapScaleX = lerp(0.95, 1.0, fold);
-      ctx.save();
-      ctx.globalAlpha *= smoothstep(0.0, 0.35, fold);
-      ctx.translate(0, creaseLocalY);
-      ctx.scale(flapScaleX, flapScaleY);
-      ctx.drawImage(
-        bagSealed,
-        0,
-        0,
-        imgW,
-        creaseImgY,
-        -half,
-        -topLocalH,
-        drawSize,
-        topLocalH
-      );
-      ctx.restore();
-
-      // Dynamic fold shadow along the crease line during the fold
-      const creaseShadow = Math.sin(fold * Math.PI) * 0.28;
-      if (creaseShadow > 0.01) {
-        const shadowGrad = ctx.createLinearGradient(0, creaseLocalY - 8, 0, creaseLocalY + 10);
-        shadowGrad.addColorStop(0, "rgba(18, 12, 9, 0)");
-        shadowGrad.addColorStop(0.5, `rgba(18, 12, 9, ${creaseShadow})`);
-        shadowGrad.addColorStop(1, "rgba(18, 12, 9, 0)");
-        ctx.fillStyle = shadowGrad;
-        ctx.fillRect(-52, creaseLocalY - 8, 104, 18);
-      }
-    }
-
-    // 4. Final crimp specular sweep across the sealed top cuff
-    if (lock > 0.02 && lock < 0.98) {
-      const sweepAlpha = Math.sin(lock * Math.PI) * 0.32;
-      const sweepX = lerp(-46, 46, lock);
-      const sweepGrad = ctx.createLinearGradient(sweepX - 18, 0, sweepX + 18, 0);
-      sweepGrad.addColorStop(0, "rgba(235, 198, 152, 0)");
-      sweepGrad.addColorStop(0.5, `rgba(235, 198, 152, ${sweepAlpha})`);
-      sweepGrad.addColorStop(1, "rgba(235, 198, 152, 0)");
-      ctx.fillStyle = sweepGrad;
-      ctx.fillRect(-52, creaseLocalY - 26, 104, 24);
-    }
-
-    ctx.restore();
-    ctx.restore();
-    return;
-  }
+  const { logoWord } = getRealisticAssets();
 
   if (openTop > 0.05) {
     const mouthRx = 48 + openTop * 12;
@@ -308,8 +187,8 @@ export function drawCoffeeBag(
 
   const bodyGrad = ctx.createLinearGradient(-58, -88, 58, 92);
   bodyGrad.addColorStop(0, bagColor);
-  bodyGrad.addColorStop(0.5, "#342822");
-  bodyGrad.addColorStop(1, "#191310");
+  bodyGrad.addColorStop(0.62, "#D5A784");
+  bodyGrad.addColorStop(1, copperColor);
 
   ctx.fillStyle = bodyGrad;
   ctx.beginPath();
@@ -320,51 +199,72 @@ export function drawCoffeeBag(
   ctx.closePath();
   ctx.fill();
 
+  // Copper foil right-side arch panel matching RAWNQ pack art
+  ctx.save();
+  ctx.clip();
+  ctx.fillStyle = "rgba(185, 121, 79, 0.38)";
+  ctx.fillRect(24, -86, 40, 184);
+  ctx.strokeStyle = "rgba(59, 29, 14, 0.16)";
+  ctx.lineWidth = 1;
+  for (let row = -76; row <= 84; row += 16) {
+    ctx.beginPath();
+    ctx.arc(42, row, 12, Math.PI, 0);
+    ctx.stroke();
+  }
+  ctx.restore();
+
   if (openTop < 0.35) {
-    ctx.strokeStyle = "rgba(217, 203, 183, 0.28)";
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(59, 29, 14, 0.25)";
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
     ctx.moveTo(-49, -70);
     ctx.lineTo(49, -70);
     ctx.stroke();
   }
 
-  ctx.fillStyle = "#140F0D";
-  ctx.beginPath();
-  ctx.arc(0, -52, 7.5, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = "rgba(212, 155, 99, 0.45)";
-  ctx.lineWidth = 1.2;
-  ctx.stroke();
+  // Supplied wordmark (logo-word.png) — lotus emblem omitted as pending asset
+  if (isImageReady(logoWord)) {
+    const lw = 54;
+    const lh = (logoWord.naturalHeight / Math.max(1, logoWord.naturalWidth)) * lw;
+    ctx.drawImage(logoWord, -lw * 0.5, -48, lw, lh);
+  } else {
+    ctx.fillStyle = textColor;
+    ctx.font = '700 16px "Amiri", serif';
+    ctx.textAlign = "center";
+    ctx.fillText("رُونَق", 0, -28);
+  }
 
-  ctx.fillStyle = labelColor;
-  ctx.beginPath();
-  ctx.roundRect(-40, -32, 80, 98, 8);
-  ctx.fill();
-
-  ctx.fillStyle = "#241710";
-  ctx.font = '700 5.5px "DM Sans", sans-serif';
+  ctx.fillStyle = textColor;
+  ctx.font = '600 8.5px "IBM Plex Sans Arabic", sans-serif';
   ctx.textAlign = "center";
-  ctx.fillText("[BRAND NAME PENDING]", 0, -14);
+  ctx.fillText("قهوة تركية فاخرة", 0, -2);
 
-  ctx.fillStyle = "#8C5E3C";
-  ctx.font = '700 13px "Cormorant Garamond", serif';
-  ctx.fillText(code, 0, 8);
-
-  ctx.fillStyle = "rgba(36, 23, 16, 0.72)";
-  ctx.font = '600 5.8px "DM Sans", sans-serif';
-  ctx.fillText("PURE TURKISH COFFEE", 0, 26);
-
-  ctx.strokeStyle = "#C5A059";
-  ctx.lineWidth = 1;
+  // Gold notched label: فاتح سادة • بن أصيل
+  const bw = 72;
+  const bh = 16;
+  const bx = -bw * 0.5;
+  const by = 8;
+  ctx.fillStyle = goldColor;
   ctx.beginPath();
-  ctx.moveTo(-24, 38);
-  ctx.lineTo(24, 38);
+  ctx.moveTo(bx + 5, by);
+  ctx.lineTo(bx + bw - 5, by);
+  ctx.lineTo(bx + bw, by + bh * 0.5);
+  ctx.lineTo(bx + bw - 5, by + bh);
+  ctx.lineTo(bx + 5, by + bh);
+  ctx.lineTo(bx, by + bh * 0.5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = textColor;
+  ctx.lineWidth = 0.8;
   ctx.stroke();
 
-  ctx.fillStyle = "#241710";
-  ctx.font = '600 5.4px "DM Sans", sans-serif';
-  ctx.fillText("100% COFFEE · NO ADDITIVES", 0, 52);
+  ctx.fillStyle = textColor;
+  ctx.font = '600 6.5px "IBM Plex Sans Arabic", sans-serif';
+  ctx.fillText("فاتح سادة • بن أصيل", 0, by + 10.5);
+
+  ctx.fillStyle = textColor;
+  ctx.font = '600 8px "IBM Plex Sans Arabic", sans-serif';
+  ctx.fillText(code, 0, 56);
 
   ctx.restore();
 }

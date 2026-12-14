@@ -1,20 +1,20 @@
 :root {
   color-scheme: light;
 
-  --color-background:    #F3EBE1; /* page background */
-  --color-surface:       #FFFBF6; /* cards, navbar, modals, dropdowns, inputs */
-  --color-text:          #2E1F17; /* headings, body, prices */
-  --color-muted:         #6F5B4E; /* descriptions, captions, placeholders */
-  --color-primary:       #7B4B2A; /* main buttons, links, active states */
-  --color-primary-hover: #633A1F;
-  --color-on-primary:    #FFFFFF;
-  --color-accent:        #D9B48F; /* badges, tags, small highlights */
-  --color-on-accent:     #2E1F17;
-  --color-border:        #E2D3C2; /* card borders, dividers */
-  --color-border-strong: #957D6B; /* input and outline-button borders */
+  --color-background:    #F6EFE4;
+  --color-surface:       #FFFAF3;
+  --color-blush:         #E3BC9C; /* alternate section background */
+  --color-text:          #3B1D0E;
+  --color-muted:         #74503B;
+  --color-primary:       #72371D;
+  --color-on-primary:    #FFF8EF;
+  --color-accent:        #B9794F; /* copper: ornaments, dividers */
+  --color-gold:          #E8B86A; /* label fill, details on dark */
+  --color-border:        #E5D1BC;
+  --color-border-strong: #96694C;
   --color-success:       #3F6B3A;
   --color-error:         #A33A2B;
-  --color-overlay:       rgb(46 31 23 / 0.55);
-  --color-overlay-image: rgb(46 31 23 / 0.7);
-  --shadow-card:         0 1px 3px rgb(46 31 23 / 0.08);
+  --color-overlay:       rgb(59 29 14 / 0.55);
+  --color-overlay-image: rgb(59 29 14 / 0.72);
+  --shadow-card:         0 1px 3px rgb(59 29 14 / 0.08);
 }

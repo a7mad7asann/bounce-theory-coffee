@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import logoWord from "../assets/brand/logo-word.png";
 import { BRAND_CONFIG } from "../data/catalog";
 import { TRANSLATIONS, type Lang } from "../data/translations";
 
@@ -58,8 +59,13 @@ export default function Header({ lang, onToggleLang, totalQty, onOpenCart }: Hea
   return (
     <div className="site-header-wrap">
       <header className="site-header">
-        <a href="#origin" className="brand-mark" onClick={() => setMobileMenuOpen(false)}>
-          <span>{brandName}</span>
+        <a
+          href="#origin"
+          className="brand-mark"
+          aria-label={brandName}
+          onClick={() => setMobileMenuOpen(false)}
+        >
+          <img src={logoWord} alt={brandName} className="brand-wordmark" />
         </a>
 
         <nav className="nav-links" aria-label="Primary Navigation">

@@ -50,30 +50,31 @@ export default function GallerySection({ lang }: { lang: Lang }) {
             <div className="gallery-grid" id="galleryGrid">
               {GALLERY_ITEMS.filter(
                 (item) => galleryFilter === "all" || item.category === galleryFilter
-              ).map((item) => (
-                <article key={item.title} className={`gallery-item ${item.span}`}>
-                  <button
-                    type="button"
-                    className="gallery-item-btn"
-                    onClick={() => setLightboxItem(item)}
-                    aria-label={item.title}
-                  >
-                    <div className="gallery-media">
-                      <img
-                        src={item.image}
-                        alt={item.alt}
-                        onError={(e) => {
-                          e.currentTarget.src = item.fallback;
-                        }}
-                      />
-                    </div>
-                    <div className="gallery-caption">
-                      <span className="gallery-tag">{item.tag}</span>
-                      <h4>{item.heading}</h4>
-                    </div>
-                  </button>
-                </article>
-              ))}
+              ).map((item) => {
+                const heading = lang === "ar" ? item.headingAr : item.heading;
+                const tag = lang === "ar" ? item.tagAr : item.tag;
+                const alt = lang === "ar" ? item.altAr : item.alt;
+                const title = lang === "ar" ? item.titleAr : item.title;
+
+                return (
+                  <article key={item.title} className={`gallery-item ${item.span}`}>
+                    <button
+                      type="button"
+                      className="gallery-item-btn"
+                      onClick={() => setLightboxItem(item)}
+                      aria-label={title}
+                    >
+                      <div className="gallery-media">
+                        <img src={item.image} alt={alt} loading="lazy" decoding="async" />
+                      </div>
+                      <div className="gallery-caption">
+                        <span className="gallery-tag">{tag}</span>
+                        <h4>{heading}</h4>
+                      </div>
+                    </button>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </Container>
@@ -102,14 +103,18 @@ export default function GallerySection({ lang }: { lang: Lang }) {
             ✕
           </button>
           {lightboxItem && (
-            <img id="lightboxImg" src={lightboxItem.image} alt={lightboxItem.alt} />
+            <img
+              id="lightboxImg"
+              src={lightboxItem.image}
+              alt={lang === "ar" ? lightboxItem.altAr : lightboxItem.alt}
+            />
           )}
           <div className="lightbox-info">
             <h3 id="lightboxTitle" className="lightbox-title">
-              {lightboxItem?.title}
+              {lightboxItem ? (lang === "ar" ? lightboxItem.titleAr : lightboxItem.title) : ""}
             </h3>
             <p id="lightboxDesc" className="lightbox-desc">
-              {lightboxItem?.desc}
+              {lightboxItem ? (lang === "ar" ? lightboxItem.descAr : lightboxItem.desc) : ""}
             </p>
           </div>
         </div>

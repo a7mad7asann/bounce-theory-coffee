@@ -18,7 +18,7 @@ import type { Lang } from "./data/translations";
 export default function App() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const [lang, setLang] = useState<Lang>("en");
+  const [lang, setLang] = useState<Lang>("ar");
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
 

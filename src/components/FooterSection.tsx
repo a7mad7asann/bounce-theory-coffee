@@ -1,3 +1,4 @@
+import logoWord from "../assets/brand/logo-word.png";
 import { BRAND_CONFIG } from "../data/catalog";
 import { TRANSLATIONS, type Lang } from "../data/translations";
 import Button from "./ui/Button";
@@ -19,6 +20,16 @@ export default function FooterSection({ lang }: { lang: Lang }) {
     <footer className="dark-band" id="contact">
       <SectionBackground sectionId="contact" variant="dark" />
       <Container>
+        <div className="arch-ornament-bar arch-ornament-bar--footer" aria-hidden="true">
+          <svg viewBox="0 0 240 20" fill="none" className="arch-ornament-svg">
+            <path
+              d="M0 19 H84 C96 19 108 3 120 3 C132 3 144 19 156 19 H240"
+              stroke="currentColor"
+              strokeWidth="1.2"
+            />
+          </svg>
+        </div>
+
         <div className="footer-hero-row">
           <div>
             <div className="chapter-marker">
@@ -57,7 +68,9 @@ export default function FooterSection({ lang }: { lang: Lang }) {
 
         <div className="footer-columns">
           <div className="footer-col">
-            <div className="footer-col-brand">{brandName}</div>
+            <div className="footer-col-brand">
+              <img src={logoWord} alt={brandName} className="footer-wordmark" />
+            </div>
             <p className="footer-policy-note">
               {lang === "ar" ? BRAND_CONFIG.salesPolicyNoteAr : BRAND_CONFIG.salesPolicyNoteEn}
             </p>

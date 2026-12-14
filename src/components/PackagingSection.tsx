@@ -10,7 +10,7 @@ export default function PackagingSection({ lang }: { lang: Lang }) {
     <section className="packaging-band panel-band" id="packaging">
       <SectionBackground sectionId="packaging" variant="panel" />
       <Container>
-        <div className="section-panel section-panel--background">
+        <div className="section-panel section-panel--blush">
           <SectionHeading
             numeral="IV"
             eyebrow={t.eyebrow}
