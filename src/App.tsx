@@ -3,16 +3,16 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import FooterSection from "./components/sections/FooterSection";
+import Footer from "./components/sections/Footer";
 import HeroSection from "./components/sections/HeroSection";
 import Navbar from "./components/sections/Navbar";
-import ProductsCarousel from "./components/sections/ProductsCarousel";
-import ScrollStorySection from "./components/sections/ScrollStorySection";
-import type { ScrollChoreoState } from "./components/three/CoffeeBeans3D";
+import ProductCarousel from "./components/sections/ProductCarousel";
+import ScrollStory from "./components/sections/ScrollStory";
+import type { ScrollChoreoState } from "./components/three/BeanField";
 import CustomCursor from "./components/ui/CustomCursor";
 import Preloader from "./components/ui/Preloader";
 
-const ExperienceCanvas = lazy(() => import("./components/three/ExperienceCanvas"));
+const Hero3D = lazy(() => import("./components/three/Hero3D"));
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -45,9 +45,7 @@ export default function App() {
   });
 
   useEffect(() => {
-    const onResize = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
+    const onResize = () => setIsMobile(window.innerWidth < 768);
     window.addEventListener("resize", onResize, { passive: true });
     return () => window.removeEventListener("resize", onResize);
   }, []);
@@ -63,9 +61,7 @@ export default function App() {
 
     lenis.on("scroll", ScrollTrigger.update);
 
-    const tick = (time: number) => {
-      lenis.raf(time * 1000);
-    };
+    const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
 
@@ -75,28 +71,32 @@ export default function App() {
     };
   }, [reducedMotion]);
 
-  const show3DStage = webglSupported && !reducedMotion;
+  const show3D = webglSupported && !reducedMotion;
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-[#2B140B] text-[#FFF9F1]" dir="rtl">
+      <div className="relative min-h-screen bg-[#F3EBDD] text-[#2B140B]" dir="rtl">
         <Preloader />
         <CustomCursor />
         <Navbar />
 
-        {show3DStage && (
+        {show3D && (
           <Suspense fallback={null}>
-            <ExperienceCanvas scrollRef={scrollRef} isMobile={isMobile} />
+            <Hero3D scrollRef={scrollRef} isMobile={isMobile} />
           </Suspense>
         )}
 
         <main>
-          <HeroSection showStaticFallback={!show3DStage} />
-          <ScrollStorySection scrollRef={scrollRef} reducedMotion={reducedMotion} />
-          <ProductsCarousel webglSupported={webglSupported} />
+          <HeroSection showStaticFallback={!show3D} />
+          <ScrollStory scrollRef={scrollRef} isMobile={isMobile} />
+          <ProductCarousel />
         </main>
 
-        <FooterSection />
+        <Footer />
+
+        {/* Page-wide 3% grain overlay & soft vignette */}
+        <div className="film-grain-overlay pointer-events-none fixed inset-0 z-50" aria-hidden="true" />
+        <div className="soft-vignette pointer-events-none fixed inset-0 z-40" aria-hidden="true" />
       </div>
     </MotionConfig>
   );

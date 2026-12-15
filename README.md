@@ -1,8 +1,8 @@
 # رُونَق (Rawnaq) — Luxury Turkish Coffee 3D Landing Page
 
-An immersive, RTL (`dir="rtl"`, `lang="ar"`), scroll-driven 3D landing experience built with **Vite + React 19 + TypeScript**, **Tailwind CSS v4**, **Three.js** (`@react-three/fiber`, `@react-three/drei`), **GSAP ScrollTrigger**, **Lenis**, and **Framer Motion**.
+Arabic-first (`lang="ar"`, `dir="rtl"`), scroll-driven 3D landing experience for **رُونَق (Rawnaq)** built with **Vite + React 19 + TypeScript**, **Tailwind CSS v4**, **Three.js** (`@react-three/fiber`, `@react-three/drei`, `@react-three/postprocessing`), **GSAP ScrollTrigger**, **Lenis**, and **Framer Motion**.
 
-## Development
+## Run Locally & Build for Vercel
 
 ```bash
 npm install
@@ -10,26 +10,27 @@ npm run dev
 npm run build
 ```
 
-## Swapping Pouch Textures or Adding a Draco GLB Model
+Deploy directly to Vercel (framework preset: **Vite**, build command: `npm run build`, output directory: `dist`).
 
-All 3D textures and product metadata are centralized in `src/data/rawnaqData.ts`:
+## Configure WhatsApp Order Number
 
-1. **Swap Pouch Textures (WebP):**
-   - Replace the files in `src/assets/textures/` or `src/assets/products/` (`standup-250g.webp`, `pillow-front.webp`, `pouch-back.webp`, `pouch-side.webp`), or update `TEXTURE_ASSETS` in `src/data/rawnaqData.ts`.
-2. **Use a Custom Draco-Compressed `.glb` Mesh:**
-   - Place your compressed `.glb` file in `public/models/rawnaq-pouch.glb`.
-   - Set `TEXTURE_ASSETS.pouchGlbUrl = "/models/rawnaq-pouch.glb"` in `src/data/rawnaqData.ts`.
-   - Update `src/components/three/Pouch3D.tsx` to load it via `useGLTF(TEXTURE_ASSETS.pouchGlbUrl, true)` from `@react-three/drei`.
+Set `VITE_WHATSAPP_NUMBER` in your `.env` or Vercel environment variables (digits with country code, e.g. `201001234567`):
 
-## Editing Product Lines & Sizes
+```env
+VITE_WHATSAPP_NUMBER=201001234567
+```
 
-Update `PRODUCT_LINES` and `BRAND_COPY` in `src/data/rawnaqData.ts`:
-- **Lines:** `قهوة تركية فاخرة` (stand-up zipper pouches) and `قهوة تركي` (pillow pouches).
-- **Sizes:** `10g`, `50g`, `100g`, `125g`, `250g`.
-- **WhatsApp Ordering:** Update `BRAND_COPY.whatsappNumber` in `src/data/rawnaqData.ts`.
+## Swapping Pouch Textures
 
-## Performance & Accessibility
+All 3D and UI assets live in `public/assets/`:
+- `public/assets/pouch-front-250.webp` — Front face of the 3D stand-up pouch
+- `public/assets/pouch-back-250.webp` — Back face of the 3D stand-up pouch
+- `public/assets/pouch-side.webp` — Side gusset texture
+- `public/assets/beans-sheet.png` — 4×3 sprite sheet of 12 bean angles
+- `public/assets/cezve.png`, `cup-side.png`, `cup-top.png`, `roaster.webp`, `dates.webp`, `hero-bg.webp`, `pattern-copper.webp`
 
-- 3D `<Canvas>` stages (`ExperienceCanvas`, `PouchPreviewCanvas`) are lazy-loaded via `React.lazy` and `Suspense`.
-- Mobile devices automatically reduce particle counts, lower DPR (`[1, 1.35]`), and disable heavy contact shadows.
-- When WebGL is unavailable or `prefers-reduced-motion: reduce` is enabled, the site gracefully falls back to static product imagery and standard scrolling.
+Replace any file in `public/assets/` with the same filename to update it without touching component code.
+
+## Editing Products
+
+Edit `PRODUCTS` and `PRODUCT_SIZES` in `src/data/products.ts` (`name`, `line`, `size`, `price`, `servings`, `roast`, `image`).

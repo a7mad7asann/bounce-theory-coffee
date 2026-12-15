@@ -1,4 +1,3 @@
-import { BRAND_COPY, TEXTURE_ASSETS } from "../../data/rawnaqData";
 import MagneticButton from "../ui/MagneticButton";
 import RevealText from "../ui/RevealText";
 
@@ -10,66 +9,68 @@ export default function HeroSection({ showStaticFallback }: HeroSectionProps) {
   return (
     <section
       id="hero"
-      className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-[#2B140B] px-4 pt-20 pb-14 text-[#FFF9F1] sm:px-8"
+      className="relative flex min-h-screen w-full items-start overflow-hidden bg-[#F3EBDD] px-4 pt-24 pb-12 text-[#2B140B] sm:px-8 md:items-center md:pt-20"
     >
-      {/* Subtle morning window warmth & copper pattern texture */}
-      <div
-        className="copper-pattern-overlay pointer-events-none absolute inset-0 opacity-[0.07]"
+      {/* Cream marble background with subtle warm morning window light */}
+      <img
+        src="/assets/hero-bg.webp"
+        alt=""
         aria-hidden="true"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-20"
       />
       <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_42%,rgba(184,115,51,0.22),rgba(43,20,11,0.92)_70%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_35%_30%,rgba(255,249,241,0.88),rgba(243,235,221,0.78)_60%,rgba(217,168,138,0.22)_100%)]"
         aria-hidden="true"
       />
 
-      {/* Fallback static hero pouch when WebGL is unavailable or reduced-motion is set */}
-      {showStaticFallback && (
-        <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-90">
-          <img
-            src={TEXTURE_ASSETS.standupFront}
-            alt="عبوة قهوة رُونَق التركية الفاخرة"
-            className="h-[52vh] max-h-[460px] w-auto object-contain drop-shadow-2xl"
-          />
-        </div>
-      )}
-
-      <div className="relative z-20 mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-8 text-center md:min-h-[78vh] md:justify-between">
-        <div className="mt-2 flex flex-col items-center gap-4">
-          <RevealText>
-            <span className="inline-block rounded-sm border border-[#B87333]/50 bg-[#2B140B]/70 px-4 py-1 text-xs font-medium text-[#F2C66D] backdrop-blur-sm">
-              {BRAND_COPY.roastBadge}
+      <div className="relative z-20 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-8 md:grid-cols-12">
+        {/* Editorial Arabic Copy Column (Right side in RTL) */}
+        <div className="flex flex-col items-start gap-5 text-right md:col-span-5">
+          <RevealText immediate>
+            <span className="inline-block rounded-sm border border-[#B87333]/50 bg-[#FFF9F1]/90 px-4 py-1 text-xs font-bold text-[#2B140B]">
+              فاتح سادة • بن أصيل
             </span>
           </RevealText>
 
-          <RevealText delay={0.1}>
-            <h1 className="font-display text-6xl font-bold leading-tight text-[#FFF9F1] sm:text-8xl">
-              {BRAND_COPY.headline}
+          <RevealText immediate delay={0.08}>
+            <h1 className="font-display text-6xl font-bold leading-none text-[#2B140B] sm:text-8xl">
+              رُونَق
             </h1>
           </RevealText>
 
-          <RevealText delay={0.2}>
-            <p className="max-w-xl text-base font-medium text-[#D9A88A] sm:text-xl">
-              {BRAND_COPY.subtitle}
+          <RevealText immediate delay={0.16}>
+            <p className="text-lg font-semibold text-[#704E3A] sm:text-2xl">
+              قهوة تركية فاخرة — فاتح سادة • بن أصيل
             </p>
           </RevealText>
+
+          <RevealText immediate delay={0.22}>
+            <p className="max-w-md text-sm leading-relaxed text-[#2B140B]/85 sm:text-base">
+              توليفة مميزة من أجود حبوب البُن المُحمَّصة بعناية لتمنحك فنجاناً غنياً برائحة تأسر
+              القلوب.
+            </p>
+          </RevealText>
+
+          <div className="flex flex-wrap items-center gap-4 pt-2">
+            <MagneticButton href="#products">اطلب الآن</MagneticButton>
+            <a
+              href="#story-beans"
+              className="rounded-sm border border-[#B87333]/60 px-6 py-3 text-sm font-semibold text-[#2B140B] transition-colors hover:border-[#2B140B] hover:bg-[#FFF9F1]"
+            >
+              اكتشف القصة
+            </a>
+          </div>
         </div>
 
-        {/* Center space reserved for the 3D floating pouch */}
-        <div className="h-56 w-full sm:h-72 md:h-80" aria-hidden="true" />
-
-        <div className="flex flex-col items-center gap-4">
-          <RevealText delay={0.28}>
-            <p className="max-w-lg text-sm leading-relaxed text-[#F3EBDD]/85 sm:text-base">
-              {BRAND_COPY.description}
-            </p>
-          </RevealText>
-
-          <div className="flex flex-wrap items-center justify-center gap-4 pt-1">
-            <MagneticButton href="#products">{BRAND_COPY.ctaLabel}</MagneticButton>
-            <MagneticButton href="#story-beans" variant="outline">
-              اكتشف رحلة التحضير
-            </MagneticButton>
-          </div>
+        {/* Center/Left Space for 3D Floating Pouch (or Static Fallback) */}
+        <div className="flex min-h-[300px] items-center justify-center sm:min-h-[420px] md:col-span-7">
+          {showStaticFallback && (
+            <img
+              src="/assets/pouch-front-250.webp"
+              alt="عبوة قهوة رُونَق التركية الفاخرة 250 جرام"
+              className="h-[340px] w-auto object-contain drop-shadow-2xl transition-transform duration-700 hover:-translate-y-2 sm:h-[440px]"
+            />
+          )}
         </div>
       </div>
     </section>

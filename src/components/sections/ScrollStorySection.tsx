@@ -1,6 +1,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef } from "react";
+import beansSackImg from "../../assets/photos/beans-sack.webp";
 import { STORY_CHAPTERS, TEXTURE_ASSETS } from "../../data/rawnaqData";
 import type { ScrollChoreoState } from "../three/CoffeeBeans3D";
 import RevealText from "../ui/RevealText";
@@ -14,8 +15,8 @@ interface ScrollStorySectionProps {
 
 const CHAPTER_VISUALS = [
   {
-    src: TEXTURE_ASSETS.pouchPourSeq,
-    alt: "مراحل سكب حبوب القهوة من عبوة رُونَق",
+    src: beansSackImg,
+    alt: "حبوب بن رُونَق المختارة من المرتفعات",
   },
   {
     src: TEXTURE_ASSETS.roasterPhoto,

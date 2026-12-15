@@ -96,26 +96,29 @@ export default function Pouch3D({
   const materials = useMemo(() => {
     const frontMat = new THREE.MeshStandardMaterial({
       map: frontTex,
+      transparent: true,
+      alphaTest: 0.45,
       roughness: 0.34,
-      metalness: 0.28,
-      envMapIntensity: 1.15,
+      metalness: 0.25,
+      envMapIntensity: 1.1,
     });
     const backMat = new THREE.MeshStandardMaterial({
       map: backTex,
+      transparent: true,
+      alphaTest: 0.45,
       roughness: 0.36,
-      metalness: 0.28,
-      envMapIntensity: 1.1,
+      metalness: 0.25,
+      envMapIntensity: 1.05,
     });
     const sideMat = new THREE.MeshStandardMaterial({
-      map: sideTex,
-      color: new THREE.Color("#D9A88A"),
-      roughness: 0.38,
-      metalness: 0.35,
-      envMapIntensity: 1.1,
+      color: new THREE.Color("#C99674"),
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
     });
     // BoxGeometry material order: +x, -x, +y, -y, +z (front), -z (back)
     return [sideMat, sideMat, sideMat, sideMat, frontMat, backMat];
-  }, [frontTex, backTex, sideTex]);
+  }, [frontTex, backTex]);
 
   useFrame((state, delta) => {
     const g = groupRef.current;
