@@ -87,20 +87,22 @@ export default function Particles({
     const t = state.clock.getElapsedTime();
     const choreo = scrollRef.current;
 
-    // 1. Steam with curl-like drift ONLY in Hero (progress < 0.04) or rising gently from Cezve during Brewing
+    // 1. Steam with curl-like drift ONLY in Hero (fading out smoothly as Beat 1 begins) or rising gently from Cezve during Brewing
     if (steamRef.current) {
-      const heroSteam = choreo.progress < 0.04 && choreo.beansPour < 0.2;
-      const brewSteam = choreo.brewProgress > 0.1 && choreo.pourProgress < 0.45;
+      const heroSteamFade = 1 - THREE.MathUtils.smoothstep(choreo.beansPour, 0.02, 0.24);
+      const heroSteam = choreo.progress < 0.06 && heroSteamFade > 0.02;
+      const brewSteamIn = THREE.MathUtils.smoothstep(choreo.brewProgress, 0.1, 0.35);
+      const brewSteamOut = 1 - THREE.MathUtils.smoothstep(choreo.pourProgress, 0.12, 0.45);
+      const brewSteam = choreo.brewProgress > 0.1 && brewSteamOut > 0.02;
       steamRef.current.visible = heroSteam || brewSteam;
 
       if (steamRef.current.visible) {
         const mat = steamRef.current.material as THREE.PointsMaterial;
-        const brewFade = 1 - THREE.MathUtils.smoothstep(choreo.pourProgress, 0.1, 0.45);
         mat.opacity = brewSteam
-          ? THREE.MathUtils.clamp(choreo.brewProgress * 0.22 * brewFade, 0.02, 0.2)
-          : 0.2;
+          ? 0.2 * brewSteamIn * brewSteamOut
+          : 0.2 * heroSteamFade;
 
-        const baseX = heroSteam ? (isMobile ? 0 : -1.25) : -0.12;
+        const baseX = heroSteam ? (isMobile ? 0.34 : -0.58) : -0.12;
         const baseY = brewSteam ? 0.52 : isMobile ? -0.45 : 0.15;
         const baseZ = brewSteam ? 0.08 : -0.65;
         const attr = steamRef.current.geometry.attributes.position as THREE.BufferAttribute;
@@ -116,14 +118,22 @@ export default function Particles({
       }
     }
 
-    // 2. Beat 3 (Grinder chute x≈33%, y≈70% falling to tray + soft swirl on right of grinder) & Beat 4 (Vortex)
+    // 2. Beat 3 (Grinder chute -> tray) smoothly blending into Beat 4 (Vortex -> Cezve)
     if (powderRef.current) {
-      const inGrinder = choreo.grinderMix > 0.08 && choreo.grindSwirl === 0;
-      const inVortex = choreo.grindSwirl > 0.04 && choreo.brewProgress < 0.55;
-      powderRef.current.visible = inGrinder || inVortex;
+      const gm = THREE.MathUtils.clamp(choreo.grinderMix, 0, 1);
+      const swirl = THREE.MathUtils.clamp(choreo.grindSwirl, 0, 1);
+      const fallToCezve = THREE.MathUtils.clamp(choreo.brewProgress, 0, 1);
 
-      if (inGrinder) {
-        const gm = choreo.grinderMix;
+      const enterFade = THREE.MathUtils.smoothstep(gm, 0.08, 0.28);
+      const exitFade = 1 - THREE.MathUtils.smoothstep(fallToCezve, 0.25, 0.62);
+      const powderAlpha = enterFade * exitFade;
+
+      powderRef.current.visible = gm > 0.08 && fallToCezve < 0.65 && powderAlpha > 0.01;
+
+      if (powderRef.current.visible) {
+        const pMat = powderRef.current.material as THREE.PointsMaterial;
+        pMat.opacity = 0.92 * powderAlpha;
+
         const chuteWorld = choreo.grinderAnchors
           ? screenToWorld(choreo.grinderAnchors.chuteScreen.x, choreo.grinderAnchors.chuteScreen.y, state.camera)
           : new THREE.Vector3(-1.05, -0.38, 0);
@@ -131,56 +141,59 @@ export default function Particles({
           ? screenToWorld(choreo.grinderAnchors.trayScreen.x, choreo.grinderAnchors.trayScreen.y, state.camera)
           : new THREE.Vector3(-1.02, -0.92, 0);
 
+        const vortexBlend = THREE.MathUtils.smoothstep(swirl, 0.0, 0.28);
+        const settleT = THREE.MathUtils.smoothstep(swirl, 0.65, 1.0);
         const attr = powderRef.current.geometry.attributes.position as THREE.BufferAttribute;
+
         for (let i = 0; i < powderCount; i++) {
           const s = powderSeeds[i];
+
+          let gx: number;
+          let gy: number;
+          let gz: number;
           if (i % 5 === 0) {
             // Soft swirl on the right side of the grinder
             const a = s.angle + t * s.speed * 0.85;
             const r = 0.22 + (i % 6) * 0.05;
-            attr.setXYZ(i, chuteWorld.x + 0.72 + Math.cos(a) * r, chuteWorld.y + 0.15 + Math.sin(a * 0.7) * 0.28, Math.sin(a) * 0.15);
+            gx = chuteWorld.x + 0.72 + Math.cos(a) * r;
+            gy = chuteWorld.y + 0.15 + Math.sin(a * 0.7) * 0.28;
+            gz = Math.sin(a) * 0.15;
           } else if (i % 4 === 1) {
             // Tiny landing puffs on the copper tray
             const puffLife = (t * 0.8 + i * 0.13) % 1;
             const puffAngle = i * 2.4;
             const puffR = puffLife * 0.22;
-            attr.setXYZ(
-              i,
-              trayWorld.x + Math.cos(puffAngle) * puffR,
-              trayWorld.y + Math.sin(puffLife * Math.PI) * 0.08,
-              0.12
-            );
+            gx = trayWorld.x + Math.cos(puffAngle) * puffR;
+            gy = trayWorld.y + Math.sin(puffLife * Math.PI) * 0.08;
+            gz = 0.12;
           } else {
             // Thin, slightly curved powder stream falling from chute to tray
             const fallLife = (t * (0.72 + (i % 4) * 0.08) + i / powderCount) % 1;
-            const curveArc = Math.sin(fallLife * Math.PI) * 0.07;
-            const px = THREE.MathUtils.lerp(chuteWorld.x, trayWorld.x, fallLife) + curveArc + Math.sin(i * 3.1) * 0.018;
-            const py = THREE.MathUtils.lerp(chuteWorld.y, trayWorld.y, fallLife) * Math.min(1, gm * 1.8);
-            attr.setXYZ(i, px, py, 0.12);
+            const activeFall = fallLife * Math.min(1, gm * 1.8);
+            const curveArc = Math.sin(activeFall * Math.PI) * 0.07;
+            gx = THREE.MathUtils.lerp(chuteWorld.x, trayWorld.x, activeFall) + curveArc + Math.sin(i * 3.1) * 0.018;
+            gy = THREE.MathUtils.lerp(chuteWorld.y, trayWorld.y, activeFall);
+            gz = 0.12;
           }
-        }
-        attr.needsUpdate = true;
-      } else if (inVortex) {
-        const swirl = choreo.grindSwirl;
-        const fallToCezve = choreo.brewProgress;
-        const attr = powderRef.current.geometry.attributes.position as THREE.BufferAttribute;
-        for (let i = 0; i < powderCount; i++) {
-          const s = powderSeeds[i];
+
           const a = s.angle + t * s.speed * (0.6 + swirl);
           const r = THREE.MathUtils.lerp(s.radius, 0.18, Math.min(1, swirl * 1.15));
           const vx = Math.cos(a) * r;
           const vy = THREE.MathUtils.lerp(s.yOffset + 0.85, -0.75, swirl);
           const vz = Math.sin(a) * r;
 
-          const settleT = THREE.MathUtils.smoothstep(swirl, 0.65, 1.0);
-          let x = THREE.MathUtils.lerp(vx, s.moundX, settleT);
-          let y = THREE.MathUtils.lerp(vy, s.moundY, settleT);
-          let z = THREE.MathUtils.lerp(vz, 0.1, settleT);
+          let tx = THREE.MathUtils.lerp(vx, s.moundX, settleT);
+          let ty = THREE.MathUtils.lerp(vy, s.moundY, settleT);
+          let tz = THREE.MathUtils.lerp(vz, 0.1, settleT);
 
           if (fallToCezve > 0) {
-            x = THREE.MathUtils.lerp(x, 0, fallToCezve);
-            y = THREE.MathUtils.lerp(y, -0.25, fallToCezve);
+            tx = THREE.MathUtils.lerp(tx, 0, fallToCezve);
+            ty = THREE.MathUtils.lerp(ty, -0.25, fallToCezve);
           }
+
+          const x = THREE.MathUtils.lerp(gx, tx, vortexBlend);
+          const y = THREE.MathUtils.lerp(gy, ty, vortexBlend);
+          const z = THREE.MathUtils.lerp(gz, tz, vortexBlend);
           attr.setXYZ(i, x, y, z);
         }
         attr.needsUpdate = true;

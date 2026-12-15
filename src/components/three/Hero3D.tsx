@@ -1,6 +1,6 @@
 import { ContactShadows, Environment } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import BeanField, { type ScrollChoreoState } from "./BeanField";
 import BrewingAndPouring3D from "./BrewingAndPouring3D";
@@ -16,41 +16,71 @@ interface Hero3DProps {
 function CameraChoreographer({
   scrollRef,
   isMobile,
+  wrapperRef,
 }: {
   scrollRef: React.MutableRefObject<ScrollChoreoState>;
   isMobile: boolean;
+  wrapperRef: React.RefObject<HTMLDivElement | null>;
 }) {
   const { camera } = useThree();
 
   useFrame((state) => {
     const c = scrollRef.current;
-    let tx = state.pointer.x * 0.22;
-    let ty = 0.08 + state.pointer.y * 0.1;
-    let tz = isMobile ? 6.4 : 5.3;
 
-    if (c.beansPour > 0 && c.roastMix === 0) {
-      tz = THREE.MathUtils.lerp(tz, 4.55, c.beansPour);
-      ty = THREE.MathUtils.lerp(ty, -0.05, c.beansPour);
-    } else if (c.roastMix > 0 && c.grindSwirl === 0) {
-      tz = THREE.MathUtils.lerp(3.2, 4.4, c.roastMix);
-      tx = Math.sin(c.roastMix * Math.PI) * 0.45;
-    } else if (c.grindSwirl > 0 && c.brewProgress === 0) {
-      tz = THREE.MathUtils.lerp(4.4, 3.9, c.grindSwirl);
-      ty = THREE.MathUtils.lerp(0.15, -0.1, c.grindSwirl);
-    } else if (c.brewProgress > 0 && c.pourProgress === 0) {
-      const angle = c.brewProgress * 0.45;
-      tx = Math.sin(angle) * 0.85;
-      tz = THREE.MathUtils.lerp(4.3, 4.0, c.brewProgress);
-      ty = THREE.MathUtils.lerp(0.1, 0.25, c.brewProgress);
-    } else if (c.pourProgress > 0) {
-      tx = THREE.MathUtils.lerp(0.45, 0.05, c.pourProgress);
-      ty = THREE.MathUtils.lerp(0.25, 0.0, c.pourProgress);
-      tz = THREE.MathUtils.lerp(4.1, 3.95, c.pourProgress);
+    if (wrapperRef.current) {
+      const fade = THREE.MathUtils.clamp(c.storyExitFade, 0, 1);
+      wrapperRef.current.style.opacity = fade.toFixed(3);
+      wrapperRef.current.style.visibility = fade > 0.01 ? "visible" : "hidden";
     }
 
-    camera.position.x = THREE.MathUtils.lerp(camera.position.x, tx, 0.06);
-    camera.position.y = THREE.MathUtils.lerp(camera.position.y, ty, 0.06);
-    camera.position.z = THREE.MathUtils.lerp(camera.position.z, tz, 0.06);
+    const baseZ = isMobile ? 6.4 : 5.3;
+    const sBeans = THREE.MathUtils.smoothstep(c.beansPour, 0, 1);
+    const sRoast = THREE.MathUtils.smoothstep(c.roastMix, 0, 1);
+    const sGrind = THREE.MathUtils.smoothstep(c.grinderMix, 0, 1);
+    const sSwirl = THREE.MathUtils.smoothstep(c.grindSwirl, 0, 1);
+    const sBrew = THREE.MathUtils.smoothstep(c.brewProgress, 0, 1);
+    const sPour = THREE.MathUtils.smoothstep(c.pourProgress, 0, 1);
+
+    let bx = 0;
+    let by = 0.08;
+    let bz = baseZ;
+
+    // Beat 1: Beans fall
+    by = THREE.MathUtils.lerp(by, -0.04, sBeans);
+    bz = THREE.MathUtils.lerp(bz, 4.65, sBeans);
+
+    // Beat 2: Roasting
+    bx += Math.sin(sRoast * Math.PI) * 0.28 * (1 - sGrind);
+    by = THREE.MathUtils.lerp(by, 0.06, sRoast);
+    bz = THREE.MathUtils.lerp(bz, 4.45, sRoast);
+
+    // Beat 3: Grinder
+    bx = THREE.MathUtils.lerp(bx, -0.08, sGrind);
+    by = THREE.MathUtils.lerp(by, 0.02, sGrind);
+    bz = THREE.MathUtils.lerp(bz, 4.18, sGrind);
+
+    // Beat 4: Powder swirl
+    bx = THREE.MathUtils.lerp(bx, 0.0, sSwirl);
+    by = THREE.MathUtils.lerp(by, 0.08, sSwirl);
+    bz = THREE.MathUtils.lerp(bz, 4.05, sSwirl);
+
+    // Beat 5: Brewing
+    bx = THREE.MathUtils.lerp(bx, 0.28, sBrew);
+    by = THREE.MathUtils.lerp(by, 0.22, sBrew);
+    bz = THREE.MathUtils.lerp(bz, 4.0, sBrew);
+
+    // Beat 6: Pouring
+    bx = THREE.MathUtils.lerp(bx, 0.05, sPour);
+    by = THREE.MathUtils.lerp(by, 0.02, sPour);
+    bz = THREE.MathUtils.lerp(bz, 3.92, sPour);
+
+    const tx = bx + state.pointer.x * 0.2;
+    const ty = by + state.pointer.y * 0.09;
+    const tz = bz;
+
+    camera.position.x = THREE.MathUtils.lerp(camera.position.x, tx, 0.08);
+    camera.position.y = THREE.MathUtils.lerp(camera.position.y, ty, 0.08);
+    camera.position.z = THREE.MathUtils.lerp(camera.position.z, tz, 0.08);
     camera.lookAt(0, -0.05, 0);
   });
 
@@ -58,6 +88,7 @@ function CameraChoreographer({
 }
 
 export default function Hero3D({ scrollRef, isMobile, reducedMotion = false }: Hero3DProps) {
+  const wrapperRef = useRef<HTMLDivElement>(null);
   const [tabVisible, setTabVisible] = useState(true);
   const [storyInView, setStoryInView] = useState(true);
 
@@ -65,37 +96,36 @@ export default function Hero3D({ scrollRef, isMobile, reducedMotion = false }: H
     const onVisibility = () => setTabVisible(!document.hidden);
     document.addEventListener("visibilitychange", onVisibility);
 
-    // Pause WebGL rendering once user scrolls past the 3D Hero+Story into Products/Footer
-    const productsEl = document.getElementById("ritual");
+    // Pause WebGL rendering once user scrolls past #story into Products/Footer
+    const targetEl = document.getElementById(isMobile ? "story" : "ritual");
     let observer: IntersectionObserver | undefined;
-    if (productsEl) {
+    if (targetEl) {
       observer = new IntersectionObserver(
         (entries) => {
           const entry = entries[0];
-          if (entry && entry.boundingClientRect.top < window.innerHeight * 0.25) {
+          if (entry && entry.boundingClientRect.top < window.innerHeight * 0.35) {
             setStoryInView(false);
           } else {
             setStoryInView(true);
           }
         },
-        { threshold: [0, 0.25, 0.5] }
+        { threshold: [0, 0.25, 0.5, 0.75] }
       );
-      observer.observe(productsEl);
+      observer.observe(targetEl);
     }
 
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
       observer?.disconnect();
     };
-  }, []);
+  }, [isMobile]);
 
   const activeLoop = tabVisible && storyInView && !reducedMotion;
 
   return (
     <div
-      className={`pointer-events-none fixed inset-0 z-10 transition-opacity duration-500 ${
-        storyInView ? "opacity-100" : "opacity-0"
-      }`}
+      ref={wrapperRef}
+      className="pointer-events-none fixed inset-0 z-10"
       aria-hidden="true"
     >
       <Canvas
@@ -111,7 +141,7 @@ export default function Hero3D({ scrollRef, isMobile, reducedMotion = false }: H
           toneMappingExposure: 1.0,
         }}
       >
-        <CameraChoreographer scrollRef={scrollRef} isMobile={isMobile} />
+        <CameraChoreographer scrollRef={scrollRef} isMobile={isMobile} wrapperRef={wrapperRef} />
 
         {/* Warm key light from window side + copper rim light */}
         <ambientLight intensity={0.62} color="#FFF4E4" />
@@ -135,16 +165,16 @@ export default function Hero3D({ scrollRef, isMobile, reducedMotion = false }: H
 
           <Pouch
             scrollRef={scrollRef}
-            scale={isMobile ? 0.62 : 1.02}
-            position={isMobile ? [0, -0.95, 0] : [-1.35, 0.05, 0]}
+            scale={isMobile ? 0.62 : 0.96}
+            position={isMobile ? [0.34, -0.95, 0] : [-0.58, 0.05, 0]}
             reducedMotion={reducedMotion}
           />
 
           {!isMobile && (
             <ContactShadows
-              position={[-1.35, -1.48, 0]}
+              position={[-0.58, -1.48, 0]}
               opacity={0.34}
-              scale={5.2}
+              scale={5.0}
               blur={2.4}
               far={2.6}
               color="#2B140B"

@@ -158,17 +158,13 @@ export default function Pouch({
 
     const t = state.clock.getElapsedTime();
     const choreo = scrollRef?.current;
-    const beansPour = choreo ? choreo.beansPour : 0;
-    const roastMix = choreo ? choreo.roastMix : 0;
+    const beansPour = choreo ? THREE.MathUtils.clamp(choreo.beansPour, 0, 1) : 0;
 
-    // Exit pouch cleanly after Beat 1 (Beans pour) and keep hidden for Beats 2-5
-    const exitT =
-      roastMix > 0.05 || (choreo && choreo.progress > 0.2)
-        ? 1
-        : THREE.MathUtils.clamp((beansPour - 0.72) / 0.28, 0, 1);
+    // Exit pouch cleanly at the end of Beat 1 (0.68..1.0) in both scroll directions
+    const exitT = THREE.MathUtils.smoothstep(beansPour, 0.68, 1.0);
     const tiltScale = THREE.MathUtils.lerp(1, 0.78, beansPour);
     const scaleOut = THREE.MathUtils.lerp(tiltScale, 0.001, exitT);
-    g.visible = exitT < 0.96;
+    g.visible = exitT < 0.98;
     g.scale.setScalar(scale * scaleOut);
 
     // Gentle idle float (±0.06 units, 6s period) + slow rotateY (±12deg = ±0.21rad) + mouse parallax

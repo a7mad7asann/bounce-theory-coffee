@@ -72,15 +72,33 @@ export default function HeroSection({ showStaticFallback, onScrollTo }: HeroSect
           </RevealText>
         </div>
 
-        {/* Dedicated Space for 3D Floating Pouch (or Static Fallback) */}
-        <div className="flex min-h-[340px] items-center justify-center sm:min-h-[420px] md:col-span-7">
-          {showStaticFallback && (
+        {/* Dedicated Space for 3D Floating Pouch & Coffee Tree Origin (Non-overlapping RTL stage) */}
+        <div className="grid min-h-[290px] grid-cols-2 items-center gap-3 sm:min-h-[420px] md:col-span-7 md:grid-cols-7">
+          {/* Center-left zone: 3D Floating Pouch (or Static Fallback) */}
+          <div className="flex min-h-[240px] items-center justify-center md:col-span-4 md:min-h-[380px]">
+            {showStaticFallback && (
+              <img
+                src="/assets/pouch-front-250.webp"
+                alt="عبوة قهوة رُونَق التركية الفاخرة 250 جرام"
+                className="h-[230px] w-auto object-contain drop-shadow-2xl transition-transform duration-700 hover:-translate-y-2 sm:h-[340px] md:h-[400px]"
+              />
+            )}
+          </div>
+
+          {/* Far-left zone: Coffee Tree Origin (#anchor-origin for desktop canvas + mobile/fallback tree) */}
+          <div
+            id="anchor-origin"
+            className="relative flex min-h-[240px] items-center justify-center md:col-span-3 md:min-h-[380px]"
+          >
             <img
-              src="/assets/pouch-front-250.webp"
-              alt="عبوة قهوة رُونَق التركية الفاخرة 250 جرام"
-              className="h-[320px] w-auto object-contain drop-shadow-2xl transition-transform duration-700 hover:-translate-y-2 sm:h-[430px]"
+              src="/assets/coffee-tree.png"
+              alt="شجرة البُنّ الطبيعية"
+              className={`coffee-tree-sway h-[210px] w-auto object-contain drop-shadow-[0_14px_24px_rgba(43,20,11,0.16)] sm:h-[265px] ${
+                showStaticFallback ? "block" : "md:hidden"
+              }`}
+              draggable={false}
             />
-          )}
+          </div>
         </div>
       </div>
 

@@ -3,6 +3,10 @@ import { useEffect, useState } from "react";
 
 const PRELOAD_ASSETS = [
   "/assets/pouch-front-250.webp",
+  "/assets/coffee-tree.png",
+  "/assets/bean-green.png",
+  "/assets/bean-roasted.png",
+  "/assets/drum-roaster.png",
   "/assets/beans-sheet.png",
   "/assets/cezve.png",
   "/assets/cup-side.png",

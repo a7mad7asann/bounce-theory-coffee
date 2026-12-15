@@ -35,7 +35,9 @@ function createTaperedPourGeometry(): THREE.BufferGeometry {
 
 export default function BrewingAndPouring3D({ scrollRef }: BrewingAndPouring3DProps) {
   const cezveRef = useRef<THREE.Group>(null);
+  const cezveMatRef = useRef<THREE.MeshBasicMaterial>(null);
   const cupRef = useRef<THREE.Group>(null);
+  const cupMatRef = useRef<THREE.MeshBasicMaterial>(null);
   const streamRef = useRef<THREE.Mesh>(null);
   const foamRingRef = useRef<THREE.Mesh>(null);
   const splashRingRef = useRef<THREE.Mesh>(null);
@@ -130,28 +132,38 @@ export default function BrewingAndPouring3D({ scrollRef }: BrewingAndPouring3DPr
     const t = state.clock.getElapsedTime();
     const { brewProgress, pourProgress } = scrollRef.current;
 
-    // Beat 4: Cezve enters early (-0.85 -> -0.05), Beat 5: tilts ~35deg (-0.61 rad)
+    const cezveFade = THREE.MathUtils.smoothstep(brewProgress, 0.02, 0.25);
+    const tiltEase = THREE.MathUtils.smoothstep(pourProgress, 0.02, 0.32);
+
+    // Beat 5: Cezve enters smoothly (-0.85 -> -0.05), Beat 6: tilts ~35deg (-0.61 rad)
     if (cezveRef.current) {
-      const visible = brewProgress > 0.01 || pourProgress > 0.01;
+      const visible = (brewProgress > 0.01 || pourProgress > 0.01) && cezveFade > 0.01;
       cezveRef.current.visible = visible;
+      if (cezveMatRef.current) {
+        cezveMatRef.current.opacity = cezveFade;
+      }
       if (visible) {
-        const riseY = THREE.MathUtils.lerp(-0.85, -0.05, Math.min(1, brewProgress * 1.6));
-        const pourScale = THREE.MathUtils.lerp(1, 0.82, pourProgress);
+        const riseY = THREE.MathUtils.lerp(-0.85, -0.05, THREE.MathUtils.smoothstep(brewProgress, 0, 0.65));
+        const pourScale = THREE.MathUtils.lerp(1, 0.82, tiltEase);
         cezveRef.current.scale.setScalar(pourScale);
         cezveRef.current.position.set(
-          THREE.MathUtils.lerp(0, -0.44, pourProgress) + state.pointer.x * 0.05,
-          THREE.MathUtils.lerp(riseY, 0.28, pourProgress) + state.pointer.y * 0.03,
+          THREE.MathUtils.lerp(0, -0.44, tiltEase) + state.pointer.x * 0.05,
+          THREE.MathUtils.lerp(riseY, 0.28, tiltEase) + state.pointer.y * 0.03,
           0
         );
-        cezveRef.current.rotation.z = THREE.MathUtils.lerp(0, -0.61, pourProgress);
+        cezveRef.current.rotation.z = THREE.MathUtils.lerp(0, -0.61, tiltEase);
         cezveRef.current.rotation.y = Math.sin(t * 0.55) * 0.05;
       }
     }
 
     // Organic foam blobs drifting & bobbing inside cezve rim
     if (bubblesRef.current) {
-      const active = brewProgress > 0.12 && pourProgress < 0.35;
+      const bubbleIn = THREE.MathUtils.smoothstep(brewProgress, 0.12, 0.32);
+      const bubbleOut = 1 - THREE.MathUtils.smoothstep(pourProgress, 0.15, 0.35);
+      const bubbleAlpha = bubbleIn * bubbleOut;
+      const active = brewProgress > 0.12 && pourProgress < 0.35 && bubbleAlpha > 0.01;
       bubblesRef.current.visible = active;
+      bubbleMat.opacity = 0.88 * bubbleAlpha;
       if (active) {
         for (let i = 0; i < bubbleSeeds.length; i++) {
           const b = bubbleSeeds[i];
@@ -170,42 +182,52 @@ export default function BrewingAndPouring3D({ scrollRef }: BrewingAndPouring3DPr
       }
     }
 
-    // Beat 5: Cup rises cleanly beside cezve
+    // Beat 6: Cup rises cleanly beside cezve with smooth opacity fade-in
+    const cupFade = THREE.MathUtils.smoothstep(pourProgress, 0.02, 0.25);
     if (cupRef.current) {
-      const cupVisible = pourProgress > 0.02;
+      const cupVisible = pourProgress > 0.02 && cupFade > 0.01;
       cupRef.current.visible = cupVisible;
+      if (cupMatRef.current) {
+        cupMatRef.current.opacity = cupFade;
+      }
       if (cupVisible) {
-        const cupY = THREE.MathUtils.lerp(-1.5, -0.58, Math.min(1, pourProgress * 1.55));
+        const cupY = THREE.MathUtils.lerp(-1.5, -0.58, tiltEase);
         cupRef.current.position.set(0.4, cupY, 0.16);
       }
     }
 
     if (streamRef.current) {
-      const streaming = pourProgress > 0.05;
+      const streamAlpha =
+        THREE.MathUtils.smoothstep(pourProgress, 0.18, 0.32) *
+        (1 - THREE.MathUtils.smoothstep(pourProgress, 0.8, 0.92));
+      const streaming = pourProgress > 0.18 && pourProgress < 0.94 && streamAlpha > 0.01;
       streamRef.current.visible = streaming;
       if (streaming) {
         streamMat.uniforms.uTime.value = t;
-        streamMat.uniforms.uProgress.value = THREE.MathUtils.smoothstep(pourProgress, 0.05, 0.22);
+        streamMat.uniforms.uProgress.value = streamAlpha;
       }
     }
 
-    // Dual rising splash / crema ripples on coffee surface
+    // Dual rising splash / crema ripples on coffee surface as stream lands
+    const rippleFade = THREE.MathUtils.smoothstep(pourProgress, 0.22, 0.4);
     if (foamRingRef.current) {
-      const ringActive = pourProgress > 0.12;
+      const ringActive = pourProgress > 0.22 && rippleFade > 0.01;
       foamRingRef.current.visible = ringActive;
       if (ringActive) {
         const ripple = (t * 0.9) % 1;
         const sc = 0.35 + ripple * 0.85;
         foamRingRef.current.scale.set(sc, sc, 1);
+        (foamRingRef.current.material as THREE.MeshStandardMaterial).opacity = 0.42 * rippleFade;
       }
     }
     if (splashRingRef.current) {
-      const ringActive = pourProgress > 0.12;
+      const ringActive = pourProgress > 0.22 && rippleFade > 0.01;
       splashRingRef.current.visible = ringActive;
       if (ringActive) {
         const ripple2 = (t * 0.9 + 0.5) % 1;
         const sc2 = 0.25 + ripple2 * 0.95;
         splashRingRef.current.scale.set(sc2, sc2, 1);
+        (splashRingRef.current.material as THREE.MeshStandardMaterial).opacity = 0.32 * rippleFade;
       }
     }
   });
@@ -215,7 +237,13 @@ export default function BrewingAndPouring3D({ scrollRef }: BrewingAndPouring3DPr
       <group ref={cezveRef} visible={false}>
         <mesh scale={[-1, 1, 1]}>
           <planeGeometry args={[2.3, 2.3]} />
-          <meshBasicMaterial map={cezveTex} transparent alphaTest={0.08} side={THREE.DoubleSide} />
+          <meshBasicMaterial
+            ref={cezveMatRef}
+            map={cezveTex}
+            transparent
+            alphaTest={0.01}
+            side={THREE.DoubleSide}
+          />
         </mesh>
         <instancedMesh ref={bubblesRef} args={[bubbleGeo, bubbleMat, bubbleSeeds.length]} />
       </group>
@@ -225,7 +253,12 @@ export default function BrewingAndPouring3D({ scrollRef }: BrewingAndPouring3DPr
       <group ref={cupRef} visible={false} scale={0.92}>
         <mesh>
           <planeGeometry args={[1.95, 1.95]} />
-          <meshBasicMaterial map={cupSideTex} transparent alphaTest={0.08} />
+          <meshBasicMaterial
+            ref={cupMatRef}
+            map={cupSideTex}
+            transparent
+            alphaTest={0.01}
+          />
         </mesh>
         <mesh
           ref={foamRingRef}

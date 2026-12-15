@@ -15,11 +15,11 @@ const BEATS = [
   {
     id: "story-beans",
     step: "01",
-    kicker: "الحبوب المنتقاة",
-    title: "من قلب العبوة تنساب حبوب البُنّ",
-    body: "تميل العبوة لتُطلق حبوب البُنّ الأصيل المنتقاة بعناية من المرتفعات، متجانسة ومهيأة للتحميص.",
-    badge: "أرابيكا أصيلة",
-    mobileImg: "/assets/pouch-front-250.webp",
+    kicker: "الأصل والمنبت",
+    title: "من أغصان شجرة البُنّ إلى التحميص",
+    body: "تنضج ثمار البُنّ الخضراء على أغصانها الطبيعية في المرتفعات قبل أن تنفصل حباتها برفق لتبدأ رحلتها نحو المحمصة.",
+    badge: "أرابيكا أصيلة • منبت طبيعي",
+    mobileImg: "/assets/coffee-tree.png",
     mobileImgPos: "object-contain",
   },
   {
@@ -124,58 +124,101 @@ export default function ScrollStory({ scrollRef, isMobile }: ScrollStoryProps) {
     if (!el || isMobile || reducedMotion) return;
 
     updateGrinderAnchors();
-    window.addEventListener("resize", updateGrinderAnchors, { passive: true });
+
+    let latestStoryProgress = 0;
+
+    const smoothstep01 = (x: number) => {
+      const c = gsap.utils.clamp(0, 1, x);
+      return c * c * (3 - 2 * c);
+    };
+
+    const syncScrollMetrics = (t = latestStoryProgress) => {
+      latestStoryProgress = t;
+      const s = scrollRef.current;
+      const heroEl = document.getElementById("hero");
+      const heroRect = heroEl?.getBoundingClientRect();
+      const storyRect = el.getBoundingClientRect();
+
+      const heroScroll = heroRect
+        ? gsap.utils.clamp(0, 1, -heroRect.top / Math.max(1, heroRect.height))
+        : gsap.utils.clamp(0, 1, 1 - storyRect.top / Math.max(1, window.innerHeight));
+
+      const storyExitFade = gsap.utils.clamp(
+        0,
+        1,
+        (storyRect.bottom - window.innerHeight * 0.65) / (window.innerHeight * 0.35)
+      );
+
+      s.progress = t;
+      s.heroScroll = heroScroll;
+      s.storyExitFade = storyExitFade;
+
+      const uFall =
+        heroScroll < 1
+          ? gsap.utils.clamp(0, 1, (heroScroll - 0.14) / 0.86) * 0.45
+          : 0.45 + gsap.utils.clamp(0, 1, t / 0.15) * 0.55;
+      s.tBranchFall = smoothstep01(uFall);
+
+      const beansP = gsap.utils.clamp(0, 1, t / 0.15);
+      const roastP = gsap.utils.clamp(0, 1, (t - 0.15) / 0.15);
+      const grinderP = gsap.utils.clamp(0, 1, (t - 0.3) / 0.15);
+      const swirlP = gsap.utils.clamp(0, 1, (t - 0.45) / 0.15);
+      const brewP = gsap.utils.clamp(0, 1, (t - 0.58) / 0.17);
+      const pourP = gsap.utils.clamp(0, 1, (t - 0.75) / 0.17);
+
+      // Monotonic beat progress across 0..0.92 (last 0.08 holds Beat 06) without mid-story resets
+      s.beansPour = beansP;
+      s.roastMix = roastP;
+      s.tRoasting = roastP;
+      s.grinderMix = grinderP;
+      s.tToGrinder = grinderP;
+      s.grindSwirl = swirlP;
+      s.brewProgress = brewP;
+      s.pourProgress = pourP;
+
+      // 6 beats mapped across 0..0.90 (last 0.10 holds Beat 06)
+      const beatIndex = Math.min(5, Math.floor(t / 0.15));
+      setActiveBeat(beatIndex);
+      setRoastActive(t >= 0.13 && t <= 0.33);
+      setGrinderActive(t >= 0.28 && t <= 0.48);
+
+      if (roasterLayerRef.current) {
+        roasterLayerRef.current.style.transform = `translate3d(0, ${(roastP - 0.5) * -24}px, 0) scale(1.06)`;
+      }
+      if (grinderLayerRef.current) {
+        const eased = gsap.parseEase("power2.inOut")(grinderP);
+        const sc = gsap.utils.interpolate(0.95, 0.9, eased);
+        const py = (eased - 0.5) * -18; // parallax <= 24px
+        grinderLayerRef.current.style.transform = `translate3d(0, ${py}px, 0) scale(${sc})`;
+        updateGrinderAnchors();
+      }
+    };
+
+    const onScrollOrResize = () => {
+      updateGrinderAnchors();
+      syncScrollMetrics(latestStoryProgress);
+    };
+    window.addEventListener("scroll", onScrollOrResize, { passive: true });
+    window.addEventListener("resize", onScrollOrResize, { passive: true });
 
     const ctx = gsap.context(() => {
-      ScrollTrigger.create({
+      const st = ScrollTrigger.create({
         trigger: el,
         start: "top top",
         end: "+=500%",
         pin: true,
         pinSpacing: true,
-        scrub: 1,
+        scrub: 0.35,
         onUpdate: (self) => {
-          const t = self.progress; // 0..1 across 6 beats + hold
-          const s = scrollRef.current;
-          s.progress = t;
-
-          // 6 beats mapped across 0..0.90 (last 0.10 holds Beat 06)
-          const beatIndex = Math.min(5, Math.floor(t / 0.15));
-          setActiveBeat(beatIndex);
-
-          const beansP = gsap.utils.clamp(0, 1, t / 0.15);
-          const roastP = gsap.utils.clamp(0, 1, (t - 0.15) / 0.15);
-          const grinderP = gsap.utils.clamp(0, 1, (t - 0.3) / 0.15);
-          const swirlP = gsap.utils.clamp(0, 1, (t - 0.45) / 0.15);
-          const brewP = gsap.utils.clamp(0, 1, (t - 0.56) / 0.19);
-          const pourP = gsap.utils.clamp(0, 1, (t - 0.75) / 0.15);
-
-          s.beansPour = t < 0.15 ? beansP : Math.max(0, 1 - roastP * 1.4);
-          s.roastMix = t >= 0.15 && t < 0.48 ? roastP : t >= 0.48 ? 1 : 0;
-          s.grinderMix = t >= 0.3 && t < 0.48 ? grinderP : 0;
-          s.grindSwirl = t >= 0.45 && t < 0.7 ? swirlP : 0;
-          s.brewProgress = t >= 0.56 ? brewP : 0;
-          s.pourProgress = t >= 0.75 ? pourP : 0;
-
-          setRoastActive(t >= 0.13 && t <= 0.33);
-          setGrinderActive(t >= 0.28 && t <= 0.48);
-
-          if (roasterLayerRef.current) {
-            roasterLayerRef.current.style.transform = `translate3d(0, ${(roastP - 0.5) * -24}px, 0) scale(1.06)`;
-          }
-          if (grinderLayerRef.current) {
-            const eased = gsap.parseEase("power2.inOut")(grinderP);
-            const sc = gsap.utils.interpolate(0.95, 0.9, eased);
-            const py = (eased - 0.5) * -18; // parallax <= 24px
-            grinderLayerRef.current.style.transform = `translate3d(0, ${py}px, 0) scale(${sc})`;
-            updateGrinderAnchors();
-          }
+          syncScrollMetrics(self.progress);
         },
       });
+      syncScrollMetrics(st.progress);
     }, el);
 
     return () => {
-      window.removeEventListener("resize", updateGrinderAnchors);
+      window.removeEventListener("scroll", onScrollOrResize);
+      window.removeEventListener("resize", onScrollOrResize);
       ctx.revert();
     };
   }, [scrollRef, isMobile, reducedMotion]);
@@ -362,8 +405,13 @@ export default function ScrollStory({ scrollRef, isMobile }: ScrollStoryProps) {
           </div>
         </div>
 
-        {/* Center/Left 3D & Grinder Stage */}
-        <div className="col-span-8" aria-hidden="true" />
+        {/* Center/Left 3D, Roaster & Grinder Stage */}
+        <div
+          className="relative col-span-8 flex min-h-[380px] items-center justify-center"
+          aria-hidden="true"
+        >
+          <div id="anchor-roaster" className="h-72 w-72" />
+        </div>
       </div>
     </section>
   );

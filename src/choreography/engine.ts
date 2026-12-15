@@ -1,5 +1,7 @@
+import type { MutableRefObject } from "react";
 import logoWordSrc from "../assets/brand/logo-word.png";
 import standupPackSrc from "../assets/products/standup-250g.webp";
+import type { ScrollChoreoState } from "../components/three/BeanField";
 
 export interface BagDrawOptions {
   bagColor?: string;
@@ -37,7 +39,6 @@ interface RealisticAssets {
   scoop: HTMLImageElement;
   ceramicCup: HTMLImageElement;
   ceramicCupFull: HTMLImageElement;
-  coffeeMachineVideo: HTMLVideoElement;
   logoWord: HTMLImageElement;
   standupPack: HTMLImageElement;
 }
@@ -48,30 +49,6 @@ function loadImage(src: string): HTMLImageElement {
   const img = new Image();
   img.src = src;
   return img;
-}
-
-function createLoopingVideo(src: string): HTMLVideoElement {
-  const video = document.createElement("video");
-  video.src = src;
-  video.muted = true;
-  video.defaultMuted = true;
-  video.loop = true;
-  video.playsInline = true;
-  video.autoplay = true;
-  video.preload = "auto";
-  video.setAttribute("muted", "");
-  video.setAttribute("playsinline", "");
-  video.style.position = "fixed";
-  video.style.width = "1px";
-  video.style.height = "1px";
-  video.style.opacity = "0.001";
-  video.style.pointerEvents = "none";
-  video.style.left = "-10px";
-  video.style.top = "-10px";
-  document.body.appendChild(video);
-  video.load();
-  video.play().catch(() => {});
-  return video;
 }
 
 function getRealisticAssets(): RealisticAssets {
@@ -88,7 +65,6 @@ function getRealisticAssets(): RealisticAssets {
       scoop: loadImage("/assets/scoop.png"),
       ceramicCup: loadImage("/assets/ceramic-cup.png"),
       ceramicCupFull: loadImage("/assets/ceramic-cup-full.png"),
-      coffeeMachineVideo: createLoopingVideo("/assets/coffee-machine.mp4"),
       logoWord: loadImage(logoWordSrc),
       standupPack: loadImage(standupPackSrc),
     };
@@ -98,10 +74,6 @@ function getRealisticAssets(): RealisticAssets {
 
 function isImageReady(img: HTMLImageElement | undefined): img is HTMLImageElement {
   return Boolean(img && img.complete && img.naturalWidth > 0);
-}
-
-function isVideoReady(video: HTMLVideoElement | undefined): video is HTMLVideoElement {
-  return Boolean(video && video.readyState >= 2 && video.videoWidth > 0);
 }
 
 function resolveCssColor(color: string, fallback: string): string {
@@ -315,39 +287,139 @@ function drawCoffeeBagLegacyUnused(
   ctx.restore();
 }
 
+interface TreeTransform {
+  treeX: number;
+  treeY: number;
+  treeScale: number;
+  treeSize: number;
+  treeOffsetY: number;
+  pivotX: number;
+  pivotY: number;
+  treeSway: number;
+  treeAlpha: number;
+  haloAlpha: number;
+  branchX: number;
+  branchY: number;
+  soilY: number;
+}
+
+function getTreeTransform(
+  width: number,
+  height: number,
+  _smoothScrollY: number,
+  choreo: ScrollChoreoState,
+  timeSec: number,
+  parallaxX = 0,
+  parallaxY = 0
+): TreeTransform {
+  const originEl = document.getElementById("anchor-origin");
+  const heroEl = document.getElementById("hero");
+  const r = originEl?.getBoundingClientRect();
+  const originX = r && r.width > 0 ? r.left + r.width * 0.5 : width * 0.18;
+  const originY = r && r.height > 0 ? r.top + r.height * 0.5 : height * 0.48;
+
+  const heroRect = heroEl?.getBoundingClientRect();
+  const scrolledPx = heroRect ? Math.max(0, -heroRect.top) : 0;
+  const heroHeight = heroRect && heroRect.height > 0 ? heroRect.height : height;
+  const parallaxHold = Math.min(scrolledPx, heroHeight) * 0.72;
+  const treeDrift = smoothstep(0.02, 0.14, choreo.progress) * (height * 0.14);
+
+  const treeScale = Math.max(0.68, Math.min(1.05, Math.min(width / 1360, height / 780)));
+  const treeSize = 315 * treeScale;
+  const treeSway = Math.sin(timeSec * 1.15) * 0.018 + Math.sin(timeSec * 2.35) * 0.004;
+  const treeOffsetY = 24 * treeScale;
+  const pivotX = 8 * treeScale;
+  const pivotY = 122 * treeScale;
+
+  const treeX = originX + parallaxX * 0.25;
+  const treeY = originY + parallaxHold - treeDrift + parallaxY * 0.18;
+  const treeAlpha = 1 - smoothstep(0.06, 0.15, choreo.progress);
+  const haloAlpha = smoothstep(0.25, 0.85, choreo.heroScroll) * treeAlpha;
+
+  // Exact position of the hanging stem tip on the upper-left branch of coffee-tree.png
+  const localX = (358 / 1024 - 0.5) * treeSize;
+  const localY = (326 / 1024 - 0.52) * treeSize;
+  const dx = localX - pivotX;
+  const dy = localY - pivotY;
+  const branchX = treeX + pivotX + dx * Math.cos(treeSway) - dy * Math.sin(treeSway);
+  const branchY =
+    treeY + treeOffsetY + pivotY + dx * Math.sin(treeSway) + dy * Math.cos(treeSway) + 5 * treeScale;
+  const soilY = treeY + treeOffsetY + pivotY + 2 * treeScale;
+
+  return {
+    treeX,
+    treeY,
+    treeScale,
+    treeSize,
+    treeOffsetY,
+    pivotX,
+    pivotY,
+    treeSway,
+    treeAlpha,
+    haloAlpha,
+    branchX,
+    branchY,
+    soilY,
+  };
+}
+
 function drawCoffeeBranch(
   ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
+  tree: TreeTransform,
   timeSec: number
 ) {
   const { coffeeTree } = getRealisticAssets();
+  if (tree.treeAlpha <= 0.01) return;
+
   if (isImageReady(coffeeTree)) {
-    const size = 315;
-    const sway = Math.sin(timeSec * 1.15) * 0.018;
-    const treeOffsetY = 82;
+    const {
+      treeX,
+      treeY,
+      treeScale,
+      treeSize,
+      treeOffsetY,
+      pivotX,
+      pivotY,
+      treeSway,
+      treeAlpha,
+      haloAlpha,
+    } = tree;
 
     ctx.save();
-    ctx.translate(cx, cy + treeOffsetY);
+    ctx.globalAlpha *= treeAlpha;
+    ctx.translate(treeX, treeY + treeOffsetY);
 
-    // Soft ground shadow touching the exact base of the trunk (y = 122)
-    ctx.fillStyle = "rgba(48, 37, 31, 0.16)";
+    // Subtle warm backlit glow when transitioning into dark story stage
+    if (haloAlpha > 0.01) {
+      const halo = ctx.createRadialGradient(0, -10 * treeScale, 20, 0, -10 * treeScale, treeSize * 0.65);
+      halo.addColorStop(0, `rgba(242, 198, 109, ${0.18 * haloAlpha})`);
+      halo.addColorStop(1, "rgba(242, 198, 109, 0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(0, -10 * treeScale, treeSize * 0.65, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Soft ground shadow touching the exact base of the trunk
+    ctx.fillStyle = "rgba(43, 20, 11, 0.16)";
     ctx.beginPath();
-    ctx.ellipse(8, 124, 82, 9, 0, 0, Math.PI * 2);
+    ctx.ellipse(pivotX, pivotY + 2 * treeScale, 82 * treeScale, 9 * treeScale, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Gentle wind sway anchored at the trunk base
-    ctx.translate(8, 122);
-    ctx.rotate(sway);
-    ctx.translate(-8, -122);
+    ctx.translate(pivotX, pivotY);
+    ctx.rotate(treeSway);
+    ctx.translate(-pivotX, -pivotY);
 
-    ctx.drawImage(coffeeTree, -size * 0.5, -size * 0.52, size, size);
+    ctx.drawImage(coffeeTree, -treeSize * 0.5, -treeSize * 0.52, treeSize, treeSize);
     ctx.restore();
     return;
   }
 
   ctx.save();
-  ctx.translate(cx, cy);
+  ctx.globalAlpha *= tree.treeAlpha;
+  ctx.translate(tree.treeX, tree.treeY);
+  ctx.scale(tree.treeScale, tree.treeScale);
 
   ctx.fillStyle = "rgba(48, 37, 31, 0.14)";
   ctx.beginPath();
@@ -614,7 +686,8 @@ function drawDrumRoasterMachine(
   cx: number,
   cy: number,
   heatLevel: number,
-  timeSec: number
+  timeSec: number,
+  scale = 1
 ) {
   const { drumRoaster } = getRealisticAssets();
   if (isImageReady(drumRoaster)) {
@@ -624,9 +697,10 @@ function drawDrumRoasterMachine(
 
     ctx.save();
     ctx.translate(cx, cy);
+    ctx.scale(scale, scale);
 
     // Subtle ground shadow
-    ctx.fillStyle = "rgba(30, 22, 18, 0.16)";
+    ctx.fillStyle = "rgba(30, 22, 18, 0.22)";
     ctx.beginPath();
     ctx.ellipse(0, 132, 118, 13, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -1343,13 +1417,12 @@ function drawCeramicCup(
   ctx.restore();
 }
 
-export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
+export function startChoreographyLoop(
+  canvas: HTMLCanvasElement,
+  scrollRef: MutableRefObject<ScrollChoreoState>
+): () => void {
   const ctx = canvas.getContext("2d");
   if (!ctx) return () => {};
-
-  const scrollProgressEl = document.getElementById("scrollProgress");
-  const hudTextEl = document.getElementById("hudText");
-  const hudDotEl = document.getElementById("hudDot");
 
   const resizeCanvas = () => {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1362,17 +1435,14 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
 
   const getAnchorCenter = (id: string) => {
     const el = document.getElementById(id);
-    if (!el) return { x: window.innerWidth * 0.5, y: window.innerHeight * 0.5 };
+    if (!el) return null;
     const r = el.getBoundingClientRect();
+    if (!r.width && !r.height) return null;
     return { x: r.left + r.width * 0.5, y: r.top + r.height * 0.5 };
   };
 
-  const getSectionTop = (id: string) => {
-    const el = document.getElementById(id);
-    return el ? el.offsetTop : 0;
-  };
-
   // Preload realistic PNG assets immediately
+  getRealisticAssets();
   const assets = getRealisticAssets();
 
   let smoothScrollY = window.scrollY;
@@ -1392,225 +1462,132 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
     const timeSec = nowMs * 0.001;
     const width = window.innerWidth;
     const height = window.innerHeight;
+    const choreo = scrollRef.current;
 
-    smoothScrollY += (window.scrollY - smoothScrollY) * 0.12;
+    smoothScrollY += (window.scrollY - smoothScrollY) * 0.14;
     smoothPtrX += (targetPtrX - smoothPtrX) * 0.08;
     smoothPtrY += (targetPtrY - smoothPtrY) * 0.08;
     const parallaxX = smoothPtrX * 14;
     const parallaxY = smoothPtrY * 10;
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - height);
-    const scrollRatio = Math.min(1, Math.max(0, smoothScrollY / maxScroll));
-    if (scrollProgressEl) {
-      scrollProgressEl.style.width = `${(scrollRatio * 100).toFixed(2)}%`;
-    }
 
     ctx.clearRect(0, 0, width, height);
 
-    const y = smoothScrollY + height * 0.35;
-
-    const secOrigin = getSectionTop("origin");
-    const secRoaster = getSectionTop("roaster");
-    const secGrinder = getSectionTop("grinder");
-    const secPack = getSectionTop("packaging");
-    const secAnatomy = getSectionTop("anatomy");
-    const secCollection = getSectionTop("collection");
-    const secRitual = getSectionTop("brewing-ritual");
-    const secGallery = getSectionTop("gallery");
-    const secFooter = getSectionTop("contact");
-
-    const pOrigin = getAnchorCenter("anchor-origin");
-    const pRoaster = getAnchorCenter("anchor-roaster");
-    const pGrinder = getAnchorCenter("anchor-grinder");
-    const pBagFill = getAnchorCenter("anchor-bag-fill");
-    const pBagAnatomy = getAnchorCenter("anchor-bag-anatomy");
-    const pProductSlot = getAnchorCenter("anchor-product-slot");
-    const pRitual = getAnchorCenter("anchor-ritual");
-    const pFooterCup = getAnchorCenter("anchor-footer-cup");
-
-    const ritualSpan = Math.max(520, secGallery - secRitual);
-    const tBranchFall = smoothstep(secOrigin + height * 0.35 + 45, secRoaster + 140, y);
-    const tRoasting = smoothstep(secRoaster + 140, secRoaster + 460, y);
-    const tToGrinder = smoothstep(secRoaster + 440, secGrinder + 240, y);
-    const tToBagFill = smoothstep(secGrinder + 380, secPack + 260, y);
-    const tBagSeal = smoothstep(secPack + 240, secPack + 440, y);
-    const tBagToAnatomy = smoothstep(secPack + 400, secAnatomy + 160, y);
-    const tAnatomyToSlider = smoothstep(secAnatomy + 340, secCollection + 120, y);
-    const tRitual = smoothstep(
-      secRitual - 80,
-      secRitual + ritualSpan * 0.62,
-      y
-    );
-    const tCupOverGallery = smoothstep(
-      secRitual + ritualSpan * 0.72,
-      secGallery + 360,
-      y
-    );
-    const tCupToFooter = smoothstep(secGallery + 180, secFooter + 80, y);
-
-    if (hudTextEl && hudDotEl) {
-      const isAr = document.documentElement.lang === "ar";
-      if (y < secRoaster + 60) {
-        hudTextEl.textContent = isAr
-          ? "01 · بذرة بن خضراء متدلية من الغصن الحي"
-          : "01 · GREEN SEED HANGING ON LIVING COFFEE BRANCH";
-        hudDotEl.style.background = "var(--color-success)";
-        hudDotEl.style.boxShadow = "none";
-      } else if (y < secGrinder + 60) {
-        hudTextEl.textContent = isAr
-          ? "02 · رحلة التحميص · التفاصيل قيد الاعتماد"
-          : "02 · ROASTING JOURNEY · DETAILS PENDING";
-        hudDotEl.style.background = "var(--color-accent)";
-        hudDotEl.style.boxShadow = "none";
-      } else if (y < secPack + 60) {
-        hudTextEl.textContent = isAr
-          ? "03 · طحن ناعم للقهوة التركية النقية"
-          : "03 · PRECISION GRINDING · 100% PURE COFFEE";
-        hudDotEl.style.background = "var(--color-primary)";
-        hudDotEl.style.boxShadow = "none";
-      } else if (y < secAnatomy + 60) {
-        hudTextEl.textContent = isAr
-          ? "04 · تعبئة الكيس الموكا المطفي"
-          : "04 · MATTE MOCHA POUCH PRESENTATION";
-        hudDotEl.style.background = "var(--color-accent)";
-        hudDotEl.style.boxShadow = "none";
-      } else if (y < secCollection + 60) {
-        hudTextEl.textContent = isAr
-          ? "05 · تفاصيل التغليف والهوية البصرية"
-          : "05 · PACKAGING DIRECTION & GEOMETRIC RELIEF";
-        hudDotEl.style.background = "var(--color-primary)";
-        hudDotEl.style.boxShadow = "none";
-      } else if (y < secRitual + 80) {
-        hudTextEl.textContent = isAr
-          ? "06 · استكشاف مجموعة التحميصات المختصة"
-          : "06 · EXPLORING SMALL-BATCH ROASTERY COLLECTION";
-        hudDotEl.style.background = "var(--color-primary)";
-        hudDotEl.style.boxShadow = "none";
-      } else if (y < secGallery + 60) {
-        hudTextEl.textContent = isAr
-          ? "07 · التسخين والصبّ من الكنكة النحاسية"
-          : "07 · SIMMERING & POURING FROM HAMMERED COPPER KANAKA";
-        hudDotEl.style.background = "var(--color-primary)";
-        hudDotEl.style.boxShadow = "none";
-      } else if (y < secFooter - 60) {
-        hudTextEl.textContent = isAr
-          ? "08 · اليوميات البصرية للمحمصة والمصدر"
-          : "08 · ROASTERY & ORIGIN VISUAL JOURNAL";
-        hudDotEl.style.background = "var(--color-accent)";
-        hudDotEl.style.boxShadow = "none";
-      } else {
-        hudTextEl.textContent = isAr
-          ? "09 · تُقدم طازجة على 93°م بجانبك"
-          : "09 · SERVED FRESH · TURKISH COFFEE RITUAL";
-        hudDotEl.style.background = "var(--color-primary)";
-        hudDotEl.style.boxShadow = "none";
-      }
+    const masterAlpha = Math.max(0, Math.min(1, choreo.storyExitFade));
+    if (masterAlpha <= 0.01) {
+      rafId = requestAnimationFrame(renderChoreography);
+      return;
     }
 
-    const benefitCards = document.querySelectorAll(".benefit-card");
-    const anatomyLocal = Math.max(
-      0,
-      Math.min(1, (y - secAnatomy) / Math.max(400, secCollection - secAnatomy))
+    const tBranchFall = Math.max(0, Math.min(1, choreo.tBranchFall));
+    const tRoasting = Math.max(0, Math.min(1, choreo.tRoasting));
+    const tToGrinder = Math.max(0, Math.min(1, choreo.tToGrinder));
+
+    const tree = getTreeTransform(
+      width,
+      height,
+      smoothScrollY,
+      choreo,
+      timeSec,
+      parallaxX,
+      parallaxY
     );
-    const activeCardIdx =
-      y >= secAnatomy - 80 && y <= secCollection
-        ? Math.min(3, Math.floor(anatomyLocal * 4))
-        : -1;
-    benefitCards.forEach((card, idx) => {
-      card.classList.toggle("active-callout", idx === activeCardIdx);
-    });
 
-    const ritualSteps = [
-      document.getElementById("rstep-1"),
-      document.getElementById("rstep-2"),
-      document.getElementById("rstep-3"),
-      document.getElementById("rstep-4"),
-    ];
+    const storyRect = document.getElementById("story")?.getBoundingClientRect();
+    const roasterAnchor = getAnchorCenter("anchor-roaster");
+    const roasterX = (roasterAnchor ? roasterAnchor.x : width * 0.34) + parallaxX * 0.45;
+    const rawRoasterY = (roasterAnchor ? roasterAnchor.y : height * 0.52) + parallaxY * 0.45;
+    const targetRoasterY =
+      (storyRect ? rawRoasterY - Math.max(0, storyRect.top) : rawRoasterY);
 
-    // Hero coffee tree removed in Stage 1 so standup.jpg remains unobstructed
+    ctx.save();
+    ctx.globalAlpha = masterAlpha;
 
+    // 1. Coffee Tree in Hero & early Beat 1
+    if (tree.treeAlpha > 0.01) {
+      drawCoffeeBranch(ctx, tree, timeSec);
+    }
+
+    // 2. Drum Roaster Machine in Beat 1 exit -> Beat 2 -> Beat 3 entry
+    const roasterEnter = smoothstep(0.55, 0.95, tBranchFall);
+    const roasterExit = 1 - smoothstep(0.35, 0.75, tToGrinder);
+    const roasterAlpha = roasterEnter * roasterExit;
     const roasterHeat = tRoasting * (1 - tToGrinder * 0.85);
-    if (pRoaster.y > -350 && pRoaster.y < height + 350) {
+    if (roasterAlpha > 0.01 && rawRoasterY > -350 && rawRoasterY < height + 350) {
+      ctx.save();
+      ctx.globalAlpha *= roasterAlpha;
       drawDrumRoasterMachine(
         ctx,
-        pRoaster.x + parallaxX * 0.7,
-        pRoaster.y + parallaxY * 0.7,
+        roasterX,
+        rawRoasterY,
         roasterHeat,
-        timeSec
+        timeSec,
+        tree.treeScale
       );
+      ctx.restore();
     }
 
-    const grinderActivity =
-      smoothstep(0.45, 0.9, tToGrinder) * (1 - smoothstep(0.65, 1.0, tBagSeal));
-    const grinderInFront = tToGrinder > 0.45;
-    if (!grinderInFront && pGrinder.y > -350 && pGrinder.y < height + 350) {
-      drawBurrGrinderMachine(ctx, pGrinder.x, pGrinder.y, grinderActivity, timeSec);
-    }
-
-    // Actor A: Single Traveling Coffee Bean (only visible once past Hero)
-    const beanVisible = tBranchFall > 0.05 && tToGrinder < 0.78;
-    if (beanVisible) {
+    // 3. Single Traveling Coffee Bean + Ground Beans (Branch -> Roaster -> Grinder Hopper)
+    const beanAlpha = 1 - smoothstep(0.62, 0.88, tToGrinder);
+    if (beanAlpha > 0.01) {
       const usingRealisticTree = isImageReady(assets.coffeeTree);
-      let startX = pOrigin.x - 42 + Math.sin(timeSec * 1.3) * 2;
-      let startY = pOrigin.y - 76;
-      let treeSway = Math.sin(timeSec * 1.3) * 0.02;
-
-      if (usingRealisticTree) {
-        const treeSize = 315;
-        const treeOffsetY = 82;
-        treeSway = Math.sin(timeSec * 1.15) * 0.018;
-        // Exact position of the hanging stem tip on the upper-left branch of coffee-tree.png
-        const localX = (358 / 1024 - 0.5) * treeSize;
-        const localY = (326 / 1024 - 0.52) * treeSize;
-        const dx = localX - 8;
-        const dy = localY - 122;
-        startX = pOrigin.x + 8 + dx * Math.cos(treeSway) - dy * Math.sin(treeSway);
-        startY = pOrigin.y + treeOffsetY + 122 + dx * Math.sin(treeSway) + dy * Math.cos(treeSway);
-      }
+      const startX = usingRealisticTree ? tree.branchX : tree.treeX - 42 * tree.treeScale;
+      const startY = usingRealisticTree ? tree.branchY : tree.treeY - 76 * tree.treeScale;
 
       let beanX = startX;
       let beanY = startY;
-      let beanRadius = usingRealisticTree ? 11.5 : 8.5;
-      let beanRot = treeSway + 0.12;
+      let beanRadius = (usingRealisticTree ? 11.5 : 8.5) * tree.treeScale;
+      let beanRot = tree.treeSway + 0.12;
       let roastLevel = 0;
       let heatGlow = 0;
 
       if (tBranchFall > 0) {
         const easedDrop = tBranchFall * tBranchFall * (3 - 2 * tBranchFall);
-        const verticalPhase = smoothstep(0, 0.45, easedDrop);
-        const arcPhase = smoothstep(0.32, 1.0, easedDrop);
-        beanX = lerp(startX, pRoaster.x, arcPhase);
+        const verticalPhase = smoothstep(0, 0.48, easedDrop);
+        const arcPhase = smoothstep(0.28, 1.0, easedDrop);
+        const refStartY = lerp(
+          startY,
+          Math.max(height * 0.22, startY),
+          smoothstep(0.04, 0.32, tBranchFall)
+        );
+        const dropMidY = Math.max(refStartY + 125 * tree.treeScale, height * 0.52);
+        beanX = lerp(startX, roasterX, arcPhase);
         beanY =
-          lerp(startY, startY + 135, verticalPhase) +
-          (pRoaster.y - 14 - (startY + 135)) * arcPhase;
-        beanRadius = lerp(usingRealisticTree ? 11.5 : 8.5, 16, easedDrop);
+          lerp(refStartY, dropMidY, verticalPhase) +
+          (targetRoasterY + 2 * tree.treeScale - dropMidY) * arcPhase;
+        beanRadius = lerp(
+          (usingRealisticTree ? 11.5 : 8.5) * tree.treeScale,
+          16 * tree.treeScale,
+          easedDrop
+        );
       }
 
       if (tRoasting > 0) {
         roastLevel = tRoasting;
         heatGlow = Math.sin(tRoasting * Math.PI);
-        beanRot = treeSway + 0.12 + tRoasting * Math.PI * 6;
-        beanX =
-          pRoaster.x + Math.sin(tRoasting * Math.PI * 5) * 18 * (1 - tToGrinder);
+        const tumbleAmp = Math.sin(tRoasting * Math.PI) * (1 - tToGrinder);
+        beanRot = tree.treeSway + 0.12 + tRoasting * Math.PI * 6;
+        beanX = roasterX + Math.sin(tRoasting * Math.PI * 5) * 20 * tree.treeScale * tumbleAmp;
         beanY =
-          pRoaster.y -
-          14 +
-          Math.cos(tRoasting * Math.PI * 5) * 14 * (1 - tToGrinder);
+          targetRoasterY +
+          2 * tree.treeScale +
+          Math.cos(tRoasting * Math.PI * 5) * 16 * tree.treeScale * tumbleAmp;
       }
 
       if (tToGrinder > 0) {
         const easedGrind = tToGrinder * tToGrinder * (3 - 2 * tToGrinder);
-        const drumX = pRoaster.x;
-        const drumY = pRoaster.y - 14;
-        const hopperTopX = pGrinder.x;
-        const hopperTopY = pGrinder.y - 172;
-        const burrCoreY = pGrinder.y - 72;
+        const drumX = roasterX;
+        const drumY = targetRoasterY + 2 * tree.treeScale;
+        const hopperAnchor = choreo.grinderAnchors?.hopperScreen;
+        const hopperTopX = hopperAnchor ? hopperAnchor.x * width : roasterX;
+        const hopperTopY = hopperAnchor ? hopperAnchor.y * height - 18 : targetRoasterY - 80;
+        const burrCoreY = hopperAnchor ? hopperAnchor.y * height + 34 : targetRoasterY;
 
-        if (easedGrind < 0.5) {
-          const u = easedGrind / 0.5;
+        if (easedGrind < 0.55) {
+          const u = easedGrind / 0.55;
           beanX = lerp(drumX, hopperTopX, u);
-          beanY = lerp(drumY, hopperTopY, u) - Math.sin(u * Math.PI) * 75;
+          beanY = lerp(drumY, hopperTopY, u) - Math.sin(u * Math.PI) * 75 * tree.treeScale;
         } else {
-          const u = (easedGrind - 0.5) / 0.5;
+          const u = (easedGrind - 0.55) / 0.45;
           beanX = hopperTopX;
           beanY = lerp(hopperTopY, burrCoreY, u);
         }
@@ -1618,17 +1595,27 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
         heatGlow *= 1 - easedGrind;
       }
 
-      drawRealisticBean(
-        ctx,
-        beanX,
-        beanY,
-        beanRadius,
-        beanRot,
-        roastLevel,
-        heatGlow
-      );
+      // Organic stem pedicel before detachment
+      const stemAlpha = (1 - smoothstep(0.0, 0.04, tBranchFall)) * tree.treeAlpha;
+      if (stemAlpha > 0.01) {
+        ctx.save();
+        ctx.globalAlpha *= stemAlpha;
+        ctx.strokeStyle = "#5D7043";
+        ctx.lineWidth = Math.max(1.4, 1.8 * tree.treeScale);
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(startX, startY - 6 * tree.treeScale);
+        ctx.lineTo(beanX, beanY - beanRadius * 0.75);
+        ctx.stroke();
+        ctx.restore();
+      }
 
-      // Additional green coffee beans resting on the soil under the tree
+      ctx.save();
+      ctx.globalAlpha *= beanAlpha;
+      drawRealisticBean(ctx, beanX, beanY, beanRadius, beanRot, roastLevel, heatGlow);
+      ctx.restore();
+
+      // Additional green coffee beans resting on the soil under the tree that gather into the journey
       const groundBeans = [
         { ox: -54, oy: 0, rot: -0.65, size: 10.2 },
         { ox: -28, oy: 4, rot: 0.42, size: 11.0 },
@@ -1638,175 +1625,39 @@ export function startChoreographyLoop(canvas: HTMLCanvasElement): () => void {
         { ox: 66, oy: 0, rot: 0.3, size: 10.0 },
       ];
 
-      // Ground beans wait on the soil until the branch seed drops, then gather mid-flight on the path
       const gather = smoothstep(0.28, 0.88, tBranchFall);
       const streamTighten = 1 - smoothstep(0.4, 0.9, tToGrinder) * 0.55;
+      const gbAlpha = lerp(tree.treeAlpha, 1, gather) * beanAlpha;
 
-      groundBeans.forEach((gb, idx) => {
-        const restX = pOrigin.x + 8 + gb.ox;
-        const restY = pOrigin.y + 201 + gb.oy;
+      if (gbAlpha > 0.01) {
+        groundBeans.forEach((gb, idx) => {
+          const restX = tree.treeX + tree.pivotX + gb.ox * tree.treeScale;
+          const restY = tree.soilY + gb.oy * tree.treeScale;
 
-        // Swirl offset while gathered / roasting / entering grinder
-        const phase = idx * 1.15 + timeSec * (1.8 + tRoasting * 3.5);
-        const clusterRx = (12 + (idx % 3) * 5) * streamTighten;
-        const clusterRy = (9 + (idx % 2) * 5) * streamTighten;
-        const targetX = beanX + Math.cos(phase + tBranchFall * 4) * clusterRx * gather;
-        const targetY = beanY + Math.sin(phase + tBranchFall * 4) * clusterRy * gather;
+          const phase = idx * 1.15 + timeSec * (1.8 + tRoasting * 3.5);
+          const clusterRx = (12 + (idx % 3) * 5) * tree.treeScale * streamTighten;
+          const clusterRy = (9 + (idx % 2) * 5) * tree.treeScale * streamTighten;
+          const targetX = beanX + Math.cos(phase + tBranchFall * 4) * clusterRx * gather;
+          const targetY = beanY + Math.sin(phase + tBranchFall * 4) * clusterRy * gather;
 
-        const gx = lerp(restX, targetX, gather);
-        const gy = lerp(restY, targetY, gather) - Math.sin(gather * Math.PI) * (12 + idx * 2);
-        const zDepth = Math.sin(phase) * 0.22;
-        const gRadius = lerp(gb.size, 13.5, gather) * (1 + zDepth * gather);
-        const gRot = gb.rot + gather * (beanRot + idx * 0.7);
+          const gx = lerp(restX, targetX, gather);
+          const gy =
+            lerp(restY, targetY, gather) -
+            Math.sin(gather * Math.PI) * (12 + idx * 2) * tree.treeScale;
+          const zDepth = Math.sin(phase) * 0.22;
+          const gRadius =
+            lerp(gb.size * tree.treeScale, 13.5 * tree.treeScale, gather) * (1 + zDepth * gather);
+          const gRot = gb.rot + gather * (beanRot + idx * 0.7);
 
-        drawRealisticBean(
-          ctx,
-          gx,
-          gy,
-          gRadius,
-          gRot,
-          roastLevel,
-          heatGlow * 0.85
-        );
-      });
-    }
-
-    if (grinderInFront && pGrinder.y > -350 && pGrinder.y < height + 350) {
-      drawBurrGrinderMachine(ctx, pGrinder.x, pGrinder.y, grinderActivity, timeSec);
-    }
-
-    // Actor B: Continuous Granular Ground Coffee Cascade (contained inside #grinder)
-    const grinderInView = pGrinder.y > -250 && pGrinder.y < height + 250;
-    const streamStart = grinderInView ? smoothstep(0.18, 0.42, tToBagFill) : 0;
-    const streamStop = 1 - smoothstep(0.45, 0.9, tBagSeal);
-    const streamIntensity = streamStart * streamStop;
-
-    if (streamIntensity > 0.01) {
-      drawContinuousGroundStream(
-        ctx,
-        pGrinder.x,
-        pGrinder.y + 42,
-        pGrinder.x,
-        pGrinder.y + 165,
-        16,
-        30,
-        streamIntensity,
-        timeSec
-      );
-    }
-
-    // Actor C: Signature Coffee Bag (stays cleanly inside Packaging section)
-    const inPackagingView = y >= secPack - height * 0.75 && y <= secAnatomy - 80;
-    if (inPackagingView && pBagFill.y > -260 && pBagFill.y < height + 260) {
-      const bagX = pBagFill.x + parallaxX * 0.85;
-      const bagY = pBagFill.y + parallaxY * 0.65;
-      const bagScale = 1.18;
-      const bagTilt = smoothPtrX * 0.08;
-
-      drawCoffeeBag(ctx, bagX, bagY, bagScale, bagTilt, {
-        bagColor: "var(--color-blush)",
-        labelColor: "var(--color-surface)",
-        code: "250g",
-        openTop: 0,
-        fillLevel: 1,
-      });
-    }
-
-    // Actor D: Copper Kanaka & Ceramic Cup (contained within #brewing-ritual, never floating over Gallery or Footer)
-    if (tRitual > 0.02 && y < secGallery - 120) {
-      const kanakaEnter = smoothstep(0.0, 0.32, tRitual);
-      const groundsInKanaka = smoothstep(0.35, 0.65, tRitual);
-
-      const postRitualScroll = smoothstep(
-        secRitual + ritualSpan * 0.36,
-        secRitual + ritualSpan * 0.74,
-        y
-      );
-      const simmerHeat =
-        smoothstep(0.38, 0.75, tRitual) * (1 - postRitualScroll * 0.85);
-      const pourToCup = postRitualScroll;
-      const kanakaExit = smoothstep(0.65, 1.0, tCupOverGallery);
-
-      ritualSteps[0]?.classList.toggle(
-        "active",
-        tRitual > 0.08 && simmerHeat < 0.35 && pourToCup < 0.05
-      );
-      ritualSteps[1]?.classList.toggle(
-        "active",
-        simmerHeat >= 0.35 && pourToCup < 0.1
-      );
-      ritualSteps[2]?.classList.toggle(
-        "active",
-        pourToCup >= 0.1 && pourToCup < 0.45
-      );
-      ritualSteps[3]?.classList.toggle("active", pourToCup >= 0.45);
-
-      const isRtl = document.documentElement.dir === "rtl";
-      const ritualCenterX = isRtl ? pRitual.x + 36 : pRitual.x;
-
-      const kanakaX = ritualCenterX - 10 + pourToCup * 24;
-      const kanakaY = pRitual.y - 10 - pourToCup * 18;
-      const kanakaTilt = pourToCup * 0.64;
-
-      const cupX = ritualCenterX + 88;
-      const cupY = pRitual.y + 150;
-      const cupScale = 0.95;
-      const cupFill = smoothstep(0.15, 0.95, pourToCup);
-      const steamIntensity = smoothstep(0.25, 1.0, pourToCup);
-
-      // Subtle warm highlight backdrop behind the copper kanaka & cup on dark espresso background
-      const stageHalo = ctx.createRadialGradient(
-        ritualCenterX + 32,
-        pRitual.y + 40,
-        24,
-        ritualCenterX + 32,
-        pRitual.y + 40,
-        210
-      );
-      stageHalo.addColorStop(0, "rgba(232, 184, 106, 0.22)");
-      stageHalo.addColorStop(1, "rgba(232, 184, 106, 0)");
-      ctx.fillStyle = stageHalo;
-      ctx.beginPath();
-      ctx.arc(ritualCenterX + 32, pRitual.y + 40, 210, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.save();
-      ctx.globalAlpha = kanakaEnter * (1 - kanakaExit);
-      drawCeramicCup(ctx, cupX, cupY, cupScale, cupFill, steamIntensity, timeSec);
-      ctx.restore();
-
-      if (pourToCup > 0.06 && kanakaExit < 0.85) {
-        const lipX = kanakaX + 42;
-        const lipY = kanakaY - 12;
-        drawBrewedLiquidStream(
-          ctx,
-          lipX,
-          lipY,
-          cupX - 4,
-          cupY - 22,
-          6,
-          4,
-          pourToCup * (1 - kanakaExit),
-          timeSec
-        );
-      }
-
-      if (kanakaExit < 0.98) {
-        ctx.save();
-        ctx.globalAlpha = kanakaEnter * (1 - kanakaExit);
-        drawCopperKanaka(
-          ctx,
-          kanakaX,
-          kanakaY,
-          1.05,
-          kanakaTilt,
-          simmerHeat,
-          groundsInKanaka,
-          timeSec
-        );
-        ctx.restore();
+          ctx.save();
+          ctx.globalAlpha *= gbAlpha;
+          drawRealisticBean(ctx, gx, gy, gRadius, gRot, roastLevel, heatGlow * 0.85);
+          ctx.restore();
+        });
       }
     }
+
+    ctx.restore();
 
     rafId = requestAnimationFrame(renderChoreography);
   };

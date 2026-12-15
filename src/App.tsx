@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { startChoreographyLoop } from "./choreography/engine";
 import BrewingRitual from "./components/sections/BrewingRitual";
 import Footer from "./components/sections/Footer";
 import HeroSection from "./components/sections/HeroSection";
@@ -33,18 +34,24 @@ export default function App() {
   const reducedMotion = Boolean(useReducedMotion());
   const webglSupported = useMemo(() => detectWebGL(), []);
   const lenisRef = useRef<Lenis | null>(null);
+  const choreoCanvasRef = useRef<HTMLCanvasElement>(null);
   const [isMobile, setIsMobile] = useState(
     typeof window !== "undefined" ? window.innerWidth < 768 : false
   );
 
   const scrollRef = useRef<ScrollChoreoState>({
     progress: 0,
+    heroScroll: 0,
+    tBranchFall: 0,
+    tRoasting: 0,
+    tToGrinder: 0,
     beansPour: 0,
     roastMix: 0,
     grinderMix: 0,
     grindSwirl: 0,
     brewProgress: 0,
     pourProgress: 0,
+    storyExitFade: 1,
   });
 
   useEffect(() => {
@@ -52,6 +59,14 @@ export default function App() {
     window.addEventListener("resize", onResize, { passive: true });
     return () => window.removeEventListener("resize", onResize);
   }, []);
+
+  const show3D = webglSupported && !reducedMotion;
+  const showChoreoCanvas = show3D && !isMobile;
+
+  useEffect(() => {
+    if (!showChoreoCanvas || !choreoCanvasRef.current) return;
+    return startChoreographyLoop(choreoCanvasRef.current, scrollRef);
+  }, [showChoreoCanvas]);
 
   useEffect(() => {
     if (reducedMotion) return;
@@ -88,8 +103,6 @@ export default function App() {
     [reducedMotion]
   );
 
-  const show3D = webglSupported && !reducedMotion;
-
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen bg-[#F3EBDD] text-[#2B140B]" dir="rtl">
@@ -101,6 +114,15 @@ export default function App() {
           <Suspense fallback={null}>
             <Hero3D scrollRef={scrollRef} isMobile={isMobile} reducedMotion={reducedMotion} />
           </Suspense>
+        )}
+
+        {showChoreoCanvas && (
+          <canvas
+            id="choreography-canvas"
+            ref={choreoCanvasRef}
+            className="pointer-events-none fixed inset-0 z-[15]"
+            aria-hidden="true"
+          />
         )}
 
         <main>

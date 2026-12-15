@@ -12,12 +12,17 @@ export interface GrinderAnchors {
 
 export interface ScrollChoreoState {
   progress: number;
+  heroScroll: number;
+  tBranchFall: number;
+  tRoasting: number;
+  tToGrinder: number;
   beansPour: number;
   roastMix: number;
   grinderMix: number;
   grindSwirl: number;
   brewProgress: number;
   pourProgress: number;
+  storyExitFade: number;
   grinderAnchors?: GrinderAnchors;
 }
 
@@ -122,83 +127,69 @@ export default function BeanField({ count, scrollRef, isMobile = false }: BeanFi
       hopperY = worldPt.y;
     }
 
-    // Color lerp during Roasting beat
-    if (choreo.roastMix > 0.02) {
-      if (choreo.roastMix < 0.5) {
-        workingColor.lerpColors(greenTint, lightRoastTint, choreo.roastMix * 2);
-      } else {
-        workingColor.lerpColors(lightRoastTint, darkRoastTint, (choreo.roastMix - 0.5) * 2);
-      }
-      sharedMat.color.lerp(workingColor, 0.12);
-    } else {
-      sharedMat.color.lerp(darkRoastTint, 0.12);
-    }
+    // Keep BeanField hidden in Hero so the tree + single hanging bean + pouch stay clean
+    const introFade = THREE.MathUtils.smoothstep(choreo.tBranchFall, 0.25, 0.75);
 
+    // Continuous color transition: green (0) -> light roast (0.5) -> dark roast (1.0)
+    const rm = THREE.MathUtils.clamp(choreo.roastMix, 0, 1);
+    if (rm < 0.5) {
+      workingColor.lerpColors(greenTint, lightRoastTint, rm * 2);
+    } else {
+      workingColor.lerpColors(lightRoastTint, darkRoastTint, (rm - 0.5) * 2);
+    }
+    sharedMat.color.lerp(workingColor, 0.18);
+
+    // Once beans enter the grinder (grinderMix -> 1), stay hidden so they never pop back in Beat 4
     const fadeOut =
-      choreo.grinderMix > 0.45
-        ? Math.max(0, 1 - (choreo.grinderMix - 0.45) / 0.45)
-        : choreo.grindSwirl > 0.5 || choreo.brewProgress > 0.08
-          ? 0
-          : 1;
+      (1 - THREE.MathUtils.smoothstep(choreo.grinderMix, 0.35, 0.88)) *
+      (1 - THREE.MathUtils.smoothstep(choreo.grindSwirl, 0.0, 0.25));
+    const visibilityAlpha = introFade * fadeOut * THREE.MathUtils.clamp(choreo.storyExitFade, 0, 1);
 
     for (let gIdx = 0; gIdx < 12; gIdx++) {
       const mesh = meshRefs.current[gIdx];
       if (!mesh) continue;
-      mesh.visible = fadeOut > 0.02;
+      mesh.visible = visibilityAlpha > 0.015;
       if (!mesh.visible) continue;
 
       for (let i = 0; i < perAngle; i++) {
         const s = seeds[gIdx * perAngle + i];
-        // Staggered intro entrance from depth
-        const introT = THREE.MathUtils.clamp((t - s.delay) / 0.85, 0, 1);
-        const introEase = 1 - Math.pow(1 - introT, 3);
 
         let x = s.baseX + Math.sin(t * 0.5 + s.phase) * 0.14 + mx * (0.25 + (i % 3) * 0.2);
         let y = s.baseY + Math.cos(t * 0.55 + s.phase) * 0.16 + my * 0.22;
-        let z = THREE.MathUtils.lerp(-4.5, s.baseZ, introEase) + Math.cos(t * 0.35 + s.phase) * 0.14;
+        let z = s.baseZ + Math.cos(t * 0.35 + s.phase) * 0.14;
 
-        // Beat 1: Gravity-like accelerated pour out of tilted pouch (stay on left/center away from RTL right card)
+        // Beat 1 & 2: Continuous smooth stream/orbit in left-center stage (no modulo jump or reversal)
         if (choreo.beansPour > 0) {
-          const p = choreo.beansPour;
-          const accel = p * p;
-          const fallY = 0.65 - ((accel * 4.4 + (i % 6) * 0.42) % 3.6);
-          const pourX = -1.15 + Math.sin(s.phase * 2.1) * 1.15;
+          const p = THREE.MathUtils.smoothstep(choreo.beansPour, 0, 1);
+          const orbitSpeed = 0.55 + rm * 1.4;
+          const orbitAngle = s.phase * 1.7 + t * orbitSpeed;
+          const orbitRadius = THREE.MathUtils.lerp(0.85, 0.55, rm) + (i % 4) * 0.14;
+          const pourX = -1.05 + Math.cos(orbitAngle) * orbitRadius;
+          const pourY = 0.42 - (i % 6) * 0.16 - p * 0.45 + Math.sin(orbitAngle * 1.15) * (0.18 + rm * 0.14);
+          const pourZ = -0.2 + Math.sin(orbitAngle) * 0.42;
           x = THREE.MathUtils.lerp(x, pourX, p);
-          y = THREE.MathUtils.lerp(y, fallY, p);
-          z = THREE.MathUtils.lerp(z, 0.35 + Math.cos(s.phase) * 0.65, p);
+          y = THREE.MathUtils.lerp(y, pourY, p);
+          z = THREE.MathUtils.lerp(z, pourZ, p);
         }
 
-        // Beat 3 (Grinder): Bias beans toward hopper (top of grinder), fade as they enter; limit body overlap to ~6
-        let sc = s.scale * fadeOut * introEase;
-        if (choreo.grinderMix > 0 && choreo.grindSwirl === 0) {
-          const gm = choreo.grinderMix;
+        // Beat 3 (Grinder): Funnel smoothly toward grinder hopper and scale out as they enter
+        let sc = s.scale * visibilityAlpha;
+        if (choreo.grinderMix > 0) {
+          const gm = THREE.MathUtils.clamp(choreo.grinderMix, 0, 1);
           const totalIdx = gIdx * perAngle + i;
-          const isBodyBean = totalIdx % 6 === 0; // ~6 beans near body/hopper
+          const isBodyBean = totalIdx % 6 === 0;
           const funnelA = s.phase + t * 2.0;
-          const funnelR = THREE.MathUtils.lerp(1.15, 0.06, gm);
+          const funnelR = THREE.MathUtils.lerp(0.95, 0.05, gm);
           x = THREE.MathUtils.lerp(x, hopperX + Math.cos(funnelA) * funnelR, gm);
-          const targetY = isBodyBean ? hopperY - 0.12 : hopperY + 0.25 * (1 - gm);
+          const targetY = isBodyBean ? hopperY - 0.1 : hopperY + 0.22 * (1 - gm);
           y = THREE.MathUtils.lerp(y, targetY, gm);
-          z = THREE.MathUtils.lerp(z, isBodyBean ? -0.45 : -1.25, gm);
-          // Fade out cleanly as beans enter hopper
-          const enterFade = 1 - THREE.MathUtils.smoothstep(gm, 0.35, 0.92);
-          sc *= (isBodyBean ? 0.72 : 0.65) * enterFade;
-        }
-
-        // Beat 4 (Fine Powder Swirl): Curl-noise vortex spiral into cezve
-        if (choreo.grindSwirl > 0) {
-          const g = choreo.grindSwirl;
-          const vortexAngle = s.phase + t * (1.8 + g * 4.2);
-          const vortexR = THREE.MathUtils.lerp(1.6, 0.15, g);
-          x = THREE.MathUtils.lerp(x, Math.cos(vortexAngle) * vortexR, g);
-          y = THREE.MathUtils.lerp(y, THREE.MathUtils.lerp(0.9, -0.95, g), g);
-          z = THREE.MathUtils.lerp(z, Math.sin(vortexAngle) * vortexR, g);
-          sc *= THREE.MathUtils.lerp(1, 0.22, g);
+          z = THREE.MathUtils.lerp(z, isBodyBean ? -0.42 : -1.15, gm);
+          sc *= THREE.MathUtils.lerp(1, isBodyBean ? 0.72 : 0.65, gm);
         }
 
         dummy.position.set(x, y, z);
         dummy.lookAt(state.camera.position);
-        dummy.rotateZ(t * s.speed * 0.35 + s.phase);
+        dummy.rotateZ(t * s.speed * (0.35 + rm * 0.8) + s.phase);
         dummy.scale.setScalar(Math.max(0.001, sc));
         dummy.updateMatrix();
         mesh.setMatrixAt(i, dummy.matrix);

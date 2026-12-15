@@ -115,6 +115,21 @@
   display: none;
 }
 
+@keyframes tree-sway {
+  0%,
+  100% {
+    transform: rotate(-1.05deg);
+  }
+  50% {
+    transform: rotate(1.05deg);
+  }
+}
+
+.coffee-tree-sway {
+  transform-origin: 52.5% 90.7%;
+  animation: tree-sway 5.4s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
