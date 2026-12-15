@@ -1,33 +1,23 @@
+import { PHOTO_ASSETS } from "../data/catalog";
 import { TRANSLATIONS, type Lang } from "../data/translations";
-import Container from "./ui/Container";
-import SectionHeading from "./ui/SectionHeading";
 
 export default function RoasterSection({ lang }: { lang: Lang }) {
-  const t = TRANSLATIONS[lang].roaster;
+  const t = TRANSLATIONS[lang].roast;
 
   return (
-    <section className="roaster-band dark-band" id="roaster">
-      <Container>
-        <div className="grid-12 story-split">
-          <div className="col-6 story-visual">
-            <div className="stage-transparent roaster-machine" id="anchor-roaster" />
-          </div>
-
-          <div className="col-6 story-copy">
-            <SectionHeading
-              titleStart={t.titleStart}
-              titleEm={t.titleEm}
-              description={t.desc}
-            />
-
-            <ul className="quiet-facts">
-              {t.phases.slice(0, 3).map((phase) => (
-                <li key={phase}>{phase}</li>
-              ))}
-            </ul>
-          </div>
+    <section className="roast" id="roast">
+      <img
+        src={PHOTO_ASSETS.roaster}
+        alt={t.imgAlt}
+        loading="lazy"
+        decoding="async"
+      />
+      <div className="wrap">
+        <div className="t r" id="anchor-roaster">
+          <h2>{t.title}</h2>
+          <p>{t.desc}</p>
         </div>
-      </Container>
+      </div>
     </section>
   );
 }

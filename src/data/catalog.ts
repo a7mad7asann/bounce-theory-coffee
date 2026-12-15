@@ -1,29 +1,82 @@
-import coffeeBeansImg from "../assets/products/coffee-beans.jpg";
-import galleryCezveImg from "../assets/products/gallery-cezve.jpg";
-import galleryCupImg from "../assets/products/gallery-cup.jpg";
+import beansSackImg from "../assets/photos/beans-sack.webp";
+import cezveSandImg from "../assets/photos/cezve-sand.webp";
+import cezveStoveImg from "../assets/photos/cezve-stove.webp";
+import datesCupImg from "../assets/photos/dates-cup.webp";
+import fiveCupsImg from "../assets/photos/five-cups.webp";
+import groundBowlImg from "../assets/photos/ground-bowl.webp";
+import heroLifestyleImg from "../assets/photos/hero-lifestyle.webp";
+import pouringImg from "../assets/photos/pouring.webp";
+import readingCupImg from "../assets/photos/reading-cup.webp";
+import roasterImg from "../assets/photos/roaster.webp";
 
-export type ApprovalStatus = "pending" | "approved";
+import pillow100g from "../assets/products/pillow-100g.webp";
+import pillow10g from "../assets/products/pillow-10g.webp";
+import pillow125g from "../assets/products/pillow-125g.webp";
+import pillow250g from "../assets/products/pillow-250g.webp";
+import pillow50g from "../assets/products/pillow-50g.webp";
+import standup100g from "../assets/products/standup-100g.webp";
+import standup10g from "../assets/products/standup-10g.webp";
+import standup125g from "../assets/products/standup-125g.webp";
+import standup250g from "../assets/products/standup-250g.webp";
+import standup50g from "../assets/products/standup-50g.webp";
+
+export const PHOTO_ASSETS = {
+  heroLifestyle: heroLifestyleImg,
+  pouring: pouringImg,
+  groundBowl: groundBowlImg,
+  roaster: roasterImg,
+  cezveSand: cezveSandImg,
+  cezveStove: cezveStoveImg,
+  fiveCups: fiveCupsImg,
+  datesCup: datesCupImg,
+  beansSack: beansSackImg,
+  readingCup: readingCupImg,
+} as const;
+
+export const PACK_CUTOUTS = {
+  standup: {
+    10: standup10g,
+    50: standup50g,
+    100: standup100g,
+    125: standup125g,
+    250: standup250g,
+  },
+  pillow: {
+    10: pillow10g,
+    50: pillow50g,
+    100: pillow100g,
+    125: pillow125g,
+    250: pillow250g,
+  },
+} as const;
+
+export type PackKind = "standup" | "pillow";
+export type WeightGrams = 10 | 50 | 100 | 125 | 250;
+
+export const PACK_HEIGHT_RATIO: Record<WeightGrams, number> = {
+  10: 0.52,
+  50: 0.66,
+  100: 0.78,
+  125: 0.88,
+  250: 1.0,
+};
 
 export interface BrandConfig {
   nameEn: string;
   nameAr: string;
-  directionName: string;
   currency: "EGP";
   currencyAr: "جنيه مصري";
   whatsappNumber: string;
   instagramUrl: string;
-  facebookUrl: string;
 }
 
 export const BRAND_CONFIG: BrandConfig = {
   nameEn: "RAWNQ",
   nameAr: "رُونَق",
-  directionName: "RAWNQ TURKISH COFFEE",
   currency: "EGP",
   currencyAr: "جنيه مصري",
   whatsappNumber: "",
   instagramUrl: "#contact",
-  facebookUrl: "#contact",
 };
 
 export interface CartItem {
@@ -34,184 +87,115 @@ export interface CartItem {
 
 export interface ProductFormat {
   id: string;
-  weightGrams: number;
-  approvalStatus: ApprovalStatus;
-  approvedForSale: boolean;
-  standupDimAr: string;
-  standupDimEn: string;
-  pillowDimAr: string;
-  pillowDimEn: string;
-  gussetAr: string;
-  gussetEn: string;
-  nameEn: string;
-  nameAr: string;
-  notesEn: string;
-  notesAr: string;
+  weightGrams: WeightGrams;
+  standupTitleAr: string;
+  standupTitleEn: string;
+  pillowTitleAr: string;
+  pillowTitleEn: string;
   priceEgp: number | null;
-  bagColor: string;
-  labelColor: string;
-  code: string;
 }
 
 /**
- * The five official RAWNQ net weights and exact dimensions from the production spec PDF:
- * 10g, 50g, 100g, 125g, 250g.
+ * Exact pack titles as printed on the real RAWNQ packaging:
+ * - Stand-up: all 5 weights -> "قهوة تركية فاخرة"
+ * - Pillow: 10/100/125g -> "قهوة تركي", 50/250g -> "قهوة تركية فاخرة"
  */
 export const PRODUCT_FORMATS: ProductFormat[] = [
   {
     id: "fmt-10g",
     weightGrams: 10,
-    approvalStatus: "pending",
-    approvedForSale: false,
-    standupDimAr: "7 × 11 سم (بدون سوستة لصغر الحجم)",
-    standupDimEn: "7 × 11 cm (no zipper due to compact size)",
-    pillowDimAr: "6.5 × 9.5 سم",
-    pillowDimEn: "6.5 × 9.5 cm",
-    gussetAr: "عرض القاعدة السفلية: 3 سم",
-    gussetEn: "Bottom gusset: 3 cm",
-    nameEn: `${BRAND_CONFIG.nameEn} — 10g`,
-    nameAr: `${BRAND_CONFIG.nameAr} — 10g`,
-    notesEn: "A distinctive blend of the finest carefully roasted coffee beans, crafted to give you a rich cup with a captivating aroma.",
-    notesAr: "توليفة مميزة من أجود حبوب البُن المُحمَّصة بعناية لتمنحك فنجاناً غنياً برائحة تأسر القلوب",
+    standupTitleAr: "رُونَق — قهوة تركية فاخرة",
+    standupTitleEn: "RAWNQ — Luxury Turkish Coffee",
+    pillowTitleAr: "رُونَق — قهوة تركي",
+    pillowTitleEn: "RAWNQ — Turkish Coffee",
     priceEgp: null,
-    bagColor: "var(--color-blush)",
-    labelColor: "var(--color-surface)",
-    code: "10g",
   },
   {
     id: "fmt-50g",
     weightGrams: 50,
-    approvalStatus: "pending",
-    approvedForSale: false,
-    standupDimAr: "10 × 15 سم",
-    standupDimEn: "10 × 15 cm",
-    pillowDimAr: "9 × 13 سم",
-    pillowDimEn: "9 × 13 cm",
-    gussetAr: "عرض القاعدة السفلية: 5 سم",
-    gussetEn: "Bottom gusset: 5 cm",
-    nameEn: `${BRAND_CONFIG.nameEn} — 50g`,
-    nameAr: `${BRAND_CONFIG.nameAr} — 50g`,
-    notesEn: "A distinctive blend of the finest carefully roasted coffee beans, crafted to give you a rich cup with a captivating aroma.",
-    notesAr: "توليفة مميزة من أجود حبوب البُن المُحمَّصة بعناية لتمنحك فنجاناً غنياً برائحة تأسر القلوب",
+    standupTitleAr: "رُونَق — قهوة تركية فاخرة",
+    standupTitleEn: "RAWNQ — Luxury Turkish Coffee",
+    pillowTitleAr: "رُونَق — قهوة تركية فاخرة",
+    pillowTitleEn: "RAWNQ — Luxury Turkish Coffee",
     priceEgp: null,
-    bagColor: "var(--color-blush)",
-    labelColor: "var(--color-surface)",
-    code: "50g",
   },
   {
     id: "fmt-100g",
     weightGrams: 100,
-    approvalStatus: "pending",
-    approvedForSale: false,
-    standupDimAr: "11 × 17 سم",
-    standupDimEn: "11 × 17 cm",
-    pillowDimAr: "10 × 15 سم",
-    pillowDimEn: "10 × 15 cm",
-    gussetAr: "عرض القاعدة السفلية: 6 سم",
-    gussetEn: "Bottom gusset: 6 cm",
-    nameEn: `${BRAND_CONFIG.nameEn} — 100g`,
-    nameAr: `${BRAND_CONFIG.nameAr} — 100g`,
-    notesEn: "A distinctive blend of the finest carefully roasted coffee beans, crafted to give you a rich cup with a captivating aroma.",
-    notesAr: "توليفة مميزة من أجود حبوب البُن المُحمَّصة بعناية لتمنحك فنجاناً غنياً برائحة تأسر القلوب",
+    standupTitleAr: "رُونَق — قهوة تركية فاخرة",
+    standupTitleEn: "RAWNQ — Luxury Turkish Coffee",
+    pillowTitleAr: "رُونَق — قهوة تركي",
+    pillowTitleEn: "RAWNQ — Turkish Coffee",
     priceEgp: null,
-    bagColor: "var(--color-blush)",
-    labelColor: "var(--color-surface)",
-    code: "100g",
   },
   {
     id: "fmt-125g",
     weightGrams: 125,
-    approvalStatus: "pending",
-    approvedForSale: false,
-    standupDimAr: "12 × 18 سم",
-    standupDimEn: "12 × 18 cm",
-    pillowDimAr: "11 × 16.5 سم",
-    pillowDimEn: "11 × 16.5 cm",
-    gussetAr: "عرض القاعدة السفلية: 6 سم",
-    gussetEn: "Bottom gusset: 6 cm",
-    nameEn: `${BRAND_CONFIG.nameEn} — 125g`,
-    nameAr: `${BRAND_CONFIG.nameAr} — 125g`,
-    notesEn: "A distinctive blend of the finest carefully roasted coffee beans, crafted to give you a rich cup with a captivating aroma.",
-    notesAr: "توليفة مميزة من أجود حبوب البُن المُحمَّصة بعناية لتمنحك فنجاناً غنياً برائحة تأسر القلوب",
+    standupTitleAr: "رُونَق — قهوة تركية فاخرة",
+    standupTitleEn: "RAWNQ — Luxury Turkish Coffee",
+    pillowTitleAr: "رُونَق — قهوة تركي",
+    pillowTitleEn: "RAWNQ — Turkish Coffee",
     priceEgp: null,
-    bagColor: "var(--color-blush)",
-    labelColor: "var(--color-surface)",
-    code: "125g",
   },
   {
     id: "fmt-250g",
     weightGrams: 250,
-    approvalStatus: "pending",
-    approvedForSale: false,
-    standupDimAr: "15 × 22 سم",
-    standupDimEn: "15 × 22 cm",
-    pillowDimAr: "13 × 20 سم",
-    pillowDimEn: "13 × 20 cm",
-    gussetAr: "عرض القاعدة السفلية: 8 سم",
-    gussetEn: "Bottom gusset: 8 cm",
-    nameEn: `${BRAND_CONFIG.nameEn} — 250g`,
-    nameAr: `${BRAND_CONFIG.nameAr} — 250g`,
-    notesEn: "A distinctive blend of the finest carefully roasted coffee beans, crafted to give you a rich cup with a captivating aroma.",
-    notesAr: "توليفة مميزة من أجود حبوب البُن المُحمَّصة بعناية لتمنحك فنجاناً غنياً برائحة تأسر القلوب",
+    standupTitleAr: "رُونَق — قهوة تركية فاخرة",
+    standupTitleEn: "RAWNQ — Luxury Turkish Coffee",
+    pillowTitleAr: "رُونَق — قهوة تركية فاخرة",
+    pillowTitleEn: "RAWNQ — Luxury Turkish Coffee",
     priceEgp: null,
-    bagColor: "var(--color-blush)",
-    labelColor: "var(--color-surface)",
-    code: "250g",
   },
 ];
 
 export interface GalleryItem {
-  span: string;
-  category: "roast" | "brew";
-  title: string;
-  titleAr: string;
-  desc: string;
-  descAr: string;
-  heading: string;
-  headingAr: string;
+  gridClass: string;
   image: string;
   alt: string;
   altAr: string;
+  caption: string;
+  captionAr: string;
 }
 
 export const GALLERY_ITEMS: GalleryItem[] = [
   {
-    span: "span-7",
-    category: "roast",
-    title: "Freshly Roasted Coffee Beans",
-    titleAr: "حبوب البن المحمصة طازجاً",
-    desc: "Carefully roasted coffee beans cooling after drum development.",
-    descAr: "حبوب البن المحمصة بعناية لإبراز القوام والرائحة العطرية.",
-    heading: "Carefully Roasted Beans",
-    headingAr: "حبوب البن المحمصة بعناية",
-    image: coffeeBeansImg,
-    alt: "Freshly roasted coffee beans on wood and marble",
-    altAr: "حبوب البن المحمصة على الخشب والرخام",
+    gridClass: "g1",
+    image: cezveStoveImg,
+    alt: "Copper cezve on the stove",
+    altAr: "كنكة نحاسية على النار",
+    caption: "Copper cezve on the flame",
+    captionAr: "الكنكة على النار",
   },
   {
-    span: "span-5",
-    category: "brew",
-    title: "Copper Kanaka Brewing",
-    titleAr: "تحضير القهوة بالكنكة النحاسية",
-    desc: "Traditional Turkish coffee simmering slowly in a hammered copper cezve.",
-    descAr: "تحضير القهوة التركية التقليدية على نار هادئة في الكنكة النحاسية.",
-    heading: "Copper Kanaka Simmer",
-    headingAr: "الكنكة النحاسية على نار هادئة",
-    image: galleryCezveImg,
-    alt: "Traditional hammered copper Turkish coffee cezve simmering",
-    altAr: "كنكة نحاسية مطروقة تغلي القهوة التركية برغوة ذهبية",
+    gridClass: "g2",
+    image: fiveCupsImg,
+    alt: "Five Turkish coffee cups ready to serve",
+    altAr: "خمسة فناجين قهوة",
+    caption: "Cups ready to serve",
+    captionAr: "فناجين جاهزة للتقديم",
   },
   {
-    span: "span-12",
-    category: "brew",
-    title: "Turkish Coffee Cup Service",
-    titleAr: "تقديم فنجان القهوة التركية",
-    desc: "Poured fresh into a warmed ceramic cup with rich crema foam.",
-    descAr: "تُصب طازجة في فنجان دافئ برغوة غنية ورائحة تأسر القلوب.",
-    heading: "Rich Turkish Coffee Cup",
-    headingAr: "فنجان القهوة التركية الغني",
-    image: galleryCupImg,
-    alt: "Traditional small ceramic Turkish coffee finjan with rich crema",
-    altAr: "فنجان قهوة تركية تقليدي برغوة غنية على الرخام",
+    gridClass: "g3",
+    image: datesCupImg,
+    alt: "Turkish coffee served with dates",
+    altAr: "قهوة مع تمر",
+    caption: "Coffee with dates",
+    captionAr: "قهوة مع تمر",
+  },
+  {
+    gridClass: "g4",
+    image: beansSackImg,
+    alt: "Selected coffee beans in burlap sack",
+    altAr: "حبوب بن في كيس خيش",
+    caption: "Selected beans",
+    captionAr: "حبوب مختارة",
+  },
+  {
+    gridClass: "g5",
+    image: readingCupImg,
+    alt: "Inverted Turkish coffee cup after the last sip",
+    altAr: "فنجان مقلوب بعد شرب القهوة",
+    caption: "After the last sip",
+    captionAr: "بعد آخر رشفة",
   },
 ];

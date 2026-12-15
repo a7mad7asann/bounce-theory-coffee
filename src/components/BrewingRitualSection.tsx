@@ -1,56 +1,33 @@
-import { useState } from "react";
+import { PHOTO_ASSETS } from "../data/catalog";
 import { TRANSLATIONS, type Lang } from "../data/translations";
-import Container from "./ui/Container";
-import SectionHeading from "./ui/SectionHeading";
 
 export default function BrewingRitualSection({ lang }: { lang: Lang }) {
-  const [activeStep, setActiveStep] = useState(0);
-  const t = TRANSLATIONS[lang].ritual;
-  const progressPct = ((activeStep + 1) / t.steps.length) * 100;
+  const t = TRANSLATIONS[lang].brew;
 
   return (
-    <section className="ritual-band dark-band" id="brewing-ritual">
-      <Container>
-        <div className="grid-12 ritual-split">
-          <div className="col-6 ritual-copy">
-            <SectionHeading
-              titleStart={t.titleStart}
-              titleEm={t.titleEm}
-              description={t.desc}
-            />
-
-            <div className="ritual-progress-track" aria-hidden="true">
-              <div
-                className="ritual-progress-fill"
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
-
-            <ol className="ritual-steps-list">
-              {t.steps.map((step, idx) => (
-                <li key={step.num}>
-                  <button
-                    type="button"
-                    id={`rstep-${idx + 1}`}
-                    className={`ritual-step ritual-step-btn ${activeStep === idx ? "active" : ""}`}
-                    onClick={() => setActiveStep(idx)}
-                  >
-                    <span className="step-num">{step.num}</span>
-                    <div>
-                      <strong className="ritual-step-title">{step.title}</strong>
-                      <p>{step.desc}</p>
-                    </div>
-                  </button>
-                </li>
-              ))}
-            </ol>
-          </div>
-
-          <div className="col-6 ritual-visual">
-            <div className="stage-transparent ritual-stage-zone" id="anchor-ritual" />
-          </div>
+    <section className="pad dark" id="brew">
+      <div className="wrap brew r">
+        <img
+          src={PHOTO_ASSETS.cezveSand}
+          alt={t.imgAlt}
+          loading="lazy"
+          decoding="async"
+          id="anchor-ritual"
+        />
+        <div>
+          <h2>{t.title}</h2>
+          <ol>
+            {t.steps.map((step, idx) => (
+              <li key={step.title} id={`rstep-${idx + 1}`}>
+                <div>
+                  <b>{step.title}</b>
+                  <span>{step.desc}</span>
+                </div>
+              </li>
+            ))}
+          </ol>
         </div>
-      </Container>
+      </div>
     </section>
   );
 }

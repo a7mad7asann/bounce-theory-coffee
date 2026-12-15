@@ -11,16 +11,16 @@ interface HeaderProps {
 }
 
 const NAV_SECTIONS = [
-  { id: "origin", key: "origin" },
-  { id: "roaster", key: "roast" },
-  { id: "collection", key: "products" },
-  { id: "brewing-ritual", key: "ritual" },
+  { id: "story", key: "story" },
+  { id: "shop", key: "shop" },
+  { id: "roast", key: "roast" },
+  { id: "brew", key: "brew" },
 ] as const;
 
-export default function Header({ lang, onToggleLang, totalQty, onOpenCart }: HeaderProps) {
+export default function Header({ lang, onToggleLang }: HeaderProps) {
   const t = TRANSLATIONS[lang].nav;
   const brandName = lang === "ar" ? BRAND_CONFIG.nameAr : BRAND_CONFIG.nameEn;
-  const [activeId, setActiveId] = useState<string>("origin");
+  const [activeId, setActiveId] = useState<string>("story");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -51,15 +51,15 @@ export default function Header({ lang, onToggleLang, totalQty, onOpenCart }: Hea
   }, [mobileMenuOpen]);
 
   return (
-    <div className="site-header-wrap">
-      <header className="site-header">
+    <header className="site-header-wrap">
+      <div className="wrap site-header">
         <a
           href="#origin"
           className="brand-mark"
           aria-label={brandName}
           onClick={() => setMobileMenuOpen(false)}
         >
-          <img src={logoWord} alt={brandName} className="brand-wordmark" />
+          <img className="logo" src={logoWord} alt={brandName} />
         </a>
 
         <nav className="nav-links" aria-label="Primary Navigation">
@@ -84,18 +84,9 @@ export default function Header({ lang, onToggleLang, totalQty, onOpenCart }: Hea
             {lang === "en" ? "عربي" : "EN"}
           </button>
 
-          <button
-            type="button"
-            className="cart-trigger"
-            id="openCartBtn"
-            aria-label="Open Shopping Bag"
-            onClick={onOpenCart}
-          >
-            <span>{t.bag}</span>
-            <span className="cart-badge-count" id="cartCount">
-              {totalQty}
-            </span>
-          </button>
+          <a className="btn" href="#shop">
+            {t.orderNow}
+          </a>
 
           <button
             type="button"
@@ -113,7 +104,7 @@ export default function Header({ lang, onToggleLang, totalQty, onOpenCart }: Hea
             </svg>
           </button>
         </div>
-      </header>
+      </div>
 
       {mobileMenuOpen && (
         <nav className="mobile-nav-drawer" aria-label="Mobile Navigation">
@@ -129,6 +120,6 @@ export default function Header({ lang, onToggleLang, totalQty, onOpenCart }: Hea
           ))}
         </nav>
       )}
-    </div>
+    </header>
   );
 }

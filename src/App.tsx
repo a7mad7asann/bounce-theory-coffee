@@ -1,44 +1,26 @@
-import { useEffect, useRef, useState } from "react";
-import { startChoreographyLoop } from "./choreography/engine";
-import AnatomySection from "./components/AnatomySection";
+import { useEffect, useState } from "react";
 import BrewingRitualSection from "./components/BrewingRitualSection";
 import CartDrawer from "./components/CartDrawer";
 import CollectionSection from "./components/CollectionSection";
 import FooterSection from "./components/FooterSection";
 import GallerySection from "./components/GallerySection";
-import GrinderSection from "./components/GrinderSection";
 import Header from "./components/Header";
 import OriginSection from "./components/OriginSection";
-import PackagingSection from "./components/PackagingSection";
 import RoasterSection from "./components/RoasterSection";
+import StorySection from "./components/StorySection";
 import type { CartItem } from "./data/catalog";
 import { BRAND_CONFIG } from "./data/catalog";
 import type { Lang } from "./data/translations";
 
 export default function App() {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
   const [lang, setLang] = useState<Lang>("ar");
   const [cart, setCart] = useState<CartItem[]>([]);
   const [cartOpen, setCartOpen] = useState(false);
-  const [showTopBtn, setShowTopBtn] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setShowTopBtn(window.scrollY > 520);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   }, [lang]);
-
-  useEffect(() => {
-    if (!canvasRef.current) return;
-    return startChoreographyLoop(canvasRef.current);
-  }, []);
 
   const addToCart = (name: string, price: number) => {
     setCart((prev) => {
@@ -86,9 +68,6 @@ export default function App() {
 
   return (
     <>
-      <div className="scroll-progress-bar" id="scrollProgress" />
-      <canvas id="choreography-canvas" ref={canvasRef} />
-
       <Header
         lang={lang}
         onToggleLang={() => setLang((prev) => (prev === "en" ? "ar" : "en"))}
@@ -98,11 +77,9 @@ export default function App() {
 
       <main>
         <OriginSection lang={lang} />
-        <RoasterSection lang={lang} />
-        <GrinderSection lang={lang} />
-        <PackagingSection lang={lang} />
-        <AnatomySection lang={lang} />
+        <StorySection lang={lang} />
         <CollectionSection lang={lang} onAddToCart={addToCart} />
+        <RoasterSection lang={lang} />
         <BrewingRitualSection lang={lang} />
         <GallerySection lang={lang} />
       </main>
@@ -119,17 +96,6 @@ export default function App() {
         onRemoveItem={removeFromCart}
         onCheckoutWhatsApp={checkoutWhatsApp}
       />
-
-      {showTopBtn && (
-        <button
-          type="button"
-          className="back-to-top-btn"
-          aria-label={lang === "ar" ? "العودة للأعلى" : "Back to top"}
-          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        >
-          ↑
-        </button>
-      )}
     </>
   );
 }

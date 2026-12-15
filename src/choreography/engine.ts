@@ -1,5 +1,5 @@
 import logoWordSrc from "../assets/brand/logo-word.png";
-import standupPackSrc from "../assets/products/standup.jpg";
+import standupPackSrc from "../assets/products/standup-250g.webp";
 
 export interface BagDrawOptions {
   bagColor?: string;

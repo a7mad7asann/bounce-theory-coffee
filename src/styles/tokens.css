@@ -1,20 +1,23 @@
 :root {
   color-scheme: light;
 
-  --color-background:    #F6EFE4;
-  --color-surface:       #FFFAF3;
-  --color-blush:         #E3BC9C; /* alternate section background */
-  --color-text:          #3B1D0E;
-  --color-muted:         #74503B;
-  --color-primary:       #72371D;
-  --color-on-primary:    #FFF8EF;
-  --color-accent:        #B9794F; /* copper: ornaments, dividers */
-  --color-gold:          #E8B86A; /* label fill, details on dark */
-  --color-border:        #E5D1BC;
-  --color-border-strong: #96694C;
-  --color-success:       #3F6B3A;
-  --color-error:         #A33A2B;
-  --color-overlay:       rgb(59 29 14 / 0.55);
-  --color-overlay-image: rgb(59 29 14 / 0.72);
-  --shadow-card:         0 1px 3px rgb(59 29 14 / 0.08);
+  --bg:           #F6EDE0;
+  --surface:      #FFFAF3;
+  --blush:        #E0C4A9;
+  --blush-deep:   #D1AF91;
+  --copper:       #AD7752;
+  --copper-deep:  #8E5636;
+  --primary:      #6E3A1E;
+  --on-primary:   #FFF8EF;
+  --text:         #3A1A0C;
+  --muted:        #74503B;
+  --gold:         #E6B25A;
+  --line:         #E3D0BA;
+  --dark:         #2E1509;
+  --overlay:      rgb(58 26 12 / 0.55);
+  --shadow-card:  0 1px 3px rgb(58 26 12 / 0.08);
+  --shadow-pack:  0 14px 14px rgb(58 26 12 / 0.2);
+  --line-blush:   rgb(142 86 54 / 0.2);
+  --line-dark:    rgb(255 248 239 / 0.15);
+  --scrim-gal:    rgb(46 21 9 / 0.67);
 }
