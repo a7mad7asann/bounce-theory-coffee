@@ -1,23 +1,28 @@
 :root {
   color-scheme: light;
 
-  --bg:           #F6EDE0;
-  --surface:      #FFFAF3;
-  --blush:        #E0C4A9;
-  --blush-deep:   #D1AF91;
-  --copper:       #AD7752;
-  --copper-deep:  #8E5636;
-  --primary:      #6E3A1E;
-  --on-primary:   #FFF8EF;
-  --text:         #3A1A0C;
-  --muted:        #74503B;
-  --gold:         #E6B25A;
-  --line:         #E3D0BA;
-  --dark:         #2E1509;
-  --overlay:      rgb(58 26 12 / 0.55);
-  --shadow-card:  0 1px 3px rgb(58 26 12 / 0.08);
-  --shadow-pack:  0 14px 14px rgb(58 26 12 / 0.2);
-  --line-blush:   rgb(142 86 54 / 0.2);
-  --line-dark:    rgb(255 248 239 / 0.15);
-  --scrim-gal:    rgb(46 21 9 / 0.67);
+  /* Rawnaq Luxury Turkish Coffee Palette */
+  --color-copper: #B87333;
+  --color-rose-gold: #D9A88A;
+  --color-marble: #F3EBDD;
+  --color-surface: #FFF9F1;
+  --color-deep-coffee: #2B140B;
+  --color-coffee-mid: #4B2818;
+  --color-muted: #704E3A;
+  --color-gold-light: #F2C66D;
+  --color-gold-dark: #B8862B;
+  --color-border: #DFCBB7;
+  --color-border-strong: #A67B5B;
+
+  /* Semantic Aliases */
+  --color-background: var(--color-marble);
+  --color-text: var(--color-deep-coffee);
+  --color-primary: var(--color-copper);
+  --color-on-primary: #FFF9F1;
+  --color-accent: var(--color-rose-gold);
+
+  /* Typography */
+  --font-display: 'Aref Ruqaa', 'Amiri', serif;
+  --font-body: 'Cairo', system-ui, -apple-system, sans-serif;
+  --font-num: 'Amiri', Georgia, serif;
 }

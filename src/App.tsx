@@ -1,101 +1,103 @@
-import { useEffect, useState } from "react";
-import BrewingRitualSection from "./components/BrewingRitualSection";
-import CartDrawer from "./components/CartDrawer";
-import CollectionSection from "./components/CollectionSection";
-import FooterSection from "./components/FooterSection";
-import GallerySection from "./components/GallerySection";
-import Header from "./components/Header";
-import OriginSection from "./components/OriginSection";
-import RoasterSection from "./components/RoasterSection";
-import StorySection from "./components/StorySection";
-import type { CartItem } from "./data/catalog";
-import { BRAND_CONFIG } from "./data/catalog";
-import type { Lang } from "./data/translations";
+import { MotionConfig, useReducedMotion } from "framer-motion";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import FooterSection from "./components/sections/FooterSection";
+import HeroSection from "./components/sections/HeroSection";
+import Navbar from "./components/sections/Navbar";
+import ProductsCarousel from "./components/sections/ProductsCarousel";
+import ScrollStorySection from "./components/sections/ScrollStorySection";
+import type { ScrollChoreoState } from "./components/three/CoffeeBeans3D";
+import CustomCursor from "./components/ui/CustomCursor";
+import Preloader from "./components/ui/Preloader";
+
+const ExperienceCanvas = lazy(() => import("./components/three/ExperienceCanvas"));
+
+gsap.registerPlugin(ScrollTrigger);
+
+function detectWebGL(): boolean {
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(
+      window.WebGLRenderingContext &&
+        (canvas.getContext("webgl") || canvas.getContext("experimental-webgl"))
+    );
+  } catch {
+    return false;
+  }
+}
 
 export default function App() {
-  const [lang, setLang] = useState<Lang>("ar");
-  const [cart, setCart] = useState<CartItem[]>([]);
-  const [cartOpen, setCartOpen] = useState(false);
+  const reducedMotion = Boolean(useReducedMotion());
+  const webglSupported = useMemo(() => detectWebGL(), []);
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== "undefined" ? window.innerWidth < 768 : false
+  );
+
+  const scrollRef = useRef<ScrollChoreoState>({
+    progress: 0,
+    beansPour: 0,
+    roastMix: 0,
+    grindSwirl: 0,
+    brewProgress: 0,
+    pourProgress: 0,
+  });
 
   useEffect(() => {
-    document.documentElement.lang = lang;
-    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-  }, [lang]);
+    const onResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
-  const addToCart = (name: string, price: number) => {
-    setCart((prev) => {
-      const existing = prev.find((i) => i.name === name);
-      if (existing) {
-        return prev.map((i) => (i.name === name ? { ...i, qty: i.qty + 1 } : i));
-      }
-      return [...prev, { name, price, qty: 1 }];
+  useEffect(() => {
+    if (reducedMotion) return;
+
+    const lenis = new Lenis({
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
     });
-    setCartOpen(true);
-  };
 
-  const updateQty = (index: number, delta: number) => {
-    setCart((prev) =>
-      prev
-        .map((item, idx) => (idx === index ? { ...item, qty: item.qty + delta } : item))
-        .filter((item) => item.qty > 0)
-    );
-  };
+    lenis.on("scroll", ScrollTrigger.update);
 
-  const removeFromCart = (index: number) => {
-    setCart((prev) => prev.filter((_, idx) => idx !== index));
-  };
+    const tick = (time: number) => {
+      lenis.raf(time * 1000);
+    };
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
 
-  const checkoutWhatsApp = () => {
-    if (cart.length === 0) return;
-    const brandName = lang === "ar" ? BRAND_CONFIG.nameAr : BRAND_CONFIG.nameEn;
-    const currency = lang === "ar" ? BRAND_CONFIG.currencyAr : BRAND_CONFIG.currency;
-    const lines = cart
-      .map((i) => `• ${i.name} (x${i.qty}) — ${i.price.toFixed(2)} ${currency}`)
-      .join("%0A");
-    const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0).toFixed(2);
-    const msg =
-      lang === "ar"
-        ? `مرحباً ${brandName}، أود طلب:%0A${lines}%0A%0Aالإجمالي: ${total} ${currency}`
-        : `Hello ${brandName}. I would like to order:%0A${lines}%0A%0ATotal: ${total} ${currency}`;
-    const base = BRAND_CONFIG.whatsappNumber
-      ? `https://wa.me/${BRAND_CONFIG.whatsappNumber}`
-      : "https://wa.me/";
-    window.open(`${base}?text=${msg}`, "_blank");
-  };
+    return () => {
+      gsap.ticker.remove(tick);
+      lenis.destroy();
+    };
+  }, [reducedMotion]);
 
-  const totalQty = cart.reduce((sum, i) => sum + i.qty, 0);
-  const totalPrice = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
+  const show3DStage = webglSupported && !reducedMotion;
 
   return (
-    <>
-      <Header
-        lang={lang}
-        onToggleLang={() => setLang((prev) => (prev === "en" ? "ar" : "en"))}
-        totalQty={totalQty}
-        onOpenCart={() => setCartOpen(true)}
-      />
+    <MotionConfig reducedMotion="user">
+      <div className="relative min-h-screen bg-[#2B140B] text-[#FFF9F1]" dir="rtl">
+        <Preloader />
+        <CustomCursor />
+        <Navbar />
 
-      <main>
-        <OriginSection lang={lang} />
-        <StorySection lang={lang} />
-        <CollectionSection lang={lang} onAddToCart={addToCart} />
-        <RoasterSection lang={lang} />
-        <BrewingRitualSection lang={lang} />
-        <GallerySection lang={lang} />
-      </main>
+        {show3DStage && (
+          <Suspense fallback={null}>
+            <ExperienceCanvas scrollRef={scrollRef} isMobile={isMobile} />
+          </Suspense>
+        )}
 
-      <FooterSection lang={lang} />
+        <main>
+          <HeroSection showStaticFallback={!show3DStage} />
+          <ScrollStorySection scrollRef={scrollRef} reducedMotion={reducedMotion} />
+          <ProductsCarousel webglSupported={webglSupported} />
+        </main>
 
-      <CartDrawer
-        lang={lang}
-        open={cartOpen}
-        cart={cart}
-        totalPrice={totalPrice}
-        onClose={() => setCartOpen(false)}
-        onUpdateQty={updateQty}
-        onRemoveItem={removeFromCart}
-        onCheckoutWhatsApp={checkoutWhatsApp}
-      />
-    </>
+        <FooterSection />
+      </div>
+    </MotionConfig>
   );
 }
