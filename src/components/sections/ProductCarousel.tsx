@@ -1,5 +1,5 @@
-import { motion, useReducedMotion } from "framer-motion";
-import { useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import {
   PRODUCTS,
   PRODUCT_SIZES,
@@ -32,7 +32,7 @@ function ProductCard({
     const rect = cardRef.current.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width - 0.5;
     const py = (e.clientY - rect.top) / rect.height - 0.5;
-    setImgTilt({ rx: -py * 16, ry: px * 16 }); // ±8° pouch tilt toward cursor
+    setImgTilt({ rx: -py * 16, ry: px * 16 });
   };
 
   const onLeave = () => {
@@ -42,15 +42,18 @@ function ProductCard({
 
   return (
     <motion.article
+      layout
       ref={cardRef}
       onMouseEnter={onFocusCard}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
+      initial={reducedMotion ? undefined : { opacity: 0, scale: 0.94 }}
       animate={{
-        scale: isFocused && !reducedMotion ? 1.05 : 1,
         opacity: dimmed ? 0.72 : 1,
+        scale: isFocused && !reducedMotion ? 1.05 : 1,
       }}
-      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      exit={reducedMotion ? undefined : { opacity: 0, scale: 0.9 }}
+      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
       className={`group relative flex w-[282px] shrink-0 snap-center flex-col justify-between rounded-sm border bg-[#FFF9F1] p-5 transition-shadow sm:w-[312px] ${
         isFocused
           ? "z-10 border-[#B87333] shadow-[0_14px_36px_rgba(184,115,51,0.18)]"
@@ -67,14 +70,13 @@ function ProductCard({
           </span>
         </div>
 
-        <div
-          className="my-4 flex h-56 items-center justify-center"
-          style={{ perspective: 900 }}
-        >
+        <div className="my-4 flex h-56 items-center justify-center" style={{ perspective: 900 }}>
           <motion.img
             src={product.image}
             alt={`${product.name} وزن ${product.size}`}
             loading="lazy"
+            draggable={false}
+            style={{ WebkitUserDrag: "none" } as React.CSSProperties}
             animate={{ rotateX: imgTilt.rx, rotateY: imgTilt.ry }}
             transition={{ type: "spring", stiffness: 220, damping: 20 }}
             className="h-52 w-auto object-contain drop-shadow-lg"
@@ -103,6 +105,7 @@ function ProductCard({
 export default function ProductCarousel() {
   const reducedMotion = Boolean(useReducedMotion());
   const trackRef = useRef<HTMLDivElement>(null);
+  const dragState = useRef({ active: false, startX: 0, scrollLeft: 0 });
   const [activeLine, setActiveLine] = useState<"all" | "قهوة تركية فاخرة" | "قهوة تركي">("all");
   const [activeSize, setActiveSize] = useState<"all" | CoffeeWeight>("all");
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -113,6 +116,13 @@ export default function ProductCarousel() {
     return lineMatch && sizeMatch;
   });
 
+  // Reset scroll position when filters change so cards never sit off-screen
+  useEffect(() => {
+    if (trackRef.current) {
+      trackRef.current.scrollLeft = 0;
+    }
+  }, [activeLine, activeSize]);
+
   const scrollTrack = (dir: "prev" | "next") => {
     if (!trackRef.current) return;
     trackRef.current.scrollBy({
@@ -120,6 +130,28 @@ export default function ProductCarousel() {
       behavior: reducedMotion ? "auto" : "smooth",
     });
   };
+
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== "mouse" || !trackRef.current) return;
+    if ((e.target as HTMLElement).closest("a, button")) return;
+    dragState.current = {
+      active: true,
+      startX: e.clientX,
+      scrollLeft: trackRef.current.scrollLeft,
+    };
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!dragState.current.active || !trackRef.current) return;
+    const dx = e.clientX - dragState.current.startX;
+    trackRef.current.scrollLeft = dragState.current.scrollLeft - dx;
+  };
+
+  const onPointerUp = () => {
+    dragState.current.active = false;
+  };
+
+  const centerCards = filtered.length <= 3;
 
   return (
     <section
@@ -135,7 +167,7 @@ export default function ProductCarousel() {
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <RevealText>
-              <span className="text-xs font-bold text-[#B87333]">المجموعة الكاملة</span>
+              <span className="text-sm font-bold text-[#B87333]">المجموعة الكاملة</span>
             </RevealText>
             <RevealText mask delay={0.08}>
               <h2 className="font-display mt-2 text-4xl font-bold text-[#2B140B] sm:text-5xl">
@@ -177,7 +209,7 @@ export default function ProductCarousel() {
                 key={line}
                 type="button"
                 onClick={() => setActiveLine(line)}
-                className={`rounded-sm px-4 py-1.5 text-xs font-bold transition-colors ${
+                className={`rounded-sm px-4 py-1.5 text-sm font-bold transition-colors ${
                   activeLine === line
                     ? "bg-[#2B140B] text-[#F2C66D]"
                     : "border border-[#B87333]/35 bg-[#FFF9F1] text-[#2B140B] hover:border-[#B87333]"
@@ -192,7 +224,7 @@ export default function ProductCarousel() {
             <button
               type="button"
               onClick={() => setActiveSize("all")}
-              className={`rounded-sm px-3 py-1.5 text-xs font-bold transition-colors ${
+              className={`rounded-sm px-3 py-1.5 text-sm font-bold transition-colors ${
                 activeSize === "all"
                   ? "bg-[#B87333] text-[#FFF9F1]"
                   : "border border-[#B87333]/35 bg-[#FFF9F1] text-[#2B140B]"
@@ -205,7 +237,7 @@ export default function ProductCarousel() {
                 key={size}
                 type="button"
                 onClick={() => setActiveSize(size)}
-                className={`font-num rounded-sm px-3 py-1.5 text-xs font-bold transition-colors ${
+                className={`font-num rounded-sm px-3 py-1.5 text-sm font-bold transition-colors ${
                   activeSize === size
                     ? "bg-[#B87333] text-[#FFF9F1]"
                     : "border border-[#B87333]/35 bg-[#FFF9F1] text-[#2B140B]"
@@ -217,22 +249,31 @@ export default function ProductCarousel() {
           </div>
         </div>
 
-        {/* RTL Horizontal Carousel (hidden native scrollbar, smooth drag/wheel/snap) */}
+        {/* RTL Horizontal Carousel (no text selection or blue image highlight while dragging) */}
         <div
           ref={trackRef}
-          className="scrollbar-none mt-8 flex snap-x snap-mandatory gap-6 overflow-x-auto px-2 py-6"
+          onDragStart={(e) => e.preventDefault()}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerLeave={onPointerUp}
+          className={`scrollbar-none mt-8 flex min-h-[540px] cursor-grab snap-x snap-mandatory gap-6 overflow-x-auto px-2 py-6 select-none touch-pan-y active:cursor-grabbing ${
+            centerCards ? "md:justify-center" : ""
+          }`}
         >
-          {filtered.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              isFocused={hoveredId === product.id}
-              dimmed={hoveredId !== null && hoveredId !== product.id}
-              onFocusCard={() => setHoveredId(product.id)}
-              onBlurCard={() => setHoveredId(null)}
-              reducedMotion={reducedMotion}
-            />
-          ))}
+          <AnimatePresence mode="popLayout">
+            {filtered.map((product) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                isFocused={hoveredId === product.id}
+                dimmed={hoveredId !== null && hoveredId !== product.id}
+                onFocusCard={() => setHoveredId(product.id)}
+                onBlurCard={() => setHoveredId(null)}
+                reducedMotion={reducedMotion}
+              />
+            ))}
+          </AnimatePresence>
         </div>
       </div>
     </section>

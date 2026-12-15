@@ -44,7 +44,7 @@ export default function MagneticButton({
 
   const baseClasses =
     variant === "gold"
-      ? "gold-gradient-btn inline-flex items-center justify-center gap-2 rounded-sm px-7 py-3.5 text-sm font-bold tracking-wide shadow-sm transition-transform duration-200 active:scale-[0.98]"
+      ? "gold-gradient-btn inline-flex items-center justify-center gap-2 rounded-sm px-7 py-3.5 text-sm font-bold shadow-sm transition-transform duration-200 active:scale-[0.98]"
       : "inline-flex items-center justify-center gap-2 rounded-sm border border-[#B87333]/65 bg-transparent px-6 py-3 text-sm font-semibold text-[#FFF9F1] transition-colors duration-200 hover:border-[#F2C66D] hover:bg-[#B87333]/15";
 
   const combined = `${baseClasses} ${className}`.trim();

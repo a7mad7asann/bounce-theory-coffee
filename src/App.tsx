@@ -41,6 +41,7 @@ export default function App() {
     progress: 0,
     beansPour: 0,
     roastMix: 0,
+    grinderMix: 0,
     grindSwirl: 0,
     brewProgress: 0,
     pourProgress: 0,

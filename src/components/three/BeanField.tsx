@@ -3,13 +3,22 @@ import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
 
+export interface GrinderAnchors {
+  /** Normalized screen coordinates (0..1, top-left origin) */
+  hopperScreen: { x: number; y: number };
+  chuteScreen: { x: number; y: number };
+  trayScreen: { x: number; y: number };
+}
+
 export interface ScrollChoreoState {
   progress: number;
   beansPour: number;
   roastMix: number;
+  grinderMix: number;
   grindSwirl: number;
   brewProgress: number;
   pourProgress: number;
+  grinderAnchors?: GrinderAnchors;
 }
 
 interface BeanFieldProps {
@@ -92,11 +101,26 @@ export default function BeanField({ count, scrollRef, isMobile = false }: BeanFi
     });
   }, [perAngle, isMobile]);
 
+  const tempVec = useMemo(() => new THREE.Vector3(), []);
+
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
     const choreo = scrollRef.current;
     const mx = state.pointer.x * 0.35;
     const my = state.pointer.y * 0.25;
+
+    // Project hopper screen coordinates to Three.js world coordinates at z = 0
+    let hopperX = -1.25;
+    let hopperY = 0.45;
+    if (choreo.grinderAnchors) {
+      const { x: sx, y: sy } = choreo.grinderAnchors.hopperScreen;
+      tempVec.set(sx * 2 - 1, -(sy * 2 - 1), 0.5).unproject(state.camera);
+      const dir = tempVec.sub(state.camera.position).normalize();
+      const dist = -state.camera.position.z / dir.z;
+      const worldPt = state.camera.position.clone().add(dir.multiplyScalar(dist));
+      hopperX = worldPt.x;
+      hopperY = worldPt.y;
+    }
 
     // Color lerp during Roasting beat
     if (choreo.roastMix > 0.02) {
@@ -111,9 +135,9 @@ export default function BeanField({ count, scrollRef, isMobile = false }: BeanFi
     }
 
     const fadeOut =
-      choreo.grindSwirl > 0.65
-        ? Math.max(0, 1 - (choreo.grindSwirl - 0.65) / 0.35)
-        : choreo.brewProgress > 0.08
+      choreo.grinderMix > 0.45
+        ? Math.max(0, 1 - (choreo.grinderMix - 0.45) / 0.45)
+        : choreo.grindSwirl > 0.5 || choreo.brewProgress > 0.08
           ? 0
           : 1;
 
@@ -144,14 +168,30 @@ export default function BeanField({ count, scrollRef, isMobile = false }: BeanFi
           z = THREE.MathUtils.lerp(z, 0.35 + Math.cos(s.phase) * 0.65, p);
         }
 
-        // Beat 3: Curl-noise vortex spiral into powder
+        // Beat 3 (Grinder): Bias beans toward hopper (top of grinder), fade as they enter; limit body overlap to ~6
         let sc = s.scale * fadeOut * introEase;
+        if (choreo.grinderMix > 0 && choreo.grindSwirl === 0) {
+          const gm = choreo.grinderMix;
+          const totalIdx = gIdx * perAngle + i;
+          const isBodyBean = totalIdx % 6 === 0; // ~6 beans near body/hopper
+          const funnelA = s.phase + t * 2.0;
+          const funnelR = THREE.MathUtils.lerp(1.15, 0.06, gm);
+          x = THREE.MathUtils.lerp(x, hopperX + Math.cos(funnelA) * funnelR, gm);
+          const targetY = isBodyBean ? hopperY - 0.12 : hopperY + 0.25 * (1 - gm);
+          y = THREE.MathUtils.lerp(y, targetY, gm);
+          z = THREE.MathUtils.lerp(z, isBodyBean ? -0.45 : -1.25, gm);
+          // Fade out cleanly as beans enter hopper
+          const enterFade = 1 - THREE.MathUtils.smoothstep(gm, 0.35, 0.92);
+          sc *= (isBodyBean ? 0.72 : 0.65) * enterFade;
+        }
+
+        // Beat 4 (Fine Powder Swirl): Curl-noise vortex spiral into cezve
         if (choreo.grindSwirl > 0) {
           const g = choreo.grindSwirl;
           const vortexAngle = s.phase + t * (1.8 + g * 4.2);
-          const vortexR = THREE.MathUtils.lerp(1.9, 0.15, g);
+          const vortexR = THREE.MathUtils.lerp(1.6, 0.15, g);
           x = THREE.MathUtils.lerp(x, Math.cos(vortexAngle) * vortexR, g);
-          y = THREE.MathUtils.lerp(y, THREE.MathUtils.lerp(1.0, -0.95, g), g);
+          y = THREE.MathUtils.lerp(y, THREE.MathUtils.lerp(0.9, -0.95, g), g);
           z = THREE.MathUtils.lerp(z, Math.sin(vortexAngle) * vortexR, g);
           sc *= THREE.MathUtils.lerp(1, 0.22, g);
         }

@@ -90,12 +90,12 @@ export default function BrewingRitual() {
   return (
     <section
       id="ritual"
-      className="section-pad relative z-20 overflow-hidden bg-[#FFF9F1] px-4 text-[#2B140B] sm:px-8"
+      className="section-pad relative z-20 overflow-hidden bg-[#F3EBDD] px-4 text-[#2B140B] sm:px-8"
     >
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col items-center text-center">
           <RevealText>
-            <span className="text-xs font-bold text-[#B87333]">الطقس المثالي</span>
+            <span className="text-sm font-bold text-[#B87333]">الطقس المثالي</span>
           </RevealText>
           <RevealText mask delay={0.08}>
             <h2 className="font-display mt-2 text-4xl font-bold text-[#2B140B] sm:text-5xl">
@@ -117,7 +117,7 @@ export default function BrewingRitual() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.02 }}
               transition={{ duration: 0.7, delay: idx * 0.1, ease: [0.215, 0.61, 0.355, 1] }}
-              className="flex flex-col items-start rounded-sm border border-[#DFCBB7] bg-[#F3EBDD]/65 p-7 transition-colors hover:border-[#B87333]"
+              className="flex flex-col items-start rounded-sm border border-[#DFCBB7] bg-[#FFF9F1] p-7 transition-colors hover:border-[#B87333]"
             >
               <div className="mb-5 flex w-full items-center justify-between">
                 {step.svg(reducedMotion)}
@@ -128,13 +128,10 @@ export default function BrewingRitual() {
             </motion.article>
           ))}
         </div>
-      </div>
 
-      {/* Copper pattern divider */}
-      <div
-        className="copper-pattern-overlay pointer-events-none absolute inset-x-0 bottom-0 h-3 opacity-35"
-        aria-hidden="true"
-      />
+        {/* Clean subtle hairline divider into Products without color seam */}
+        <div className="mt-20 h-px w-full bg-[#B87333]/20" aria-hidden="true" />
+      </div>
     </section>
   );
 }

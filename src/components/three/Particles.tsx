@@ -16,9 +16,9 @@ function createSoftSpriteTexture(): THREE.CanvasTexture {
   canvas.height = 64;
   const ctx = canvas.getContext("2d");
   if (ctx) {
-    const grad = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
-    grad.addColorStop(0, "rgba(255, 250, 242, 0.78)");
-    grad.addColorStop(0.45, "rgba(243, 235, 221, 0.28)");
+    const grad = ctx.createRadialGradient(32, 32, 1, 32, 32, 31);
+    grad.addColorStop(0, "rgba(255, 250, 242, 0.42)");
+    grad.addColorStop(0.55, "rgba(243, 235, 221, 0.14)");
     grad.addColorStop(1, "rgba(243, 235, 221, 0)");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 64, 64);
@@ -74,6 +74,15 @@ export default function Particles({
     return { powderPos: pos, powderColors: cols, powderSeeds: meta };
   }, [powderCount]);
 
+  const tempVec = useMemo(() => new THREE.Vector3(), []);
+
+  const screenToWorld = (sx: number, sy: number, camera: THREE.Camera) => {
+    tempVec.set(sx * 2 - 1, -(sy * 2 - 1), 0.5).unproject(camera);
+    const dir = tempVec.sub(camera.position).normalize();
+    const dist = -camera.position.z / dir.z;
+    return camera.position.clone().add(dir.multiplyScalar(dist));
+  };
+
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
     const choreo = scrollRef.current;
@@ -107,11 +116,51 @@ export default function Particles({
       }
     }
 
-    // 2. Grinding soft circular powder particles -> curl vortex -> powder mound -> falls into cezve
+    // 2. Beat 3 (Grinder chute x≈33%, y≈70% falling to tray + soft swirl on right of grinder) & Beat 4 (Vortex)
     if (powderRef.current) {
-      const active = choreo.grindSwirl > 0.04 && choreo.brewProgress < 0.55;
-      powderRef.current.visible = active;
-      if (active) {
+      const inGrinder = choreo.grinderMix > 0.08 && choreo.grindSwirl === 0;
+      const inVortex = choreo.grindSwirl > 0.04 && choreo.brewProgress < 0.55;
+      powderRef.current.visible = inGrinder || inVortex;
+
+      if (inGrinder) {
+        const gm = choreo.grinderMix;
+        const chuteWorld = choreo.grinderAnchors
+          ? screenToWorld(choreo.grinderAnchors.chuteScreen.x, choreo.grinderAnchors.chuteScreen.y, state.camera)
+          : new THREE.Vector3(-1.05, -0.38, 0);
+        const trayWorld = choreo.grinderAnchors
+          ? screenToWorld(choreo.grinderAnchors.trayScreen.x, choreo.grinderAnchors.trayScreen.y, state.camera)
+          : new THREE.Vector3(-1.02, -0.92, 0);
+
+        const attr = powderRef.current.geometry.attributes.position as THREE.BufferAttribute;
+        for (let i = 0; i < powderCount; i++) {
+          const s = powderSeeds[i];
+          if (i % 5 === 0) {
+            // Soft swirl on the right side of the grinder
+            const a = s.angle + t * s.speed * 0.85;
+            const r = 0.22 + (i % 6) * 0.05;
+            attr.setXYZ(i, chuteWorld.x + 0.72 + Math.cos(a) * r, chuteWorld.y + 0.15 + Math.sin(a * 0.7) * 0.28, Math.sin(a) * 0.15);
+          } else if (i % 4 === 1) {
+            // Tiny landing puffs on the copper tray
+            const puffLife = (t * 0.8 + i * 0.13) % 1;
+            const puffAngle = i * 2.4;
+            const puffR = puffLife * 0.22;
+            attr.setXYZ(
+              i,
+              trayWorld.x + Math.cos(puffAngle) * puffR,
+              trayWorld.y + Math.sin(puffLife * Math.PI) * 0.08,
+              0.12
+            );
+          } else {
+            // Thin, slightly curved powder stream falling from chute to tray
+            const fallLife = (t * (0.72 + (i % 4) * 0.08) + i / powderCount) % 1;
+            const curveArc = Math.sin(fallLife * Math.PI) * 0.07;
+            const px = THREE.MathUtils.lerp(chuteWorld.x, trayWorld.x, fallLife) + curveArc + Math.sin(i * 3.1) * 0.018;
+            const py = THREE.MathUtils.lerp(chuteWorld.y, trayWorld.y, fallLife) * Math.min(1, gm * 1.8);
+            attr.setXYZ(i, px, py, 0.12);
+          }
+        }
+        attr.needsUpdate = true;
+      } else if (inVortex) {
         const swirl = choreo.grindSwirl;
         const fallToCezve = choreo.brewProgress;
         const attr = powderRef.current.geometry.attributes.position as THREE.BufferAttribute;
@@ -123,7 +172,6 @@ export default function Particles({
           const vy = THREE.MathUtils.lerp(s.yOffset + 0.85, -0.75, swirl);
           const vz = Math.sin(a) * r;
 
-          // Settle into mound at end of grinding, then drop into cezve
           const settleT = THREE.MathUtils.smoothstep(swirl, 0.65, 1.0);
           let x = THREE.MathUtils.lerp(vx, s.moundX, settleT);
           let y = THREE.MathUtils.lerp(vy, s.moundY, settleT);
@@ -148,9 +196,9 @@ export default function Particles({
         </bufferGeometry>
         <pointsMaterial
           map={sprite}
-          size={0.62}
+          size={0.95}
           transparent
-          opacity={0.24}
+          opacity={0.16}
           depthWrite={false}
           blending={THREE.AdditiveBlending}
         />
