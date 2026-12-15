@@ -1,6 +1,7 @@
 import { useTexture } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import gsap from "gsap";
+import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import type { ScrollChoreoState } from "./BeanField";
 
@@ -11,6 +12,7 @@ interface PouchProps {
   scrollRef?: React.MutableRefObject<ScrollChoreoState>;
   scale?: number;
   position?: [number, number, number];
+  reducedMotion?: boolean;
 }
 
 function createFoilNoiseTexture(): THREE.CanvasTexture {
@@ -22,7 +24,7 @@ function createFoilNoiseTexture(): THREE.CanvasTexture {
   if (ctx) {
     const imgData = ctx.createImageData(size, size);
     for (let i = 0; i < imgData.data.length; i += 4) {
-      const n = 120 + Math.floor(Math.random() * 28);
+      const n = 120 + Math.floor(Math.random() * 26);
       imgData.data[i] = n;
       imgData.data[i + 1] = n;
       imgData.data[i + 2] = n;
@@ -64,10 +66,31 @@ export default function Pouch({
   scrollRef,
   scale = 1,
   position = [0, 0, 0],
+  reducedMotion = false,
 }: PouchProps) {
   const groupRef = useRef<THREE.Group>(null);
+  const introRef = useRef({ yOffset: reducedMotion ? 0 : -2.2, rotY: reducedMotion ? 0 : Math.PI / 2 });
   const [frontTex, backTex, sideTex] = useTexture([frontUrl, backUrl, sideUrl]);
   const foilBump = useMemo(() => createFoilNoiseTexture(), []);
+
+  useEffect(() => {
+    if (reducedMotion) return;
+    const ctx = gsap.context(() => {
+      gsap.to(introRef.current, {
+        yOffset: 0,
+        duration: 1.5,
+        delay: 0.35,
+        ease: "back.out(1.4)",
+      });
+      gsap.to(introRef.current, {
+        rotY: 0,
+        duration: 1.7,
+        delay: 0.35,
+        ease: "expo.out",
+      });
+    });
+    return () => ctx.revert();
+  }, [reducedMotion]);
 
   useMemo(() => {
     [frontTex, backTex, sideTex].forEach((tex) => {
@@ -90,8 +113,8 @@ export default function Pouch({
         metalness: 0.7,
         roughness: 0.35,
         clearcoat: 0.4,
-        clearcoatRoughness: 0.3,
-        envMapIntensity: 1.15,
+        clearcoatRoughness: 0.28,
+        envMapIntensity: 1.2,
       }),
     [frontTex, foilBump]
   );
@@ -107,8 +130,8 @@ export default function Pouch({
         metalness: 0.7,
         roughness: 0.35,
         clearcoat: 0.4,
-        clearcoatRoughness: 0.3,
-        envMapIntensity: 1.1,
+        clearcoatRoughness: 0.28,
+        envMapIntensity: 1.15,
       }),
     [backTex, foilBump]
   );
@@ -138,29 +161,49 @@ export default function Pouch({
     const beansPour = choreo ? choreo.beansPour : 0;
     const roastMix = choreo ? choreo.roastMix : 0;
 
-    // Fade/exit pouch cleanly after Beans chapter pour
-    const exitT = THREE.MathUtils.clamp(beansPour * 1.1 + roastMix * 2, 0, 1);
-    const scaleOut = THREE.MathUtils.lerp(1, 0.001, Math.max(0, (exitT - 0.6) / 0.4));
+    // Exit pouch cleanly after Beat 1 (Beans pour) and keep hidden for Beats 2-5
+    const exitT =
+      roastMix > 0.05 || (choreo && choreo.progress > 0.2)
+        ? 1
+        : THREE.MathUtils.clamp((beansPour - 0.72) / 0.28, 0, 1);
+    const tiltScale = THREE.MathUtils.lerp(1, 0.78, beansPour);
+    const scaleOut = THREE.MathUtils.lerp(tiltScale, 0.001, exitT);
     g.visible = exitT < 0.96;
     g.scale.setScalar(scale * scaleOut);
 
-    const mouseY = state.pointer.x * 0.22;
-    const mouseX = -state.pointer.y * 0.12;
-    const idleSpin = Math.sin(t * 0.42) * 0.28;
+    // Gentle idle float (±0.06 units, 6s period) + slow rotateY (±12deg = ±0.21rad) + mouse parallax
+    const mouseY = state.pointer.x * 0.2;
+    const mouseX = -state.pointer.y * 0.1;
+    const idleSpin = Math.sin((t * Math.PI * 2) / 9) * 0.21;
+    const idleFloat = Math.sin((t * Math.PI * 2) / 6) * 0.06;
 
-    g.rotation.y = THREE.MathUtils.lerp(g.rotation.y, idleSpin + mouseY, 0.06);
-    g.rotation.x = THREE.MathUtils.lerp(g.rotation.x, mouseX + beansPour * 0.36, 0.06);
-    g.rotation.z = THREE.MathUtils.lerp(g.rotation.z, beansPour * -0.95, 0.06);
-    g.position.x = THREE.MathUtils.lerp(g.position.x, THREE.MathUtils.lerp(position[0], 0, beansPour), 0.06);
+    // Beat 1: tilt 35deg (0.61 rad) to pour beans
+    const pourTiltZ = beansPour * -0.61;
+    const pourTiltX = beansPour * 0.24;
+
+    g.rotation.y = THREE.MathUtils.lerp(
+      g.rotation.y,
+      introRef.current.rotY + idleSpin + mouseY,
+      0.06
+    );
+    g.rotation.x = THREE.MathUtils.lerp(g.rotation.x, mouseX + pourTiltX, 0.06);
+    g.rotation.z = THREE.MathUtils.lerp(g.rotation.z, pourTiltZ, 0.06);
+
+    g.position.x = THREE.MathUtils.lerp(
+      g.position.x,
+      THREE.MathUtils.lerp(position[0], -1.05, beansPour),
+      0.06
+    );
     g.position.y =
-      position[1] + Math.sin(t * 1.25) * 0.065 + THREE.MathUtils.lerp(0, 1.05, beansPour);
+      position[1] +
+      introRef.current.yOffset +
+      idleFloat +
+      THREE.MathUtils.lerp(0, -0.14, beansPour);
   });
 
   return (
     <group ref={groupRef} position={position}>
-      {/* Curved Front Face */}
       <mesh geometry={faceGeo} material={frontMat} position={[0, 0, 0.04]} castShadow />
-      {/* Curved Back Face (rotated 180deg around Y so back Arabic text reads left-to-right when orbited) */}
       <mesh
         geometry={faceGeo}
         material={backMat}
@@ -168,7 +211,6 @@ export default function Pouch({
         rotation={[0, Math.PI, 0]}
         castShadow
       />
-      {/* Left & Right Side Gusset Planes */}
       <mesh position={[0.72, -0.05, 0]} rotation={[0, Math.PI / 2, 0]} material={sideMat}>
         <planeGeometry args={[0.38, 2.28]} />
       </mesh>

@@ -10,4 +10,17 @@ export default defineConfig({
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          three: ["three"],
+          "react-three-drei": ["@react-three/drei"],
+          "react-three-postprocessing": ["@react-three/postprocessing", "postprocessing"],
+          gsap: ["gsap"],
+          "framer-motion": ["framer-motion"],
+        },
+      },
+    },
+  },
 });

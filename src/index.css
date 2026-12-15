@@ -31,7 +31,8 @@
     background-color: var(--color-marble);
     color: var(--color-text);
     font-family: var(--font-body);
-    line-height: 1.75;
+    font-size: 16px;
+    line-height: 1.8;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
   }
@@ -41,7 +42,7 @@
   h3,
   .font-display {
     font-family: var(--font-display);
-    letter-spacing: 0;
+    letter-spacing: -0.015em;
   }
 
   .font-num {
@@ -96,6 +97,19 @@
 
 .soft-vignette {
   background: radial-gradient(circle at 50% 50%, transparent 58%, rgba(43, 20, 11, 0.24) 100%);
+}
+
+.section-pad {
+  padding-block: clamp(64px, 10vw, 160px);
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

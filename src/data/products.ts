@@ -11,8 +11,11 @@ export interface ProductItem {
   image: string;
 }
 
-export const WHATSAPP_NUMBER: string =
-  import.meta.env.VITE_WHATSAPP_NUMBER || "201000000000";
+export const WHATSAPP_NUMBER: string = (
+  import.meta.env.VITE_WHATSAPP_NUMBER || ""
+).replace(/[^\d]/g, "");
+
+export const HAS_WHATSAPP_NUMBER: boolean = WHATSAPP_NUMBER.length >= 8;
 
 export const PRODUCTS: ProductItem[] = [
   // خط: قهوة تركية فاخرة (أكياس بسوستة)
@@ -122,7 +125,8 @@ export const PRODUCTS: ProductItem[] = [
 
 export const PRODUCT_SIZES: CoffeeWeight[] = ["10g", "50g", "100g", "125g", "250g"];
 
-export function getWhatsAppOrderUrl(productName?: string, size?: string): string {
+export function getWhatsAppOrderUrl(productName?: string, size?: string): string | null {
+  if (!HAS_WHATSAPP_NUMBER) return null;
   const msg = productName
     ? `مرحباً، أرغب في طلب ${productName}${size ? ` (${size})` : ""} من رُونَق.`
     : "مرحباً، أرغب في طلب قهوة رُونَق التركية الفاخرة.";

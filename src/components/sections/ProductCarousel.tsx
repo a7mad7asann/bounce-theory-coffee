@@ -1,17 +1,30 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useRef, useState } from "react";
 import {
-  getWhatsAppOrderUrl,
   PRODUCTS,
   PRODUCT_SIZES,
   type CoffeeWeight,
   type ProductItem,
 } from "../../data/products";
-import MagneticButton from "../ui/MagneticButton";
 import RevealText from "../ui/RevealText";
+import WhatsAppOrderButton from "../ui/WhatsAppOrderButton";
 
-function ProductCard({ product, reducedMotion }: { product: ProductItem; reducedMotion: boolean }) {
-  const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+function ProductCard({
+  product,
+  isFocused,
+  dimmed,
+  onFocusCard,
+  onBlurCard,
+  reducedMotion,
+}: {
+  product: ProductItem;
+  isFocused: boolean;
+  dimmed: boolean;
+  onFocusCard: () => void;
+  onBlurCard: () => void;
+  reducedMotion: boolean;
+}) {
+  const [imgTilt, setImgTilt] = useState({ rx: 0, ry: 0 });
   const cardRef = useRef<HTMLDivElement>(null);
 
   const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -19,20 +32,30 @@ function ProductCard({ product, reducedMotion }: { product: ProductItem; reduced
     const rect = cardRef.current.getBoundingClientRect();
     const px = (e.clientX - rect.left) / rect.width - 0.5;
     const py = (e.clientY - rect.top) / rect.height - 0.5;
-    setTilt({ rx: -py * 7, ry: px * 7 });
+    setImgTilt({ rx: -py * 16, ry: px * 16 }); // ±8° pouch tilt toward cursor
   };
 
-  const onLeave = () => setTilt({ rx: 0, ry: 0 });
+  const onLeave = () => {
+    setImgTilt({ rx: 0, ry: 0 });
+    onBlurCard();
+  };
 
   return (
     <motion.article
       ref={cardRef}
+      onMouseEnter={onFocusCard}
       onMouseMove={onMove}
       onMouseLeave={onLeave}
-      animate={{ rotateX: tilt.rx, rotateY: tilt.ry }}
-      transition={{ type: "spring", stiffness: 240, damping: 24 }}
-      style={{ transformPerspective: 900 }}
-      className="group relative flex w-[280px] shrink-0 snap-center flex-col justify-between rounded-sm border border-[#B87333]/30 bg-[#FFF9F1] p-5 shadow-sm sm:w-[310px]"
+      animate={{
+        scale: isFocused && !reducedMotion ? 1.05 : 1,
+        opacity: dimmed ? 0.72 : 1,
+      }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+      className={`group relative flex w-[282px] shrink-0 snap-center flex-col justify-between rounded-sm border bg-[#FFF9F1] p-5 transition-shadow sm:w-[312px] ${
+        isFocused
+          ? "z-10 border-[#B87333] shadow-[0_14px_36px_rgba(184,115,51,0.18)]"
+          : "border-[#DFCBB7] shadow-sm"
+      }`}
     >
       <div>
         <div className="flex items-center justify-between gap-2">
@@ -44,31 +67,34 @@ function ProductCard({ product, reducedMotion }: { product: ProductItem; reduced
           </span>
         </div>
 
-        <div className="my-4 flex h-56 items-center justify-center rounded-sm bg-[#F3EBDD]/75 p-4">
-          <img
+        <div
+          className="my-4 flex h-56 items-center justify-center"
+          style={{ perspective: 900 }}
+        >
+          <motion.img
             src={product.image}
             alt={`${product.name} وزن ${product.size}`}
             loading="lazy"
-            className="h-48 w-auto object-contain drop-shadow-md transition-transform duration-300 group-hover:scale-105"
+            animate={{ rotateX: imgTilt.rx, rotateY: imgTilt.ry }}
+            transition={{ type: "spring", stiffness: 220, damping: 20 }}
+            className="h-52 w-auto object-contain drop-shadow-lg"
           />
         </div>
 
         <h3 className="font-display text-2xl font-bold text-[#2B140B]">{product.name}</h3>
-        <p className="mt-1 text-xs text-[#704E3A]">
+        <p className="mt-1 text-sm text-[#704E3A]">
           {product.roast} • {product.servings}
         </p>
-        <p className="mt-2 text-sm font-semibold text-[#B87333]">{product.price}</p>
+        <p className="mt-2 text-sm font-bold text-[#B87333]">{product.price}</p>
       </div>
 
       <div className="mt-5 border-t border-[#DFCBB7] pt-4">
-        <MagneticButton
-          href={getWhatsAppOrderUrl(product.name, product.size)}
-          target="_blank"
-          rel="noopener noreferrer"
+        <WhatsAppOrderButton
+          productName={product.name}
+          size={product.size}
+          label="اطلب الآن"
           className="w-full !py-2.5"
-        >
-          اطلب الآن
-        </MagneticButton>
+        />
       </div>
     </motion.article>
   );
@@ -79,6 +105,7 @@ export default function ProductCarousel() {
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeLine, setActiveLine] = useState<"all" | "قهوة تركية فاخرة" | "قهوة تركي">("all");
   const [activeSize, setActiveSize] = useState<"all" | CoffeeWeight>("all");
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
 
   const filtered = PRODUCTS.filter((p) => {
     const lineMatch = activeLine === "all" || p.line === activeLine;
@@ -97,27 +124,26 @@ export default function ProductCarousel() {
   return (
     <section
       id="products"
-      className="relative z-20 overflow-hidden bg-[#F3EBDD] py-24 text-[#2B140B] sm:py-32"
+      className="section-pad relative z-20 overflow-hidden bg-[#F3EBDD] px-4 text-[#2B140B] sm:px-8"
     >
-      {/* Low-opacity copper/gold Arabic pattern background */}
       <div
         className="copper-pattern-overlay pointer-events-none absolute inset-0 opacity-[0.07]"
         aria-hidden="true"
       />
 
-      <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-8">
+      <div className="relative z-10 mx-auto max-w-7xl">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <RevealText>
               <span className="text-xs font-bold text-[#B87333]">المجموعة الكاملة</span>
             </RevealText>
-            <RevealText delay={0.08}>
+            <RevealText mask delay={0.08}>
               <h2 className="font-display mt-2 text-4xl font-bold text-[#2B140B] sm:text-5xl">
                 قهوة تركي وقهوة تركية فاخرة
               </h2>
             </RevealText>
             <RevealText delay={0.14}>
-              <p className="mt-2 max-w-xl text-sm text-[#704E3A] sm:text-base">
+              <p className="mt-2 max-w-xl text-base text-[#704E3A]">
                 متوفرة بخمسة أوزان عملية (10g إلى 250g) تناسب ضيافتك اليومية والمناسبات الخاصة.
               </p>
             </RevealText>
@@ -143,8 +169,8 @@ export default function ProductCarousel() {
           </div>
         </div>
 
-        {/* Line & Size Filters */}
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-y border-[#B87333]/25 py-4">
+        {/* Filters */}
+        <div className="mt-8 flex flex-col gap-4 border-y border-[#B87333]/25 py-4 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-wrap gap-2" role="group" aria-label="تصفية حسب الخط">
             {(["all", "قهوة تركية فاخرة", "قهوة تركي"] as const).map((line) => (
               <button
@@ -162,24 +188,24 @@ export default function ProductCarousel() {
             ))}
           </div>
 
-          <div className="flex flex-wrap gap-2" role="group" aria-label="تصفية حسب الوزن">
+          <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap" role="group" aria-label="تصفية حسب الوزن">
             <button
               type="button"
               onClick={() => setActiveSize("all")}
-              className={`rounded-sm px-3 py-1 text-xs font-bold transition-colors ${
+              className={`rounded-sm px-3 py-1.5 text-xs font-bold transition-colors ${
                 activeSize === "all"
                   ? "bg-[#B87333] text-[#FFF9F1]"
                   : "border border-[#B87333]/35 bg-[#FFF9F1] text-[#2B140B]"
               }`}
             >
-              كل الأوزان
+              الكل
             </button>
             {PRODUCT_SIZES.map((size) => (
               <button
                 key={size}
                 type="button"
                 onClick={() => setActiveSize(size)}
-                className={`font-num rounded-sm px-3 py-1 text-xs font-bold transition-colors ${
+                className={`font-num rounded-sm px-3 py-1.5 text-xs font-bold transition-colors ${
                   activeSize === size
                     ? "bg-[#B87333] text-[#FFF9F1]"
                     : "border border-[#B87333]/35 bg-[#FFF9F1] text-[#2B140B]"
@@ -191,13 +217,21 @@ export default function ProductCarousel() {
           </div>
         </div>
 
-        {/* RTL Horizontal Carousel */}
+        {/* RTL Horizontal Carousel (hidden native scrollbar, smooth drag/wheel/snap) */}
         <div
           ref={trackRef}
-          className="mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-6 [scrollbar-width:thin]"
+          className="scrollbar-none mt-8 flex snap-x snap-mandatory gap-6 overflow-x-auto px-2 py-6"
         >
           {filtered.map((product) => (
-            <ProductCard key={product.id} product={product} reducedMotion={reducedMotion} />
+            <ProductCard
+              key={product.id}
+              product={product}
+              isFocused={hoveredId === product.id}
+              dimmed={hoveredId !== null && hoveredId !== product.id}
+              onFocusCard={() => setHoveredId(product.id)}
+              onBlurCard={() => setHoveredId(null)}
+              reducedMotion={reducedMotion}
+            />
           ))}
         </div>
       </div>

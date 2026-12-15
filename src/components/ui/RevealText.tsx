@@ -6,6 +6,7 @@ interface RevealTextProps {
   className?: string;
   delay?: number;
   immediate?: boolean;
+  mask?: boolean;
 }
 
 export default function RevealText({
@@ -13,6 +14,7 @@ export default function RevealText({
   className = "",
   delay = 0,
   immediate = false,
+  mask = false,
 }: RevealTextProps) {
   const prefersReducedMotion = useReducedMotion();
 
@@ -20,17 +22,18 @@ export default function RevealText({
     return <div className={className}>{children}</div>;
   }
 
+  // RTL-aware horizontal/vertical masked slide inside overflow-hidden (avoids clip-path stuck-hidden bugs)
+  const initial = mask ? { x: -28, opacity: 0 } : { y: 20, opacity: 0 };
+  const target = mask ? { x: 0, opacity: 1 } : { y: 0, opacity: 1 };
+  const ease = mask ? ([0.16, 1, 0.3, 1] as const) : ([0.215, 0.61, 0.355, 1] as const);
+
   if (immediate) {
     return (
-      <div className={className}>
+      <div className={`overflow-hidden ${className}`}>
         <motion.div
-          initial={{ y: 20, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{
-            duration: 0.75,
-            delay,
-            ease: [0.22, 1, 0.36, 1],
-          }}
+          initial={initial}
+          animate={target}
+          transition={{ duration: 0.85, delay, ease }}
         >
           {children}
         </motion.div>
@@ -39,16 +42,12 @@ export default function RevealText({
   }
 
   return (
-    <div className={className}>
+    <div className={`overflow-hidden ${className}`}>
       <motion.div
-        initial={{ y: 24, opacity: 0 }}
-        whileInView={{ y: 0, opacity: 1 }}
-        viewport={{ once: true, amount: 0.05 }}
-        transition={{
-          duration: 0.75,
-          delay,
-          ease: [0.22, 1, 0.36, 1],
-        }}
+        initial={initial}
+        whileInView={target}
+        viewport={{ once: true, amount: 0.01 }}
+        transition={{ duration: 0.75, delay, ease }}
       >
         {children}
       </motion.div>

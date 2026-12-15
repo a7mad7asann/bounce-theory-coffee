@@ -2,35 +2,33 @@
 
 Arabic-first (`lang="ar"`, `dir="rtl"`), scroll-driven 3D landing experience for **رُونَق (Rawnaq)** built with **Vite + React 19 + TypeScript**, **Tailwind CSS v4**, **Three.js** (`@react-three/fiber`, `@react-three/drei`, `@react-three/postprocessing`), **GSAP ScrollTrigger**, **Lenis**, and **Framer Motion**.
 
-## Run Locally & Build for Vercel
+## Local Development
 
 ```bash
-npm install
-npm run dev
-npm run build
+pnpm install
+pnpm dev
+pnpm build
 ```
 
-Deploy directly to Vercel (framework preset: **Vite**, build command: `npm run build`, output directory: `dist`).
+## Vercel Deployment & Environment Variables
 
-## Configure WhatsApp Order Number
+1. Push the repository (including `pnpm-lock.yaml`) to GitHub.
+2. Import the repository in **Vercel** (`Framework Preset: Vite`, `Install Command: pnpm install --frozen-lockfile`, `Build Command: pnpm build`, `Output Directory: dist`).
+3. Add environment variable:
+   - `VITE_WHATSAPP_NUMBER`: WhatsApp business phone number with country code and no `+` or spaces (e.g. `201001234567`). If omitted, `"اطلب الآن"` displays a friendly inline configuration notice instead of a broken link.
 
-Set `VITE_WHATSAPP_NUMBER` in your `.env` or Vercel environment variables (digits with country code, e.g. `201001234567`):
+## Swapping Pouch Textures & Editing Products
 
-```env
-VITE_WHATSAPP_NUMBER=201001234567
-```
+- **3D Pouch & Scene Assets** (`public/assets/`):
+  - `pouch-front-250.webp` (front face)
+  - `pouch-back-250.webp` (back face — replace with `/assets/pouch-back-fixed.webp` or overwrite `pouch-back-250.webp`)
+  - `pouch-side.webp` (side gusset)
+  - `beans-sheet.png` (4×3 12-angle bean sprites)
+  - `cezve.png`, `cup-side.png`, `cup-top.png`, `roaster.webp`, `dates.webp`, `hero-bg.webp`, `pattern-copper.webp`
+- **Products**: Edit `PRODUCTS` and `PRODUCT_SIZES` in `src/data/products.ts`.
 
-## Swapping Pouch Textures
+## Assets Needed
 
-All 3D and UI assets live in `public/assets/`:
-- `public/assets/pouch-front-250.webp` — Front face of the 3D stand-up pouch
-- `public/assets/pouch-back-250.webp` — Back face of the 3D stand-up pouch
-- `public/assets/pouch-side.webp` — Side gusset texture
-- `public/assets/beans-sheet.png` — 4×3 sprite sheet of 12 bean angles
-- `public/assets/cezve.png`, `cup-side.png`, `cup-top.png`, `roaster.webp`, `dates.webp`, `hero-bg.webp`, `pattern-copper.webp`
-
-Replace any file in `public/assets/` with the same filename to update it without touching component code.
-
-## Editing Products
-
-Edit `PRODUCTS` and `PRODUCT_SIZES` in `src/data/products.ts` (`name`, `line`, `size`, `price`, `servings`, `roast`, `image`).
+- **Pillow 50g & 250g pack photos** (`public/assets/pack-pillow-50.webp`, `public/assets/pack-pillow-250.webp`): currently use the original supplied `pillow.jpg` crops whose pouch label reads `قهوة تركية فاخرة` on those two weights; supply dedicated `قهوة تركي`-labeled pillow renders if desired.
+- **Corrected back pouch texture** (`public/assets/pouch-back-fixed.webp` / `pouch-back-250.webp`): replace once final print-proofed Arabic back label copy is exported.
+- **Verified brand social URLs**: replace the placeholder `instagram.com` / `facebook.com` links in `src/components/sections/Footer.tsx` with official Rawnaq handles.

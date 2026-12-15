@@ -2,7 +2,8 @@ import { MotionConfig, useReducedMotion } from "framer-motion";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import BrewingRitual from "./components/sections/BrewingRitual";
 import Footer from "./components/sections/Footer";
 import HeroSection from "./components/sections/HeroSection";
 import Navbar from "./components/sections/Navbar";
@@ -31,6 +32,7 @@ function detectWebGL(): boolean {
 export default function App() {
   const reducedMotion = Boolean(useReducedMotion());
   const webglSupported = useMemo(() => detectWebGL(), []);
+  const lenisRef = useRef<Lenis | null>(null);
   const [isMobile, setIsMobile] = useState(
     typeof window !== "undefined" ? window.innerWidth < 768 : false
   );
@@ -54,10 +56,10 @@ export default function App() {
     if (reducedMotion) return;
 
     const lenis = new Lenis({
-      duration: 1.15,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      lerp: 0.08,
       smoothWheel: true,
     });
+    lenisRef.current = lenis;
 
     lenis.on("scroll", ScrollTrigger.update);
 
@@ -68,8 +70,22 @@ export default function App() {
     return () => {
       gsap.ticker.remove(tick);
       lenis.destroy();
+      lenisRef.current = null;
     };
   }, [reducedMotion]);
+
+  const handleScrollTo = useCallback(
+    (selector: string) => {
+      const target = document.querySelector(selector);
+      if (!target) return;
+      if (lenisRef.current && !reducedMotion) {
+        lenisRef.current.scrollTo(target as HTMLElement, { offset: 0 });
+      } else {
+        target.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+      }
+    },
+    [reducedMotion]
+  );
 
   const show3D = webglSupported && !reducedMotion;
 
@@ -78,21 +94,22 @@ export default function App() {
       <div className="relative min-h-screen bg-[#F3EBDD] text-[#2B140B]" dir="rtl">
         <Preloader />
         <CustomCursor />
-        <Navbar />
+        <Navbar onScrollTo={handleScrollTo} />
 
         {show3D && (
           <Suspense fallback={null}>
-            <Hero3D scrollRef={scrollRef} isMobile={isMobile} />
+            <Hero3D scrollRef={scrollRef} isMobile={isMobile} reducedMotion={reducedMotion} />
           </Suspense>
         )}
 
         <main>
-          <HeroSection showStaticFallback={!show3D} />
+          <HeroSection showStaticFallback={!show3D} onScrollTo={handleScrollTo} />
           <ScrollStory scrollRef={scrollRef} isMobile={isMobile} />
+          <BrewingRitual />
           <ProductCarousel />
         </main>
 
-        <Footer />
+        <Footer onScrollTo={handleScrollTo} />
 
         {/* Page-wide 3% grain overlay & soft vignette */}
         <div className="film-grain-overlay pointer-events-none fixed inset-0 z-50" aria-hidden="true" />

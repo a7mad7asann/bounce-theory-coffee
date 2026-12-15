@@ -15,12 +15,13 @@ export interface ScrollChoreoState {
 interface BeanFieldProps {
   count: number;
   scrollRef: React.MutableRefObject<ScrollChoreoState>;
+  isMobile?: boolean;
 }
 
 const COLS = 4;
 const ROWS = 3;
 
-export default function BeanField({ count, scrollRef }: BeanFieldProps) {
+export default function BeanField({ count, scrollRef, isMobile = false }: BeanFieldProps) {
   const sheetTex = useTexture("/assets/beans-sheet.png");
 
   useMemo(() => {
@@ -29,12 +30,11 @@ export default function BeanField({ count, scrollRef }: BeanFieldProps) {
     sheetTex.needsUpdate = true;
   }, [sheetTex]);
 
-  // Create 12 sub-geometries, each UV-mapped to 1 of the 12 bean angles in beans-sheet.png
   const cellGeometries = useMemo(() => {
     const list: THREE.PlaneGeometry[] = [];
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
-        const geo = new THREE.PlaneGeometry(0.36, 0.36);
+        const geo = new THREE.PlaneGeometry(0.32, 0.32);
         const uv = geo.attributes.uv;
         const u0 = c / COLS;
         const u1 = (c + 1) / COLS;
@@ -56,7 +56,7 @@ export default function BeanField({ count, scrollRef }: BeanFieldProps) {
       new THREE.MeshBasicMaterial({
         map: sheetTex,
         transparent: true,
-        alphaTest: 0.35,
+        alphaTest: 0.38,
         side: THREE.DoubleSide,
         color: new THREE.Color("#FFFFFF"),
       }),
@@ -68,49 +68,52 @@ export default function BeanField({ count, scrollRef }: BeanFieldProps) {
   const darkRoastTint = useMemo(() => new THREE.Color("#FFFFFF"), []);
   const workingColor = useMemo(() => new THREE.Color(), []);
 
-  // Split instances evenly across the 12 sprite angles
   const perAngle = Math.max(1, Math.ceil(count / 12));
   const meshRefs = useRef<Array<THREE.InstancedMesh | null>>([]);
   const dummy = useMemo(() => new THREE.Object3D(), []);
 
+  // Keep beans orbiting strictly in the left/center stage on desktop so they never enter the right-side RTL card
   const seeds = useMemo(() => {
     return Array.from({ length: 12 * perAngle }, (_, idx) => {
-      const angle = (idx / (12 * perAngle)) * Math.PI * 2 * 3.1;
-      const depthLayer = idx % 3; // 0 = near, 1 = mid, 2 = far
-      const radius = 2.05 + (idx % 5) * 0.36;
+      const angle = (idx / (12 * perAngle)) * Math.PI * 2;
+      const depthLayer = idx % 3;
+      const radius = isMobile ? 1.35 + (idx % 3) * 0.22 : 1.15 + (idx % 4) * 0.22;
+      const centerX = isMobile ? 0 : -1.35;
+      const centerY = isMobile ? -0.95 : 0.05;
       return {
-        baseX: Math.cos(angle) * radius - 0.85,
-        baseY: ((idx * 17) % 100) / 26 - 1.9,
-        baseZ: depthLayer === 0 ? 0.8 : depthLayer === 1 ? -0.5 : -1.8,
-        speed: 0.35 + (idx % 5) * 0.12,
-        phase: idx * 0.71,
-        scale: depthLayer === 0 ? 1.05 : depthLayer === 1 ? 0.86 : 0.7,
+        baseX: centerX + Math.cos(angle) * radius,
+        baseY: centerY + Math.sin(angle) * (radius * 0.85),
+        baseZ: depthLayer === 0 ? -0.35 : depthLayer === 1 ? -0.9 : -1.7,
+        speed: 0.3 + (idx % 5) * 0.1,
+        phase: idx * 0.73,
+        delay: 0.4 + idx * 0.04,
+        scale: depthLayer === 0 ? 0.9 : depthLayer === 1 ? 0.76 : 0.62,
       };
     });
-  }, [perAngle]);
+  }, [perAngle, isMobile]);
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
     const choreo = scrollRef.current;
-    const mx = state.pointer.x * 0.42;
-    const my = state.pointer.y * 0.32;
+    const mx = state.pointer.x * 0.35;
+    const my = state.pointer.y * 0.25;
 
-    // Color lerp during Roasting chapter: green-ish -> light -> dark roast
+    // Color lerp during Roasting beat
     if (choreo.roastMix > 0.02) {
       if (choreo.roastMix < 0.5) {
         workingColor.lerpColors(greenTint, lightRoastTint, choreo.roastMix * 2);
       } else {
         workingColor.lerpColors(lightRoastTint, darkRoastTint, (choreo.roastMix - 0.5) * 2);
       }
-      sharedMat.color.lerp(workingColor, 0.14);
+      sharedMat.color.lerp(workingColor, 0.12);
     } else {
-      sharedMat.color.lerp(darkRoastTint, 0.14);
+      sharedMat.color.lerp(darkRoastTint, 0.12);
     }
 
     const fadeOut =
       choreo.grindSwirl > 0.65
         ? Math.max(0, 1 - (choreo.grindSwirl - 0.65) / 0.35)
-        : choreo.brewProgress > 0.1
+        : choreo.brewProgress > 0.08
           ? 0
           : 1;
 
@@ -122,33 +125,38 @@ export default function BeanField({ count, scrollRef }: BeanFieldProps) {
 
       for (let i = 0; i < perAngle; i++) {
         const s = seeds[gIdx * perAngle + i];
-        let x = s.baseX + Math.sin(t * 0.45 + s.phase) * 0.18 + mx * (0.35 + (i % 3) * 0.25);
-        let y = s.baseY + Math.cos(t * 0.52 + s.phase) * 0.2 + my * 0.28;
-        let z = s.baseZ + Math.cos(t * 0.35 + s.phase) * 0.18;
+        // Staggered intro entrance from depth
+        const introT = THREE.MathUtils.clamp((t - s.delay) / 0.85, 0, 1);
+        const introEase = 1 - Math.pow(1 - introT, 3);
 
-        // Chapter 1: Physics-ish bean pour out of tilting pouch
+        let x = s.baseX + Math.sin(t * 0.5 + s.phase) * 0.14 + mx * (0.25 + (i % 3) * 0.2);
+        let y = s.baseY + Math.cos(t * 0.55 + s.phase) * 0.16 + my * 0.22;
+        let z = THREE.MathUtils.lerp(-4.5, s.baseZ, introEase) + Math.cos(t * 0.35 + s.phase) * 0.14;
+
+        // Beat 1: Gravity-like accelerated pour out of tilted pouch (stay on left/center away from RTL right card)
         if (choreo.beansPour > 0) {
           const p = choreo.beansPour;
-          const gravityFall = ((p * 3.8 + (i % 7) * 0.28) % 4.4) - 2.1;
-          x = THREE.MathUtils.lerp(x, Math.sin(s.phase * 2.3) * 2.5, p);
-          y = THREE.MathUtils.lerp(y, -gravityFall, p);
-          z = THREE.MathUtils.lerp(z, 1.35 + Math.cos(s.phase) * 1.15, p);
+          const accel = p * p;
+          const fallY = 0.65 - ((accel * 4.4 + (i % 6) * 0.42) % 3.6);
+          const pourX = -1.15 + Math.sin(s.phase * 2.1) * 1.15;
+          x = THREE.MathUtils.lerp(x, pourX, p);
+          y = THREE.MathUtils.lerp(y, fallY, p);
+          z = THREE.MathUtils.lerp(z, 0.35 + Math.cos(s.phase) * 0.65, p);
         }
 
-        // Chapter 3: Converge into swirling powder funnel toward cezve
-        let sc = s.scale * fadeOut;
+        // Beat 3: Curl-noise vortex spiral into powder
+        let sc = s.scale * fadeOut * introEase;
         if (choreo.grindSwirl > 0) {
           const g = choreo.grindSwirl;
-          const swirlAngle = s.phase + t * (1.8 + g * 3.8);
-          const swirlR = THREE.MathUtils.lerp(2.2, 0.15, g);
-          x = THREE.MathUtils.lerp(x, Math.cos(swirlAngle) * swirlR, g);
-          y = THREE.MathUtils.lerp(y, THREE.MathUtils.lerp(1.2, -1.1, g), g);
-          z = THREE.MathUtils.lerp(z, Math.sin(swirlAngle) * swirlR, g);
-          sc *= THREE.MathUtils.lerp(1, 0.25, g);
+          const vortexAngle = s.phase + t * (1.8 + g * 4.2);
+          const vortexR = THREE.MathUtils.lerp(1.9, 0.15, g);
+          x = THREE.MathUtils.lerp(x, Math.cos(vortexAngle) * vortexR, g);
+          y = THREE.MathUtils.lerp(y, THREE.MathUtils.lerp(1.0, -0.95, g), g);
+          z = THREE.MathUtils.lerp(z, Math.sin(vortexAngle) * vortexR, g);
+          sc *= THREE.MathUtils.lerp(1, 0.22, g);
         }
 
         dummy.position.set(x, y, z);
-        dummy.rotation.set(0, 0, Math.sin(t * s.speed + s.phase) * 0.45 + s.phase);
         dummy.lookAt(state.camera.position);
         dummy.rotateZ(t * s.speed * 0.35 + s.phase);
         dummy.scale.setScalar(Math.max(0.001, sc));
