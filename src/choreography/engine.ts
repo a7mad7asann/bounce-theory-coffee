@@ -1,6 +1,5 @@
 import type { MutableRefObject } from "react";
-import logoWordSrc from "../assets/brand/logo-word.png";
-import standupPackSrc from "../assets/products/standup-250g.webp";
+import { drawLabel, logoUrl } from "../packLabel";
 import type { ScrollChoreoState } from "../components/three/BeanField";
 
 export interface BagDrawOptions {
@@ -65,8 +64,8 @@ function getRealisticAssets(): RealisticAssets {
       scoop: loadImage("/assets/scoop.png"),
       ceramicCup: loadImage("/assets/ceramic-cup.png"),
       ceramicCupFull: loadImage("/assets/ceramic-cup-full.png"),
-      logoWord: loadImage(logoWordSrc),
-      standupPack: loadImage(standupPackSrc),
+      logoWord: loadImage(logoUrl),
+      standupPack: loadImage("/assets/pouch-front-250.webp"),
     };
   }
   return cachedAssets;
@@ -102,22 +101,18 @@ export function drawCoffeeBag(
   ctx.scale(scale, scale);
   ctx.rotate(tilt);
 
-  const { standupPack } = getRealisticAssets();
-  if (isImageReady(standupPack)) {
-    const imgW = standupPack.naturalWidth;
-    const imgH = standupPack.naturalHeight;
-    // Crop the 250g stand-up pouch from standup.jpg
-    const sx = imgW * 0.675;
-    const sy = imgH * 0.15;
-    const sw = imgW * 0.295;
-    const sh = imgH * 0.72;
+  const { standupPack, logoWord } = getRealisticAssets();
+  if (isImageReady(standupPack) && isImageReady(logoWord)) {
     const drawW = 136;
-    const drawH = drawW * (sh / sw);
+    const drawH = drawW * standupPack.naturalHeight / standupPack.naturalWidth;
     // 3D foreshortening & metallic sheen sweep as the pouch tilts
     const foreshortenX = Math.max(0.76, Math.cos(tilt * 0.85));
     ctx.save();
     ctx.scale(foreshortenX, 1);
-    ctx.drawImage(standupPack, sx, sy, sw, sh, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+    ctx.translate(-drawW / 2, -drawH / 2);
+    ctx.drawImage(standupPack, 0, 0, drawW, drawH);
+    drawLabel(ctx, logoWord, drawW, drawH);
+    ctx.translate(drawW / 2, drawH / 2);
     const sheenAlpha = Math.min(0.18, Math.abs(tilt) * 0.35);
     if (sheenAlpha > 0.01) {
       const sheenGrad = ctx.createLinearGradient(-drawW * 0.5, 0, drawW * 0.5, 0);
@@ -158,7 +153,7 @@ function drawCoffeeBagLegacyUnused(
   ctx.ellipse(0, 96, 62, 12, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  const { logoWord } = getRealisticAssets();
+
 
   if (openTop > 0.05) {
     const mouthRx = 48 + openTop * 12;
@@ -240,16 +235,17 @@ function drawCoffeeBagLegacyUnused(
     ctx.stroke();
   }
 
-  // Supplied wordmark (logo-word.png) — lotus emblem omitted as pending asset
+
+  const { logoWord } = getRealisticAssets();
   if (isImageReady(logoWord)) {
-    const lw = 54;
+    const lw = 32;
     const lh = (logoWord.naturalHeight / Math.max(1, logoWord.naturalWidth)) * lw;
     ctx.drawImage(logoWord, -lw * 0.5, -48, lw, lh);
   } else {
     ctx.fillStyle = textColor;
     ctx.font = '700 16px "Amiri", serif';
     ctx.textAlign = "center";
-    ctx.fillText("رُونَق", 0, -28);
+    ctx.fillText("سُكون", 0, -28);
   }
 
   ctx.fillStyle = textColor;
@@ -401,7 +397,7 @@ function drawCoffeeBranch(
     }
 
     // Soft ground shadow touching the exact base of the trunk
-    ctx.fillStyle = "rgba(43, 20, 11, 0.16)";
+    ctx.fillStyle = "rgba(67, 32, 14, 0.16)";
     ctx.beginPath();
     ctx.ellipse(pivotX, pivotY + 2 * treeScale, 82 * treeScale, 9 * treeScale, 0, 0, Math.PI * 2);
     ctx.fill();

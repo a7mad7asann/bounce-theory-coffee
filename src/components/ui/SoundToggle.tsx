@@ -65,7 +65,7 @@ export default function SoundToggle() {
       onClick={toggleSound}
       aria-pressed={enabled}
       aria-label={enabled ? "إيقاف الصوت المحيط" : "تشغيل الصوت المحيط"}
-      className="inline-flex items-center gap-2 rounded-sm border border-[#B87333]/40 bg-[#2B140B]/70 px-3 py-1.5 text-xs text-[#F3EBDD] backdrop-blur-sm transition-colors hover:border-[#F2C66D]"
+      className="inline-flex items-center gap-2 rounded-sm border border-[#AC5725]/40 bg-[#43200E]/70 px-3 py-1.5 text-xs text-[#FFF5E7] backdrop-blur-sm transition-colors hover:border-[#F2C66D]"
     >
       <span
         className={`h-2 w-2 rounded-full transition-colors ${

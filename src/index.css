@@ -19,12 +19,18 @@
 }
 
 @layer base {
+  html:lang(en) {
+    --font-display: Georgia, "Times New Roman", serif;
+    --font-body: "Cairo", Arial, sans-serif;
+    --font-num: "Cairo", Arial, sans-serif;
+  }
+
   html {
     background-color: var(--color-deep-coffee);
     color: var(--color-text);
     font-family: var(--font-body);
     scroll-behavior: auto;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
@@ -36,7 +42,7 @@
     letter-spacing: 0 !important;
     font-feature-settings: "liga" 1, "calt" 1, "kern" 1;
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   h1,
@@ -63,28 +69,13 @@
 
 .gold-gradient-btn {
   background: linear-gradient(135deg, #F2C66D 0%, #D9A88A 48%, #B8862B 100%);
-  color: #2B140B;
+  color: #43200E;
   position: relative;
   overflow: hidden;
 }
 
-.gold-gradient-btn::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    110deg,
-    transparent 20%,
-    rgba(255, 255, 255, 0.55) 48%,
-    transparent 76%
-  );
-  transform: translateX(120%);
-  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-}
-
-.gold-gradient-btn:hover::after {
-  transform: translateX(-120%);
+.gold-gradient-btn:hover {
+  filter: brightness(1.06);
 }
 
 .copper-pattern-overlay {
@@ -99,7 +90,7 @@
 }
 
 .soft-vignette {
-  background: radial-gradient(circle at 50% 50%, transparent 58%, rgba(43, 20, 11, 0.24) 100%);
+  background: radial-gradient(circle at 50% 50%, transparent 58%, rgba(67, 32, 14, 0.24) 100%);
 }
 
 .section-pad {
@@ -115,21 +106,98 @@
   display: none;
 }
 
-@keyframes tree-sway {
-  0%,
-  100% {
-    transform: rotate(-1.05deg);
-  }
-  50% {
-    transform: rotate(1.05deg);
-  }
+html:lang(en) .hero-landscape,
+html:lang(en) .hero-tree {
+  transform: scaleX(-1);
 }
 
-.coffee-tree-sway {
-  transform-origin: 52.5% 90.7%;
-  animation: tree-sway 5.4s ease-in-out infinite;
+.hero-landscape {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 34% 40%, #fffdf2 5%, transparent 53%),
+    linear-gradient(130deg, #e2d8b9, #fff5e7 39%, #fff8ec 80%, #eddac3);
 }
-
+.hero-landscape::before {
+  content: "";
+  position: absolute;
+  width: min(74vw, 1270px);
+  aspect-ratio: 1;
+  left: 0;
+  top: 0;
+  background: url("/assets/coffee-tree.png") center / contain no-repeat;
+  transform: translate(-62%, -38%) rotate(19deg);
+  filter: brightness(0) blur(8px);
+  opacity: .14;
+  mask-image: linear-gradient(120deg, black 50%, transparent 92%);
+}
+.coffee-hills {
+  position: absolute;
+  width: 100vw;
+  height: 63%;
+  bottom: -11%;
+  left: min(0px, calc(50% - 36vw), calc(50% - 50vw + 267px));
+  mask-image: linear-gradient(to right, black 25%, transparent 70%),
+              linear-gradient(black 53%, transparent 95%);
+  mask-composite: intersect;
+}
+.hero-tree {
+  position: relative;
+  width: min(92%, 600px);
+  pointer-events: none;
+}
+.hero-tree::before {
+  content: "";
+  position: absolute;
+  inset: 88% 24% 6%;
+  background: radial-gradient(ellipse 45% 44% at 55% 45%, #43200e70, #67492d26 42%, transparent);
+}
+.hero-tree img {
+  width: 100%;
+  transform-origin: 53% 91%;
+  animation: tree-breeze 11s ease-in-out infinite;
+  filter: drop-shadow(5px 12px 10px #43200e1a);
+}
+@keyframes tree-breeze {
+  0%, 100% { transform: rotate(-0.6deg) skewX(0.4deg); }
+  21% { transform: rotate(1deg) skewX(-1.2deg); }
+  34% { transform: rotate(0.25deg) skewX(-0.5deg); }
+  46% { transform: rotate(0.65deg) skewX(-0.9deg); }
+  71% { transform: rotate(-1.1deg) skewX(1.1deg); }
+  86% { transform: rotate(-0.2deg) skewX(0deg); }
+}
+@media (max-width: 767px) {
+  .hero-landscape::before { width: 145vw; filter: brightness(0) blur(5px); }
+  .coffee-hills { width: 158vw; left: calc(50% - 65vw); }
+  .hero-tree { width: min(78%, 330px); }
+}
+.journey-stage { display: none; }
+@media (min-width: 900px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+  .journey-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 7%;
+  }
+  .journey-step { min-height: 64vh; }
+  .journey-inline { display: none; }
+  .journey-stage {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 64vh;
+    position: sticky;
+    align-self: start;
+    top: 20vh;
+    width: min(100%, 74vh);
+  }
+  .journey-frame {
+    opacity: 0;
+    transform: scale(1.025);
+    transition: opacity 450ms ease, transform 800ms ease-out;
+  }
+  .journey-frame[data-active="true"] { opacity: 1; transform: scale(1); }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -138,4 +206,57 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+@layer base {
+  html:has(dialog:modal) {
+    overflow: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #mobile-navigation:dir(rtl) { --drawer-offset: 100%; }
+  #mobile-navigation { --closed-position: var(--drawer-offset, -100%) 0; }
+  #product-filters, #coffee-order { --closed-position: 0 100%; }
+  @media (min-width: 40rem) {
+    #coffee-order { --closed-position: 0 18px; }
+  }
+
+  :is(#mobile-navigation, #product-filters, #coffee-order) {
+    translate: var(--closed-position);
+    opacity: 0;
+    transition: translate 300ms cubic-bezier(.22, 1, .36, 1), opacity 180ms;
+  }
+  dialog::backdrop {
+    opacity: 0;
+    transition: opacity 200ms;
+  }
+  :is(#mobile-navigation, #product-filters, #coffee-order)[open] {
+    translate: 0 0;
+    opacity: 1;
+  }
+  dialog[open]::backdrop { opacity: 1; }
+
+  @starting-style {
+    :is(#mobile-navigation, #product-filters, #coffee-order)[open] {
+      translate: var(--closed-position);
+      opacity: 0;
+    }
+    dialog[open]::backdrop { opacity: 0; }
+  }
+
+  @media (width < 40rem) {
+    @supports (animation-timeline: view()) {
+      .journey-inline img, #ritual li, #products article img[src*="/packs/"] {
+        animation: mobile-reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 85%;
+      }
+    }
+  }
+}
+
+@keyframes mobile-reveal {
+  from { opacity: .65; transform: translateY(16px) scale(.955); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }

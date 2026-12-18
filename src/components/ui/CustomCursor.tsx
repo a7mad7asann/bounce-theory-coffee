@@ -70,10 +70,10 @@ export default function CustomCursor() {
 
   const sizeClass =
     mode === "drag"
-      ? "h-12 w-12 bg-[#B87333]/20 border-[#F2C66D]"
+      ? "h-12 w-12 bg-[#AC5725]/20 border-[#F2C66D]"
       : mode === "grow"
-        ? "h-9 w-9 bg-[#B87333]/25 border-[#B87333]"
-        : "h-3 w-3 bg-[#B87333] border-[#F2C66D]";
+        ? "h-9 w-9 bg-[#AC5725]/25 border-[#AC5725]"
+        : "h-3 w-3 bg-[#AC5725] border-[#F2C66D]";
 
   return (
     <div

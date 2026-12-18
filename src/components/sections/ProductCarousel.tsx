@@ -1,280 +1,283 @@
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "../../LanguageProvider";
+import { Swiper, SwiperSlide } from "swiper/react";
+import { A11y, Navigation } from "swiper/modules";
+import "swiper/css";
+import "swiper/css/a11y";
+import PackImage from "../ui/PackImage";
+import { useReducedMotion } from "framer-motion";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   PRODUCTS,
   PRODUCT_SIZES,
-  type CoffeeWeight,
+  ROASTS,
+  BLENDS,
   type ProductItem,
 } from "../../data/products";
-import RevealText from "../ui/RevealText";
 import WhatsAppOrderButton from "../ui/WhatsAppOrderButton";
 
-function ProductCard({
-  product,
-  isFocused,
-  dimmed,
-  onFocusCard,
-  onBlurCard,
-  reducedMotion,
-}: {
-  product: ProductItem;
-  isFocused: boolean;
-  dimmed: boolean;
-  onFocusCard: () => void;
-  onBlurCard: () => void;
-  reducedMotion: boolean;
+function FilterGroup<T extends string>({ label, icon, options, selected, onSelect }: {
+  label: string;
+  icon: string;
+  options: readonly T[];
+  selected: T | null;
+  onSelect: (value: T | null) => void;
 }) {
-  const [imgTilt, setImgTilt] = useState({ rx: 0, ry: 0 });
-  const cardRef = useRef<HTMLDivElement>(null);
+  const { t } = useLanguage();
+  return (
+    <fieldset className="min-w-0 sm:even:border-s sm:even:border-[#E7CFB7] sm:last:col-span-2 xl:last:col-span-1 xl:last:border-s xl:last:border-[#E7CFB7] xl:px-6">
+      <legend className="mx-auto mb-2.5 flex items-center gap-2 text-sm font-bold sm:text-base">
+        <svg aria-hidden="true" className="size-5 text-[#AC5725]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round">
+          <path d={icon} />
+        </svg>
+        {label}
+      </legend>
+      <div className="flex flex-wrap justify-center gap-1.5">
+        {[null, ...options].map((option) => (
+          <button
+            type="button"
+            key={option ?? "all"}
+            aria-pressed={selected === option}
+            onClick={() => onSelect(option)}
+            className="min-h-11 rounded-xl border border-[#E6D3C2] bg-[#FFF8EF] px-3 text-sm font-semibold hover:border-[#AC5725] aria-pressed:border-[#43200E] aria-pressed:bg-[#43200E] aria-pressed:text-[#FFF5E7]"
+          >
+            {t(option ?? "الكل")}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 
-  const onMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (reducedMotion || !cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const px = (e.clientX - rect.left) / rect.width - 0.5;
-    const py = (e.clientY - rect.top) / rect.height - 0.5;
-    setImgTilt({ rx: -py * 16, ry: px * 16 });
-  };
+function FilterPanel({ count, summary, reset, children }: {
+  count: number;
+  summary: string;
+  reset: () => void;
+  children: ReactNode;
+}) {
+  const { t } = useLanguage();
+  const panel = useRef<HTMLDialogElement>(null);
+  const [mobile, setMobile] = useState(() => window.matchMedia("(width < 40rem)").matches);
+  useEffect(() => {
+    const media = window.matchMedia("(width < 40rem)");
+    const update = () => setMobile(media.matches);
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
 
-  const onLeave = () => {
-    setImgTilt({ rx: 0, ry: 0 });
-    onBlurCard();
-  };
+  if (!mobile) {
+    return (
+      <div className="mt-6 grid grid-cols-2 gap-y-5 rounded-3xl border border-[#E7CFB7] bg-[#FFFBF5] p-6 shadow-[0_8px_28px_#6335160a] xl:grid-cols-[auto_auto_auto] xl:justify-evenly xl:px-0">
+        {children}
+      </div>
+    );
+  }
+  return (
+    <>
+      <button type="button" aria-haspopup="dialog" aria-controls="product-filters"
+        className="mt-5 flex min-h-14 w-full items-center gap-3 rounded-xl border border-[#DBB794] bg-[#FFFBF5] px-4 py-2 text-start shadow-sm"
+        onClick={() => panel.current?.showModal()}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6 shrink-0 text-[#AC5725]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
+          <path d="M3 7h3m6 0h9M3 17h9m6 0h3" />
+          <circle cx="9" cy="7" r="3" /><circle cx="15" cy="17" r="3" />
+        </svg>
+        <span className="flex-1 font-bold">{t("فلترة المنتجات")}
+          {summary && <span className="block text-sm font-medium text-[#88431E]">{summary}</span>}
+        </span>
+        <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m6 9 6 6 6-6" /></svg>
+      </button>
+      <dialog id="product-filters" ref={panel} aria-labelledby="filter-title" data-lenis-prevent
+        onClick={e => { if (e.target === e.currentTarget) panel.current?.close(); }}
+        className="fixed inset-0 m-auto mb-0 max-h-[92dvh] w-full max-w-none overflow-y-auto overscroll-contain rounded-t-3xl bg-[#FFF9F1] text-[#43200E] shadow-2xl backdrop:bg-[#261208]/55 backdrop:backdrop-blur-sm">
+        <div>
+          <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#E7CFB7] bg-[#FFF9F1] px-5 py-3">
+            <h3 id="filter-title" className="text-xl font-bold">{t("فلترة المنتجات")}</h3>
+            <button type="button" aria-label={t("إغلاق الفلاتر")} className="size-11 rounded-xl border border-[#DFCBB7] text-2xl" onClick={() => panel.current?.close()}>×</button>
+          </div>
+          <div className="grid gap-6 px-4 py-6">{children}</div>
+          <div className="sticky bottom-0 flex items-center gap-4 border-t border-[#E7CFB7] bg-[#F6E9D8] p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
+            <button type="button" className="min-h-12 rounded-xl px-1 text-sm font-bold disabled:opacity-50" disabled={!summary} onClick={reset}>{t("مسح الفلاتر")}</button>
+            <button type="button" className="min-h-12 flex-1 rounded-xl bg-[#43200E] px-2 font-bold text-[#FFF5E7]" onClick={() => panel.current?.close()}>
+              {t("عرض النتائج")} ({count})
+            </button>
+          </div>
+        </div>
+      </dialog>
+    </>
+  );
+}
+
+const roastBackgrounds = {
+  "فاتح": "linear-gradient(135deg, #FFF3DB, #EBC99A)",
+  "وسط": "linear-gradient(135deg, #F9E4CD, #CC9166)",
+  "غامق": "linear-gradient(135deg, #AA7556, #532916)",
+};
+
+function ProductCard({ product }: { product: ProductItem }) {
+  const { t, coffeeName } = useLanguage();
+  const name = coffeeName(product.roast, product.blend);
 
   return (
-    <motion.article
-      layout
-      ref={cardRef}
-      onMouseEnter={onFocusCard}
-      onMouseMove={onMove}
-      onMouseLeave={onLeave}
-      initial={reducedMotion ? undefined : { opacity: 0, scale: 0.94 }}
-      animate={{
-        opacity: dimmed ? 0.72 : 1,
-        scale: isFocused && !reducedMotion ? 1.05 : 1,
-      }}
-      exit={reducedMotion ? undefined : { opacity: 0, scale: 0.9 }}
-      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-      className={`group relative flex w-[282px] shrink-0 snap-center flex-col justify-between rounded-sm border bg-[#FFF9F1] p-5 transition-shadow sm:w-[312px] ${
-        isFocused
-          ? "z-10 border-[#B87333] shadow-[0_14px_36px_rgba(184,115,51,0.18)]"
-          : "border-[#DFCBB7] shadow-sm"
-      }`}
-    >
-      <div>
-        <div className="flex items-center justify-between gap-2">
-          <span className="rounded-sm bg-[#D9A88A]/35 px-2.5 py-0.5 text-xs font-semibold text-[#2B140B]">
-            {product.line}
-          </span>
-          <span className="font-num rounded-sm border border-[#B87333]/40 bg-[#F3EBDD] px-2.5 py-0.5 text-xs font-bold text-[#2B140B]">
-            {product.size}
-          </span>
-        </div>
-
-        <div className="my-4 flex h-56 items-center justify-center" style={{ perspective: 900 }}>
-          <motion.img
+    <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-[#E6D3C2] bg-[#FFFBF6] p-2 shadow-[0_5px_16px_#43200E0A] hover:border-[#C5875E]">
+      <div
+        className="relative isolate flex h-72 items-end justify-center overflow-hidden rounded-[18px] pb-5"
+        style={{ background: roastBackgrounds[product.roast] }}
+      >
+        <img
+          src="/sokoon/Sokoon-Branch.svg"
+          alt=""
+          className="pointer-events-none absolute -end-16 -top-6 -z-10 w-64 -rotate-12 opacity-[0.09] brightness-0"
+        />
+        <span className="absolute start-3 top-3 rounded-full bg-[#FFFBF6] px-3 py-1 text-xs font-bold text-[#43200E]">
+          {t(product.size)}
+        </span>
+        <div aria-hidden="true" className="absolute -bottom-9 -z-10 h-20 w-[120%] rounded-[50%] bg-[#FFF1DC]/45" />
+        <div aria-hidden="true" className="absolute bottom-4 -z-10 h-5 w-40 rounded-[50%] bg-[#43200E]/30 blur-md" />
+        {product.hasPrintedPack ? (
+          <img
             src={product.image}
-            alt={`${product.name} وزن ${product.size}`}
-            loading="lazy"
+            alt={name + " · " + t(product.size)}
             draggable={false}
-            style={{ WebkitUserDrag: "none" } as React.CSSProperties}
-            animate={{ rotateX: imgTilt.rx, rotateY: imgTilt.ry }}
-            transition={{ type: "spring", stiffness: 220, damping: 20 }}
-            className="h-52 w-auto object-contain drop-shadow-lg"
+            className="h-[260px] w-auto translate-y-4 object-contain drop-shadow-[4px_8px_7px_#43200E22]"
+          />
+        ) : (
+          <PackImage
+            src={product.image}
+            variant={t(product.roast) + " " + t(product.blend)}
+            alt={name + " · " + t(product.size)}
+            className="h-[224px] drop-shadow-[4px_8px_7px_#43200E22]"
+          />
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col px-2 pt-4 pb-2">
+        <h3 className="text-center text-2xl font-bold leading-snug ltr:text-xl">{name}</h3>
+        <div className="mt-2 mb-5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm">
+          <span className="inline-flex items-center gap-1.5 text-[#704E3A]">
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5 text-[#AC5725]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 8h14v5a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6ZM17 9h2a3 3 0 0 1 0 6h-2M2 21h17M7 5V2m5 3V2" />
+            </svg>
+            {t(product.servings)}
+          </span>
+          <span aria-hidden="true" className="h-3 w-px bg-[#D8B79C]" />
+          <span className="font-semibold text-[#994519]">{t(product.price)}</span>
+        </div>
+        <div className="mt-auto grid">
+          <WhatsAppOrderButton
+            product={product}
+            className="w-full !rounded-xl !bg-none !bg-[#43200E] !py-3 !text-base !text-[#FFF5E7] hover:!bg-[#673219]"
           />
         </div>
-
-        <h3 className="font-display text-2xl font-bold text-[#2B140B]">{product.name}</h3>
-        <p className="mt-1 text-sm text-[#704E3A]">
-          {product.roast} • {product.servings}
-        </p>
-        <p className="mt-2 text-sm font-bold text-[#B87333]">{product.price}</p>
       </div>
-
-      <div className="mt-5 border-t border-[#DFCBB7] pt-4">
-        <WhatsAppOrderButton
-          productName={product.name}
-          size={product.size}
-          label="اطلب الآن"
-          className="w-full !py-2.5"
-        />
-      </div>
-    </motion.article>
+    </article>
   );
 }
 
 export default function ProductCarousel() {
+  const { t, dir, isEnglish } = useLanguage();
   const reducedMotion = Boolean(useReducedMotion());
-  const trackRef = useRef<HTMLDivElement>(null);
-  const dragState = useRef({ active: false, startX: 0, scrollLeft: 0 });
-  const [activeLine, setActiveLine] = useState<"all" | "قهوة تركية فاخرة" | "قهوة تركي">("all");
-  const [activeSize, setActiveSize] = useState<"all" | CoffeeWeight>("all");
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [roast, setRoast] = useState<ProductItem["roast"] | null>(null);
+  const [blend, setBlend] = useState<ProductItem["blend"] | null>(null);
+  const [size, setSize] = useState<ProductItem["size"] | null>(null);
 
-  const filtered = PRODUCTS.filter((p) => {
-    const lineMatch = activeLine === "all" || p.line === activeLine;
-    const sizeMatch = activeSize === "all" || p.size === activeSize;
-    return lineMatch && sizeMatch;
-  });
-
-  // Reset scroll position when filters change so cards never sit off-screen
-  useEffect(() => {
-    if (trackRef.current) {
-      trackRef.current.scrollLeft = 0;
-    }
-  }, [activeLine, activeSize]);
-
-  const scrollTrack = (dir: "prev" | "next") => {
-    if (!trackRef.current) return;
-    trackRef.current.scrollBy({
-      left: dir === "next" ? -340 : 340,
-      behavior: reducedMotion ? "auto" : "smooth",
-    });
-  };
-
-  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== "mouse" || !trackRef.current) return;
-    if ((e.target as HTMLElement).closest("a, button")) return;
-    dragState.current = {
-      active: true,
-      startX: e.clientX,
-      scrollLeft: trackRef.current.scrollLeft,
-    };
-  };
-
-  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragState.current.active || !trackRef.current) return;
-    const dx = e.clientX - dragState.current.startX;
-    trackRef.current.scrollLeft = dragState.current.scrollLeft - dx;
-  };
-
-  const onPointerUp = () => {
-    dragState.current.active = false;
-  };
-
-  const centerCards = filtered.length <= 3;
+  const reset = () => { setRoast(null); setBlend(null); setSize(null); };
+  const filtered = PRODUCTS.filter((product) =>
+    (!roast || product.roast === roast) &&
+    (!blend || product.blend === blend) &&
+    (!size || product.size === size)
+  );
 
   return (
     <section
       id="products"
-      className="section-pad relative z-20 overflow-hidden bg-[#F3EBDD] px-4 text-[#2B140B] sm:px-8"
+      className="relative z-20 pt-24 pb-14 lg:pt-28 lg:pb-20 overflow-hidden bg-[#FFF5E7] px-4 text-[#43200E] sm:px-8"
     >
       <div
-        className="copper-pattern-overlay pointer-events-none absolute inset-0 opacity-[0.07]"
+        className="copper-pattern-overlay pointer-events-none absolute inset-0 opacity-[0.035]"
         aria-hidden="true"
       />
 
       <div className="relative z-10 mx-auto max-w-7xl">
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div>
-            <RevealText>
-              <span className="text-sm font-bold text-[#B87333]">المجموعة الكاملة</span>
-            </RevealText>
-            <RevealText mask delay={0.08}>
-              <h2 className="font-display mt-2 text-4xl font-bold text-[#2B140B] sm:text-5xl">
-                قهوة تركي وقهوة تركية فاخرة
-              </h2>
-            </RevealText>
-            <RevealText delay={0.14}>
-              <p className="mt-2 max-w-xl text-base text-[#704E3A]">
-                متوفرة بخمسة أوزان عملية (10g إلى 250g) تناسب ضيافتك اليومية والمناسبات الخاصة.
-              </p>
-            </RevealText>
+        <header className="text-center">
+          <div aria-hidden="true" className="mb-3 flex items-center justify-center gap-4">
+            <span className="h-px w-16 bg-[#AC5725]/35" />
+            <img src="/sokoon/Sokoon-Branch.svg" alt="" className="w-12" />
+            <span className="h-px w-16 bg-[#AC5725]/35" />
           </div>
+          <h2 className="text-3xl font-bold leading-snug sm:text-5xl">
+            {t("اختار بنّك على مزاجك")}
+          </h2>
+          <p className="mt-2 text-sm text-[#704E3A] sm:text-base">
+            {t("اختار درجة التحميص والخلطة والوزن المناسب لفنجانك.")}
+          </p>
+        </header>
 
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => scrollTrack("prev")}
-              aria-label="السابق"
-              className="flex h-11 w-11 items-center justify-center rounded-sm border border-[#B87333]/50 bg-[#FFF9F1] text-lg text-[#2B140B] transition-colors hover:border-[#2B140B]"
-            >
-              →
+        <FilterPanel count={filtered.length} reset={reset}
+          summary={[roast, blend, size].flatMap(value => value ? [t(value)] : []).join(" · ")}>
+          <FilterGroup label={t("درجة التحميص")} options={ROASTS} selected={roast} onSelect={setRoast}
+            icon="M19 4C11-2 0 12 5 19s20-8 14-15ZM18 4C10 7 15 15 6 19" />
+          <FilterGroup label={t("الخلطة")} options={BLENDS} selected={blend} onSelect={setBlend}
+            icon="M4 20 17 7M6 18C0 7 14 4 21 3c-1 10-4 20-15 15ZM10 14h5M13 11V8" />
+          <FilterGroup label={t("الوزن")} options={PRODUCT_SIZES} selected={size} onSelect={setSize}
+            icon="M5 9h14l2 12H3ZM15 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z" />
+        </FilterPanel>
+        <div className="mt-5 flex items-center gap-3 sm:gap-5">
+          <p role="status" className="flex items-center gap-2 text-sm font-semibold text-[#704E3A]">
+            {t("عدد النتائج")}
+            <span className="rounded-full bg-[#EED8C1] px-2.5 py-0.5 font-bold text-[#683315]">{filtered.length}</span>
+          </p>
+          {(roast || blend || size) && (
+            <button type="button" onClick={reset}
+              className="hidden sm:block min-h-11 rounded-xl text-sm font-semibold text-[#994519] underline underline-offset-4">
+              {t("مسح الفلاتر")}
             </button>
-            <button
-              type="button"
-              onClick={() => scrollTrack("next")}
-              aria-label="التالي"
-              className="flex h-11 w-11 items-center justify-center rounded-sm border border-[#B87333]/50 bg-[#FFF9F1] text-lg text-[#2B140B] transition-colors hover:border-[#2B140B]"
-            >
-              ←
-            </button>
-          </div>
-        </div>
-
-        {/* Filters */}
-        <div className="mt-8 flex flex-col gap-4 border-y border-[#B87333]/25 py-4 md:flex-row md:items-center md:justify-between">
-          <div className="flex flex-wrap gap-2" role="group" aria-label="تصفية حسب الخط">
-            {(["all", "قهوة تركية فاخرة", "قهوة تركي"] as const).map((line) => (
+          )}
+          <span className="h-px flex-1 bg-[#AC5725]/20" aria-hidden="true" />
+          <div role="group" aria-label={t("تصفّح المنتجات")} className="flex gap-2.5">
+            {(["prev", "next"] as const).map((direction) => (
               <button
-                key={line}
+                key={direction}
+                id={`products-${direction}`}
                 type="button"
-                onClick={() => setActiveLine(line)}
-                className={`rounded-sm px-4 py-1.5 text-sm font-bold transition-colors ${
-                  activeLine === line
-                    ? "bg-[#2B140B] text-[#F2C66D]"
-                    : "border border-[#B87333]/35 bg-[#FFF9F1] text-[#2B140B] hover:border-[#B87333]"
-                }`}
+                aria-label={t(direction === "prev" ? "السابق" : "التالي")}
+                className="grid size-11 place-items-center rounded-xl border border-[#43200E] bg-[#43200E] text-[#FFF5E7] enabled:hover:border-[#AC5725] enabled:hover:bg-[#AC5725] disabled:border-[#DFCBB7] disabled:bg-transparent disabled:text-[#A67B5B] sm:size-12"
               >
-                {line === "all" ? "كل الإصدارات" : line}
-              </button>
-            ))}
-          </div>
-
-          <div className="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap" role="group" aria-label="تصفية حسب الوزن">
-            <button
-              type="button"
-              onClick={() => setActiveSize("all")}
-              className={`rounded-sm px-3 py-1.5 text-sm font-bold transition-colors ${
-                activeSize === "all"
-                  ? "bg-[#B87333] text-[#FFF9F1]"
-                  : "border border-[#B87333]/35 bg-[#FFF9F1] text-[#2B140B]"
-              }`}
-            >
-              الكل
-            </button>
-            {PRODUCT_SIZES.map((size) => (
-              <button
-                key={size}
-                type="button"
-                onClick={() => setActiveSize(size)}
-                className={`font-num rounded-sm px-3 py-1.5 text-sm font-bold transition-colors ${
-                  activeSize === size
-                    ? "bg-[#B87333] text-[#FFF9F1]"
-                    : "border border-[#B87333]/35 bg-[#FFF9F1] text-[#2B140B]"
-                }`}
-              >
-                {size}
+                <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d={(direction === "prev") !== isEnglish ? "m9 5 7 7-7 7" : "m15 5-7 7 7 7"} />
+                </svg>
               </button>
             ))}
           </div>
         </div>
 
-        {/* RTL Horizontal Carousel (no text selection or blue image highlight while dragging) */}
-        <div
-          ref={trackRef}
-          onDragStart={(e) => e.preventDefault()}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerLeave={onPointerUp}
-          className={`scrollbar-none mt-8 flex min-h-[540px] cursor-grab snap-x snap-mandatory gap-6 overflow-x-auto px-2 py-6 select-none touch-pan-y active:cursor-grabbing ${
-            centerCards ? "md:justify-center" : ""
-          }`}
+        <Swiper
+          key={[dir, roast, blend, size].join("|")}
+          dir={dir}
+          modules={[Navigation, A11y]}
+          navigation={{ prevEl: "#products-prev", nextEl: "#products-next", addIcons: false }}
+          a11y={{
+            prevSlideMessage: t("السابق"),
+            nextSlideMessage: t("التالي"),
+            slideLabelMessage: t("منتج {{index}} من {{slidesLength}}"),
+          }}
+          slidesPerView={1}
+          spaceBetween={16}
+          breakpoints={{
+            600: { slidesPerView: 2 },
+            920: { slidesPerView: 3, spaceBetween: 20 },
+            1240: { slidesPerView: 4, spaceBetween: 24 },
+          }}
+          speed={reducedMotion ? 0 : 350}
+          centerInsufficientSlides
+          watchOverflow
+          grabCursor
+          className="!py-6 select-none"
         >
-          <AnimatePresence mode="popLayout">
-            {filtered.map((product) => (
-              <ProductCard
-                key={product.id}
-                product={product}
-                isFocused={hoveredId === product.id}
-                dimmed={hoveredId !== null && hoveredId !== product.id}
-                onFocusCard={() => setHoveredId(product.id)}
-                onBlurCard={() => setHoveredId(null)}
-                reducedMotion={reducedMotion}
-              />
-            ))}
-          </AnimatePresence>
-        </div>
+          {filtered.map((product) => (
+            <SwiperSlide key={product.id} className="!h-auto">
+              <ProductCard product={product} />
+            </SwiperSlide>
+          ))}
+        </Swiper>
       </div>
     </section>
   );
