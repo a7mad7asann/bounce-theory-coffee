@@ -52,6 +52,8 @@
 
 ## التشغيل والتحقق
 
+- احفظ صور الموقع في `public/` و`src/assets/` مباشرة داخل Git وفق استثناءات `.gitattributes`. نشر Vercel الحالي يعرض مؤشرات Git LFS كنصوص. افحص `git lfs ls-files` قبل رفع الصور وتأكد من تحميلها في المتصفح بعد النشر.
+
 - يستخدم Vercel إصدار pnpm 10 مع `pnpm-lock.yaml`. عند تغيير الاعتماديات حدّث ملفي القفل `package-lock.json` و`pnpm-lock.yaml` مع `package.json` في نفس الالتزام. بعد تعديل الاعتماديات عبر npm شغّل `pnpm install --lockfile-only` وتحقق من `pnpm install --frozen-lockfile` في نسخة نظيفة قبل الرفع.
 
 - أثناء البناء يولّد `vite.config.ts` نسختين من `src/prerender.tsx` ويضمّن CSS الأساسي. يقرأ `index.html` مفتاح sokoon-language قبل العرض ويختار القالب الإنجليزي أو المحتوى العربي الافتراضي. يبدأ `src/client.tsx` بنفس لغة المستند ثم تُستعاد السلة وروابط المنتجات. حافظ على تطابق أول عرض مع البناء. يحمّل `src/main.tsx` الخطوط المحلية والتفاعل بعد أول رسم. راجع Lighthouse على نسخة الإنتاج مع ضغط الملفات. تعليمات الفهرسة في `public/robots.txt`.
