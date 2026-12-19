@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import 'tailwindcss' source('./');
 
 @theme inline {
   --color-copper: var(--color-copper);
@@ -21,8 +21,8 @@
 @layer base {
   html:lang(en) {
     --font-display: Georgia, "Times New Roman", serif;
-    --font-body: "Cairo", Arial, sans-serif;
-    --font-num: "Cairo", Arial, sans-serif;
+    --font-body: "Cairo Variable", Arial, sans-serif;
+    --font-num: "Cairo Variable", Arial, sans-serif;
   }
 
   html {
@@ -86,7 +86,12 @@
 
 .film-grain-overlay {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
   opacity: 0.032;
+}
+
+@media (pointer: coarse) {
+  .film-grain-overlay { display: none; }
 }
 
 .soft-vignette {
@@ -116,8 +121,8 @@ html:lang(en) .hero-tree {
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 34% 40%, #fffdf2 5%, transparent 53%),
-    linear-gradient(130deg, #e2d8b9, #fff5e7 39%, #fff8ec 80%, #eddac3);
+    radial-gradient(circle at 29% 35%, #fffef4 3%, #fff3ccab 24%, transparent 52%),
+    linear-gradient(132deg, #d5c19c, #fff4df 42%, #fff9ef 77%, #e6c59d);
 }
 .hero-landscape::before {
   content: "";
@@ -126,16 +131,24 @@ html:lang(en) .hero-tree {
   aspect-ratio: 1;
   left: 0;
   top: 0;
-  background: url("/assets/coffee-tree.png") center / contain no-repeat;
+  background: url("/assets/coffee-tree.webp") center / contain no-repeat;
   transform: translate(-62%, -38%) rotate(19deg);
   filter: brightness(0) blur(8px);
-  opacity: .14;
+  opacity: .18;
   mask-image: linear-gradient(120deg, black 50%, transparent 92%);
+}
+.hero-landscape::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(127deg, transparent 0 8%, #fffdf467 14%, transparent 22%);
+  mask-image: radial-gradient(ellipse at 36% 0%, black, transparent 72%);
+  filter: blur(12px);
 }
 .coffee-hills {
   position: absolute;
   width: 100vw;
-  height: 63%;
+  height: 74%;
   bottom: -11%;
   left: min(0px, calc(50% - 36vw), calc(50% - 50vw + 267px));
   mask-image: linear-gradient(to right, black 25%, transparent 70%),
@@ -144,7 +157,7 @@ html:lang(en) .hero-tree {
 }
 .hero-tree {
   position: relative;
-  width: min(92%, 600px);
+  width: min(100%, 690px, 75svh);
   pointer-events: none;
 }
 .hero-tree::before {
@@ -156,36 +169,54 @@ html:lang(en) .hero-tree {
 .hero-tree img {
   width: 100%;
   transform-origin: 53% 91%;
-  animation: tree-breeze 11s ease-in-out infinite;
+  animation: tree-breeze 14s ease-in-out infinite;
   filter: drop-shadow(5px 12px 10px #43200e1a);
 }
 @keyframes tree-breeze {
   0%, 100% { transform: rotate(-0.6deg) skewX(0.4deg); }
-  21% { transform: rotate(1deg) skewX(-1.2deg); }
+  21% { transform: rotate(.8deg) skewX(-.8deg); }
   34% { transform: rotate(0.25deg) skewX(-0.5deg); }
   46% { transform: rotate(0.65deg) skewX(-0.9deg); }
-  71% { transform: rotate(-1.1deg) skewX(1.1deg); }
+  71% { transform: rotate(-.85deg) skewX(.8deg); }
   86% { transform: rotate(-0.2deg) skewX(0deg); }
 }
 @media (max-width: 767px) {
-  .hero-landscape::before { width: 145vw; filter: brightness(0) blur(5px); }
+  .hero-landscape::before { background-image: url("/assets/coffee-tree-mobile.webp"); width: 145vw; filter: brightness(0) blur(5px); }
   .coffee-hills { width: 158vw; left: calc(50% - 65vw); }
-  .hero-tree { width: min(78%, 330px); }
+  .hero-tree { width: min(98%, 420px, 47svh); }
 }
 .journey-stage { display: none; }
-@media (min-width: 900px) and (min-height: 560px) and (prefers-reduced-motion: no-preference) {
+.journey-track { overflow: hidden; touch-action: pan-y pinch-zoom; }
+.journey-list { display: flex; transition-property: transform; }
+.journey-step { width: 100%; flex-shrink: 0; }
+.journey-inline { height: clamp(145px, 34svh, 360px); }
+.journey-controls { display: flex; }
+@media (max-height: 680px) and (max-width: 640px) {
+  .journey-inline { height: 28svh; }
+  .journey-step { gap: .45rem; padding-block: .8rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journey-inline img { transform: scale(1.045); transition: transform 900ms ease-out; }
+  .swiper-slide-active .journey-inline img { transform: scale(1); }
+}
+@media (min-width: 900px) and (min-height: 560px) {
+  .journey-controls { display: none; }
+  .journey-list { display: block; }
+  .journey-track { overflow: visible; touch-action: auto; }
   .journey-grid {
     display: grid;
     grid-template-columns: 1fr 1.15fr;
     gap: 7%;
   }
-  .journey-step { min-height: 64vh; }
+  .journey-step { min-height: max(42vh, 275px); }
+  .journey-step:not(:last-child) { border-bottom: 1px solid #d9a88a33; }
   .journey-inline { display: none; }
   .journey-stage {
     display: flex;
     flex-direction: column;
     justify-content: center;
-    height: 64vh;
+    height: 62vh;
+    padding-inline-start: 1.5rem;
     position: sticky;
     align-self: start;
     top: 20vh;
@@ -215,14 +246,25 @@ html:lang(en) .hero-tree {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .finder-step { animation: hero-intro 220ms ease-out; }
+  .hero-intro {
+    animation-name: hero-intro;
+    animation-duration: 550ms;
+    animation-timing-function: ease-out;
+    animation-fill-mode: both;
+  }
+  @keyframes hero-intro {
+    from { transform: translateY(12px); }
+    to { transform: translateY(0); }
+  }
   #mobile-navigation:dir(rtl) { --drawer-offset: 100%; }
   #mobile-navigation { --closed-position: var(--drawer-offset, -100%) 0; }
-  #product-filters, #coffee-order { --closed-position: 0 100%; }
+  #product-filters, #coffee-order, #contact-dialog, #coffee-finder { --closed-position: 0 100%; }
   @media (min-width: 40rem) {
-    #coffee-order { --closed-position: 0 18px; }
+    #coffee-order, #contact-dialog, #coffee-finder { --closed-position: 0 18px; }
   }
 
-  :is(#mobile-navigation, #product-filters, #coffee-order) {
+  :is(#mobile-navigation, #product-filters, #coffee-order, #contact-dialog, #coffee-finder) {
     translate: var(--closed-position);
     opacity: 0;
     transition: translate 300ms cubic-bezier(.22, 1, .36, 1), opacity 180ms;
@@ -231,14 +273,21 @@ html:lang(en) .hero-tree {
     opacity: 0;
     transition: opacity 200ms;
   }
-  :is(#mobile-navigation, #product-filters, #coffee-order)[open] {
+  :is(#mobile-navigation, #product-filters, #coffee-order, #contact-dialog, #coffee-finder)[open] {
     translate: 0 0;
     opacity: 1;
   }
   dialog[open]::backdrop { opacity: 1; }
+  @supports (transition-behavior: allow-discrete) {
+    :is(#mobile-navigation, #product-filters, #coffee-order, #contact-dialog, #coffee-finder), dialog::backdrop {
+      transition-property: translate, opacity, display, overlay;
+      transition-duration: 300ms, 180ms, 200ms, 200ms;
+      transition-behavior: allow-discrete;
+    }
+  }
 
   @starting-style {
-    :is(#mobile-navigation, #product-filters, #coffee-order)[open] {
+    :is(#mobile-navigation, #product-filters, #coffee-order, #contact-dialog, #coffee-finder)[open] {
       translate: var(--closed-position);
       opacity: 0;
     }
@@ -246,8 +295,15 @@ html:lang(en) .hero-tree {
   }
 
   @media (width < 40rem) {
+    #products .swiper-slide .product-pack {
+      scale: .94;
+      transition: scale 420ms ease-out;
+    }
+    #products .swiper-slide-active .product-pack {
+      scale: 1;
+    }
     @supports (animation-timeline: view()) {
-      .journey-inline img, #ritual li, #products article img[src*="/packs/"] {
+      #products .product-pack {
         animation: mobile-reveal linear both;
         animation-timeline: view();
         animation-range: entry 0% entry 85%;
@@ -259,4 +315,17 @@ html:lang(en) .hero-tree {
 @keyframes mobile-reveal {
   from { opacity: .65; transform: translateY(16px) scale(.955); }
   to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+#coffee-order {
+  scroll-padding-block: 5rem 8rem;
+}
+
+@media (max-height: 480px) {
+  #coffee-order .sticky { position: static; }
+}
+
+html:has(#coffee-order[open]) #mobile-navigation:not([open]),
+html:has(#coffee-order[open]) #mobile-navigation:not([open])::backdrop {
+  transition: none;
 }

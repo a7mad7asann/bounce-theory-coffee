@@ -45,7 +45,7 @@ export default function BrewingRitual() {
             />
           </div>
           <div aria-hidden="true" className="absolute -bottom-3 start-5 grid size-16 place-items-center rounded-full border-4 border-[#FFF9F1] bg-[#43200E] md:bottom-10 md:-start-8 md:size-20">
-            <img src="/sokoon/Sokoon-Branch.svg" alt="" className="w-2/3 brightness-0 invert" />
+            <img loading="lazy" src="/sokoon/Sokoon-Branch.svg" alt="" className="w-2/3 brightness-0 invert" />
           </div>
         </div>
 

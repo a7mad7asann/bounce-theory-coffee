@@ -22,7 +22,7 @@
   --color-accent: var(--color-rose-gold);
 
   /* Typography */
-  --font-display: 'Aref Ruqaa', 'Amiri', serif;
-  --font-body: 'Cairo', system-ui, -apple-system, sans-serif;
-  --font-num: 'Amiri', Georgia, serif;
+  --font-display: 'Aref Ruqaa', serif;
+  --font-body: 'Cairo Variable', system-ui, -apple-system, sans-serif;
+  --font-num: Georgia, serif;
 }

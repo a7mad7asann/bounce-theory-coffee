@@ -1,9 +1,8 @@
 import { useLanguage } from "../../LanguageProvider";
-import RevealText from "../ui/RevealText";
-import WhatsAppOrderButton from "../ui/WhatsAppOrderButton";
 
 interface HeroSectionProps {
   onScrollTo?: (selector: string) => void;
+  onDiscover: () => void;
 }
 
 function CoffeeHills() {
@@ -38,63 +37,59 @@ const TRUST_ITEMS = [
   "صنع في مصر",
 ];
 
-export default function HeroSection({ onScrollTo }: HeroSectionProps) {
+export default function HeroSection({ onScrollTo, onDiscover }: HeroSectionProps) {
   const { t } = useLanguage();
   return (
     <section
       id="hero"
-      className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-[#FFF5E7] px-4 pt-24 pb-8 text-[#43200E] sm:px-8 md:pt-28"
+      className="relative flex min-h-svh w-full flex-col justify-between overflow-hidden bg-[#FFF5E7] px-4 pt-24 pb-5 text-[#43200E] sm:px-8 md:pt-28"
     >
       <div className="hero-landscape" aria-hidden="true" />
 
-      <div className="relative z-20 mx-auto my-auto grid w-full max-w-7xl grid-cols-1 items-center gap-6 md:grid-cols-12">
+      <div className="relative z-20 mx-auto my-auto grid w-full max-w-7xl grid-cols-1 items-center gap-2 md:grid-cols-12 md:gap-6">
         {/* Editorial Arabic Copy Column (Right side in RTL) */}
-        <div className="flex flex-col items-start gap-4 text-start md:col-span-5">
-          <RevealText immediate mask delay={0.1}>
-            <h1>
-              <img src="/sokoon/Sokoon-Transparent.svg" alt={t("سُكون | SOKOON")} className="h-32 w-auto sm:h-44" />
-            </h1>
-          </RevealText>
+        <div className="flex flex-col items-center gap-3 text-center md:col-span-5 md:items-start md:gap-5 md:text-start">
+          <img fetchPriority="low" src="/sokoon/Sokoon-Transparent.svg" alt={t("سُكون | SOKOON")} className="hero-intro h-20 w-auto md:h-28 lg:h-32" />
+          <h1 className="hero-intro text-[clamp(2rem,8.8vw,3rem)] font-bold leading-[1.35] text-balance md:text-[clamp(2.5rem,5vw,4.5rem)] ltr:md:text-[clamp(2rem,4.8vw,4.25rem)]">
+            {t("لكل فنجان")} <span className="whitespace-nowrap text-[#994519] md:block">{t("لحظة سُكون.")}</span>
+          </h1>
 
-          <RevealText immediate delay={0.34}>
-            <p className="font-display text-4xl font-bold leading-snug text-[#43200E] lg:text-5xl">
-              {t("قهوة تركية فاخرة")}
+          <div className="hero-intro [animation-delay:180ms]">
+            <p className="max-w-lg text-base leading-relaxed text-pretty text-[#623C27] sm:text-lg lg:text-xl">
+              {t("قهوة تركية بطابع أصيل، محمّصة بعناية علشان تلاقي المذاق اللي يشبهك.")}
             </p>
-          </RevealText>
+          </div>
 
-          <RevealText immediate delay={0.46}>
-            <p className="max-w-lg text-lg leading-relaxed text-[#43200E]/90 lg:text-xl">
-              {t("توليفة مميزة من أجود حبوب البُن المُحمَّصة بعناية لتمنحك فنجاناً غنياً برائحة تأسر القلوب.")}
-            </p>
-          </RevealText>
-
-          <div className="grid w-full max-w-sm grid-cols-2 gap-3 pt-2 lg:gap-4">
-            <WhatsAppOrderButton label={t("اطلب الآن")} className="h-14 w-full !px-2 !py-0 !text-base lg:h-16 lg:!text-lg" />
-            <a
-              href="#story"
-              onClick={(e) => {
-                if (onScrollTo) {
-                  e.preventDefault();
-                  onScrollTo("#story");
-                }
-              }}
+          <div data-hero-actions className="grid w-full max-w-sm grid-cols-2 gap-3 pt-2 lg:gap-4">
+            <a href="#products" onClick={e => {
+              if (onScrollTo) {
+                e.preventDefault();
+                onScrollTo("#products");
+              }
+            }} className="gold-gradient-btn flex h-14 items-center justify-center rounded-xl px-2 text-base font-bold shadow-sm lg:h-16 lg:text-lg">
+              {t("تسوّق الآن")}
+            </a>
+            <button type="button" aria-haspopup="dialog" aria-controls="coffee-finder" onClick={onDiscover}
               className="flex h-14 items-center justify-center rounded-xl border border-[#AC5725]/65 bg-[#FFF9F1]/75 px-2 text-base font-semibold text-[#43200E] hover:border-[#43200E] hover:bg-[#FFF9F1] lg:h-16 lg:text-lg"
             >
-              {t("اكتشف القصة")}
-            </a>
+              {t("اكتشف قهوتك")}
+            </button>
           </div>
         </div>
 
         <div className="flex justify-center md:col-span-7">
           <div className="hero-tree" aria-hidden="true">
             <CoffeeHills />
-            <img src="/assets/coffee-tree.png" alt="" draggable={false} />
+            <picture>
+              <source media="(max-width: 767px)" srcSet="/assets/coffee-tree-mobile.webp" />
+              <img decoding="sync" width="1024" height="1024" src="/assets/coffee-tree.webp" fetchPriority="high" alt="" draggable={false} />
+            </picture>
           </div>
         </div>
       </div>
 
       {/* Trust Strip */}
-      <div className="relative z-20 mx-auto mt-6 w-full max-w-7xl border-t border-[#AC5725]/25 pt-5">
+      <div className="relative z-20 mx-auto mt-2 w-full max-w-7xl border-t border-[#AC5725]/25 pt-4 max-sm:px-11 sm:pe-16">
         <div className="grid grid-cols-2 items-center gap-x-3 gap-y-2 text-xs sm:flex sm:flex-wrap sm:gap-x-6 font-semibold text-[#704E3A] sm:justify-between sm:text-sm">
           {TRUST_ITEMS.map((item) => (
             <span key={t(item)} className="inline-flex items-center gap-2">

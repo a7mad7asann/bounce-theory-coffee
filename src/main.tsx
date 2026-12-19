@@ -1,14 +1,13 @@
-import LanguageProvider from './LanguageProvider'
-import React from 'react'
-import ReactDOM from 'react-dom/client'
-import App from './App'
 import './styles/tokens.css'
 import './index.css'
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <LanguageProvider>
-      <App />
-    </LanguageProvider>
-  </React.StrictMode>,
-)
+// Let the browser paint the static page before evaluating React.
+function start() {
+  void import('./fonts.css').catch(() => { /* System font fallback stays visible. */ })
+  void import('./client')
+}
+if (document.getElementById('root')?.hasChildNodes() && !document.hidden) {
+  requestAnimationFrame(() => requestAnimationFrame(start))
+} else {
+  start()
+}

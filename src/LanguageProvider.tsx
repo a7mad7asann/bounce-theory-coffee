@@ -18,14 +18,14 @@ export function useLanguage() {
   return { ...context, t, isEnglish, coffeeName, dir: isEnglish ? "ltr" : "rtl" };
 }
 
-export default function LanguageProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<Language>(() => {
+export default function LanguageProvider({ children, initialLanguage }: { children: ReactNode; initialLanguage: Language }) {
+  const [language, updateLanguage] = useState<Language>(initialLanguage);
+  function setLanguage(next: Language) {
+    updateLanguage(next);
     try {
-      return localStorage.getItem(storageKey) === "en" ? "en" : "ar";
-    } catch {
-      return "ar";
-    }
-  });
+      localStorage.setItem(storageKey, next);
+    } catch { /* Keep the selection in memory. */ }
+  }
 
   useLayoutEffect(() => {
     const en = language === "en";
@@ -39,11 +39,6 @@ export default function LanguageProvider({ children }: { children: ReactNode }) 
     document.querySelector('meta[property="og:description"]')?.setAttribute("content", description);
     document.querySelector('meta[property="og:title"]')?.setAttribute("content", document.title);
     document.querySelector('meta[property="og:locale"]')?.setAttribute("content", en ? "en_US" : "ar_EG");
-    try {
-      localStorage.setItem(storageKey, language);
-    } catch {
-      // The switch still works when browser storage is unavailable.
-    }
   }, [language]);
 
   return <LanguageContext.Provider value={{ language, setLanguage }}>{children}</LanguageContext.Provider>;

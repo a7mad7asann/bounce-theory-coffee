@@ -1,11 +1,13 @@
 import { useLanguage } from "../../LanguageProvider";
-import WhatsAppOrderButton from "../ui/WhatsAppOrderButton";
+
+import { instagram, facebook } from "../../data/contact";
 
 const links = [
   ["#hero", "البداية"],
   ["#story", "رحلة البن"],
-  ["#ritual", "طريقة التحضير"],
   ["#products", "المنتجات"],
+  ["#ritual", "طريقة التحضير"],
+  ["#faq", "الأسئلة الشائعة"],
 ];
 
 export default function Footer({ onScrollTo }: { onScrollTo?: (selector: string) => void }) {
@@ -20,7 +22,7 @@ export default function Footer({ onScrollTo }: { onScrollTo?: (selector: string)
 
   return (
     <footer id="footer-cta" className="relative isolate overflow-hidden pb-[calc(4rem+env(safe-area-inset-bottom))] bg-[#36190E] text-[#FFF5E7]">
-      <img src="/sokoon/Sokoon-Branch.svg" alt="" aria-hidden="true"
+      <img loading="lazy" src="/sokoon/Sokoon-Branch.svg" alt="" aria-hidden="true"
         className="pointer-events-none absolute -top-14 -start-16 -z-10 w-96 -rotate-12 opacity-[0.16]" />
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-col items-center justify-between gap-5 py-7 lg:flex-row lg:py-9">
@@ -36,24 +38,23 @@ export default function Footer({ onScrollTo }: { onScrollTo?: (selector: string)
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
-            <WhatsAppOrderButton label={t("اطلب عبر واتساب")} className="!rounded-xl !px-5 !py-3" />
-            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" aria-label={t("إنستغرام سُكون")} className={socialStyle}>
+          {(instagram || facebook) && <div className="flex items-center gap-2">
+            {instagram && <a href={instagram} target="_blank" rel="noopener noreferrer" aria-label={t("إنستغرام سُكون")} className={socialStyle}>
               <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <rect x="3" y="3" width="18" height="18" rx="5" />
                 <circle cx="12" cy="12" r="4" />
                 <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" />
               </svg>
-            </a>
-            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" aria-label={t("فيسبوك سُكون")} className={socialStyle}>
+            </a>}
+            {facebook && <a href={facebook} target="_blank" rel="noopener noreferrer" aria-label={t("فيسبوك سُكون")} className={socialStyle}>
               <svg viewBox="0 0 24 24" className="size-5" fill="currentColor">
                 <path d="M15 3h-3a4 4 0 0 0-4 4v3H5v4h3v7h4v-7h3l1-4h-4V7a1 1 0 0 1 1-1h3V3Z" />
               </svg>
-            </a>
-          </div>
+            </a>}
+          </div>}
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-[#D9A88A]/30 py-4 text-xs text-[#E9CEB9] sm:text-sm">
+        <div className="flex items-center justify-between gap-3 border-t border-[#D9A88A]/30 py-4 text-xs text-[#E9CEB9] sm:pe-16 sm:text-sm">
           <p>© {new Date().getFullYear()} {t("سُكون. جميع الحقوق محفوظة.")}</p>
           <span className="hidden sm:block">{t("صُنع في مصر")}</span>
 

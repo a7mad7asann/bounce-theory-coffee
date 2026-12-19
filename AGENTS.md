@@ -10,22 +10,28 @@
 
 ## خريطة الصفحة
 
-صفحة واحدة بالعربية RTL والإنجليزية LTR. العربية هي الافتراضية. يبدأ التحميل من `index.html` ثم `src/main.tsx` ثم `src/App.tsx`. أسماء المكونات في الجدول تحت `src/components/` وامتدادها `.tsx`.
+صفحة واحدة بالعربية RTL والإنجليزية LTR. العربية هي الافتراضية. يبدأ التحميل من `index.html` ثم `src/main.tsx` ثم `src/client.tsx` ثم `src/App.tsx`. أسماء المكونات في الجدول تحت `src/components/` وامتدادها `.tsx`.
 
 | المطلوب | مكان التعديل | ارتباطات مهمة |
 | --- | --- | --- |
-| عنوان الصفحة وبيانات المشاركة والأيقونات | `index.html` | الصور في `public/` |
+| عنوان الصفحة وبيانات المشاركة والأيقونات | `index.html` | الصور في `public/`. يضيف vite.config.ts روابط المشاركة المطلقة وcanonical عند تمرير VITE_SITE_URL في بيئة عملية البناء. |
 | اللغة والترجمة | `src/LanguageProvider.tsx` و`src/data/english.ts` | زر اللغة في Navbar، والحفظ في localStorage بالمفتاح sokoon-language. مرّر النص العربي إلى t وأضف الترجمة الإنجليزية بنفس المفتاح. أبقِ قيم الفلاتر ثابتة وترجم عرضها فقط. |
-| ترتيب الأقسام والتمرير | `src/App.tsx` | Lenis وGSAP وScrollTrigger |
+| ترتيب الأقسام والتمرير | `src/App.tsx` | يدير scrollToSection روابط الأقسام وسجل الرجوع والتقدّم. تمرير المتصفح على أجهزة اللمس وعند تقليل الحركة، وLenis على الكمبيوتر. لا توجد شاشة انتظار عند البداية. |
 | القائمة وروابط الأقسام | `sections/Navbar` و`sections/Footer` | قائمة الموبايل داخل Navbar هي dialog جانبي تحت 1024 بكسل. حافظ على تطابق المعرفات أدناه |
 | بداية الصفحة | `sections/HeroSection` | `#hero` والشجرة وظلال الأوراق |
+| اكتشف قهوتك | `ui/CoffeeFinder` و`src/App.tsx` | زر البانر والشريط قبيل الرحلة يفتحان #coffee-finder. يحمّل App محتوى النافذة عند فتحها. الأسئلة تختار التحميص والخلطة والوزن من PRODUCTS. الترتيب من التجربة للاستهلاك العائلي هو 10 و50 و100 و125 و250 جم. تضيف النتيجة عبوة عبر CartContext وتفتح السلة. |
 | رحلة البن | `sections/ScrollStory` | `#story` والنصوص والصور وتوقيت الحركة |
 | طريقة التحضير | `sections/BrewingRitual` | `#ritual` ثلاث خطوات مرقّمة مع صورة `src/assets/photos/pouring.webp` |
-| عرض المجموعة واختيار المنتج | `sections/ProductCarousel` | `#products` يستخدم Swiper React باتجاه اللغة المختارة مع Navigation وA11y. زر الطلب بعرض الكارد الداخلي. |
-| الأسعار والأوزان وصور المنتجات | `src/data/products.ts` | ROASTS وBLENDS وPRODUCT_SIZES |
-| طلب واتساب | `ui/WhatsAppOrderButton` و`ui/OrderProvider` داخل App | ترسل بطاقة المنتج product لملء الاختيارات. يجهز getWhatsAppOrderUrl رابط الرسالة بعد مراجعة العدد والمواصفات |
-| التواصل والشبكات الاجتماعية | `sections/Footer` | `#footer-cta` |
-| شاشة التحميل والمؤشر وظهور النص | `ui/Preloader` و`ui/CustomCursor` و`ui/RevealText` | Framer Motion |
+| عرض المجموعة واختيار المنتج | `sections/ProductCarousel` و`sections/ProductHeading` و`sections/ProductSkeleton` | يثبّت App عنوان #products ويعرض كروت تحميل لحين جاهزية Swiper React. طابق عددها مع نقاط التغيير 600 و920 و1240 بكسل. يحفظ السلايدر موضعه عند تغيير اللغة. يمسح continueShopping الفلاتر عند بقاء نتيجة واحدة فقط. تحت 640 بكسل يعرض FilterPanel الفلاتر في نافذة سفلية. |
+| الأزرار العائمة | `ui/FloatingActions` داخل App | يفتح واتساب السلة أو نموذج الطلب السريع لو السلة فارغة، ويظهر سهم العودة بعد التمرير 360 بكسل. تتحرك الأزرار فوق منطقة data-product-details حتى لا تغطيها. |
+| الأسعار والأوزان وصور المنتجات | `src/data/products.ts` و`src/data/store.ts` | ضع الأسعار المعتمدة بالجنيه في pricesEGP بمفتاح مثل light-plain-250. الحساب بالقروش. عند غياب أي سعر يظهر «السعر عند الطلب» بدل إجمالي ناقص. |
+| مشاركة المنتج | `ui/ShareProduct` و`ui/OrderProvider` | رابط مثل `?product=dark-spiced-125#products` يفتح معاينة الصنف. مشاركة الجهاز أو نسخ الرابط متاحان من المعاينة. |
+| ليه تختار سُكون والتقييمات | `sections/WhySokoon` | التقييمات في reviews بملف `src/data/store.ts` باسم العميل والنصين العربي والإنجليزي. يختفي القسم عند غياب التقييمات. |
+| قياس أحداث المتجر | `src/storeEvents.ts` | معطل افتراضيًا. عند استخدام وسوم gtag وfbq المهيأة بموافقة الزائر على الاستضافة، فعّل VITE_STORE_EVENTS=true وأعد البناء. يرسل معرّفات الأصناف والكميات عند الإضافة والانتقال لواتساب فقط. لا يعتبر فتح واتساب عملية بيع. عطّل تسجيل الروابط الخارجية تلقائيًا في الوسوم حتى لا تسجّل رسالة الطلب. |
+| السلة وطلب واتساب | `ui/OrderProvider` داخل App | يفتح Navbar السلة ويعرض إجمالي عدد العبوات. ينقل HeroSection إلى المنتجات. يضيف زر الكارد عبوة مباشرة عبر CartContext وتفتح الصورة معاينة قابلة للتكبير. تدمج السلة الأصناف المتطابقة وتحفظ المعرّفات والكميات فقط في localStorage بالمفتاح sokoon-cart-v1. بيانات العميل الاختيارية في ذاكرة الصفحة فقط. يجهز getWhatsAppUrl رابط رسالة واحدة لكل الأصناف. |
+| الأسئلة الشائعة | `sections/Faq` | `#faq` بعد «ليه تختار سُكون؟» وقبل الفوتر. الصورة في `src/assets/photos/faq.webp`. يُفتح سؤال واحد فقط، والضغط عليه مرة أخرى يغلقه. حركة الإجابات تراعي تقليل الحركة. الترجمة في src/data/english.ts. |
+| التواصل والشبكات الاجتماعية | `sections/Navbar` و`ui/ContactDialog` و`sections/Footer` | «تواصل معنا» يغلق القائمة ويفتح #contact-dialog بدون تمرير. يجمع src/data/contact.ts رقم الاتصال وواتساب من VITE_WHATSAPP_NUMBER وروابط VITE_INSTAGRAM_URL وVITE_FACEBOOK_URL. تستخدم النافذة الصفحات الرئيسية للمنصتين مؤقتًا عند غياب الروابط، ويعرض الفوتر الحسابات المهيأة فقط. اضبط القيم في .env.local وأعد البناء. |
+| المؤشر وظهور النص | `ui/CustomCursor` و`src/index.css` | حركة hero-intro في CSS وتفضيل تقليل الحركة في `src/useReducedMotion.ts`. خطوط Fontsource محلية في `src/fonts.css`. الشجرة وظلها يستخدمان `public/assets/coffee-tree.webp` ونسخة `coffee-tree-mobile.webp` حتى عرض 767 بكسل، مع preload مطابق في index.html. يحمّل App السلايدر عند أول تمرير أو ظهور المنتجات أو فتح رابط قسم. |
 | الألوان والخطوط والتنسيق العام | `src/styles/tokens.css` ثم `src/index.css` | ترتيب الاستيراد في main.tsx |
 | الصور والفيديو | `public/assets/` | المسارات تبدأ بـ `/assets/`، والملفات المستوردة مباشرة في `src/assets/` |
 
@@ -35,14 +41,18 @@
 
 ## المشهد والحركة
 
-- الأزرار ثابتة عند المرور والضغط. تغييرات اللون والتحديد فورية بدون حركة أو لمعان.
+- ترتيب العرض من البانر إلى شريط «اكتشف قهوتك»، ثم رحلة البن، فالمنتجات، فالتحضير، ثم «ليه تختار سُكون؟» والأسئلة الشائعة والفوتر. حافظ على ترتيب الروابط المناظرة في Navbar وFooter. زر «تسوّق الآن» ينتقل للمنتجات مباشرة.
+
+- استخدم rounded-xl للأزرار. الأزرار ثابتة عند المرور والضغط. تغييرات اللون والتحديد فورية بدون حركة أو لمعان. حركة القوائم وظهور المحتوى على الموبايل في `src/index.css` تراعي تقليل الحركة.
 
 - في HeroSection تستخدم خلفية hero-landscape ظل صورة شجرة البن نفسها مع تلال CoffeeHills. اضبط حجم الشجرة وحركة النسيم في .hero-tree وtree-breeze في src/index.css. لا تضع حبوبًا محمّصة بجانب الشجرة.
 - البانر الرئيسي بدون عبوة أو شارة تحميص. Hero3D وPouch خارج مسار العرض، وتظهر العبوات في قسم المنتجات.
-- مراحل الرحلة الست في ScrollStory. يحدد IntersectionObserver المرحلة في منتصف الشاشة. تنسيقات journey في src/index.css تثبّت الصورة داخل القسم من عرض 900 وارتفاع 560 بكسل، وتظهر الصور مع النصوص مباشرة على الشاشات الأصغر وعند تقليل الحركة.
+- مراحل الرحلة الست في ScrollStory. يحدد IntersectionObserver المرحلة في منتصف الشاشة. تنسيقات journey في src/index.css تثبّت الصورة مع مؤشر رأسي من عرض 900 وارتفاع 560 بكسل. تستخدم الشاشات الأصغر Swiper بالسحب والأسهم دون تشغيل تلقائي. تنعدم مدة الانتقال عند تقليل الحركة. أبقِ شرط matchMedia مطابقًا لـ CSS.
 - محرك choreography/engine.ts وBeanField وParticles وBrewingAndPouring3D خارج مسار العرض الحالي. اختبر التمرير في الاتجاهين على الكمبيوتر والموبايل وتقليل الحركة.
 
 ## التشغيل والتحقق
+
+- أثناء البناء يولّد `vite.config.ts` نسختين من `src/prerender.tsx` ويضمّن CSS الأساسي. يقرأ `index.html` مفتاح sokoon-language قبل العرض ويختار القالب الإنجليزي أو المحتوى العربي الافتراضي. يبدأ `src/client.tsx` بنفس لغة المستند ثم تُستعاد السلة وروابط المنتجات. حافظ على تطابق أول عرض مع البناء. يحمّل `src/main.tsx` الخطوط المحلية والتفاعل بعد أول رسم. راجع Lighthouse على نسخة الإنتاج مع ضغط الملفات. تعليمات الفهرسة في `public/robots.txt`.
 
 - React 19 وVite 6 وTailwind 4 وTypeScript بوضع strict. يضبط `vite.config.ts` الاختصار `@` لمجلد src وتقسيم الحزم. إعدادات الأنواع في `tsconfig.json`.
 - استخدم المعاينة القائمة في Figma Make. للتشغيل المحلي المستقل عند الحاجة استخدم `npm ci` مع `package-lock.json` ثم `npm run dev` على المنفذ 5173. افحص التثبيت المحلي أولًا عند ظهور أخطاء استيراد كثيرة.
@@ -53,7 +63,7 @@
 
 This project uses **Tailwind CSS v4** through the `@tailwindcss/vite` plugin configured in `vite.config.ts`. `src/index.css` imports Tailwind with `@import 'tailwindcss';`. Use Tailwind utility classes directly in JSX and put global CSS or Tailwind v4 theme customization in `src/index.css`. This scaffold does not need a Tailwind config file or PostCSS config.
 
-`src/main.tsx` imports `src/index.css`, so global font wiring belongs in `src/index.css`. Keep CSS `@import` statements first, then add any `@font-face` rules and font-family defaults there.
+`src/main.tsx` loads `src/index.css` for defaults and `src/fonts.css` for web fonts. Keep CSS `@import` statements first.
 
 Tailwind emits utility classes in `@layer utilities`, and CSS outside any cascade layer overrides every layer regardless of specificity. Put global element styles, such as resets and defaults for `body`, headings, `button`, or `input`, inside `@layer base { ... }` so utility classes on those elements still apply. Tailwind's Preflight already applies `box-sizing: border-box`, removes default margins, and sets `font: inherit` on form controls, so do not repeat those rules.
 

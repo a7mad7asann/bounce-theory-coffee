@@ -4,9 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>سُكون — قهوة تركية فاخرة | بن أصيل</title>
+    <script>
+      try {
+        if (localStorage.getItem("sokoon-language") === "en") {
+          document.documentElement.lang = "en";
+          document.documentElement.dir = "ltr";
+          document.title = "Sokoon | Premium Turkish Coffee";
+        }
+      } catch { /* Arabic is the default when storage is blocked. */ }
+    </script>
+    <style>html[lang="en"] #root[data-initial="ar"] { visibility: hidden }</style>
     <meta
       name="description"
-      content="سُكون — قهوة تركية فاخرة من مصر، فاتح سادة • بن أصيل. توليفة مميزة من أجود حبوب البُن المُحمَّصة بعناية لتمنحك فنجاناً غنياً برائحة تأسر القلوب."
+      content="اكتشف قهوة سُكون التركية من مصر. اختار بن سادة أو محوج، بتحميص فاتح أو وسط أو غامق، وأوزان من 10 إلى 250 جم. جهّز طلبك على واتساب."
     />
     <meta name="theme-color" content="#AC5725" />
     <link rel="icon" type="image/svg+xml" href="/sokoon/Sokoon-Favicon.svg" />
@@ -18,19 +28,47 @@
     <meta property="og:title" content="سُكون — قهوة تركية فاخرة | بن أصيل" />
     <meta
       property="og:description"
-      content="توليفة مميزة من أجود حبوب البُن المُحمَّصة بعناية لتمنحك فنجاناً غنياً برائحة تأسر القلوب."
+      content="اختار قهوتك التركية من سُكون، سادة أو محوج، من التلقيمة لحد ربع كيلو. اجمع اختياراتك في طلب واحد على واتساب."
     />
     <meta property="og:image" content="/sokoon/Sokoon-Primary.png" />
+    <meta property="og:image:alt" content="شعار قهوة سُكون التركية" />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:image:width" content="1840" />
+    <meta property="og:image:height" content="2080" />
+    <meta property="og:site_name" content="سُكون | Sokoon" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="سُكون | قهوة تركية فاخرة" />
+    <meta name="twitter:description" content="اختار التحميص والخلطة والوزن وجهّز طلبك على واتساب." />
+    <meta name="twitter:image:alt" content="شعار قهوة سُكون التركية" />
+    <meta name="twitter:image" content="/sokoon/Sokoon-Primary.png" />
+    <link rel="preload" as="image" media="(max-width: 767px)" href="/assets/coffee-tree-mobile.webp" fetchpriority="high" />
+    <link rel="preload" as="image" media="(min-width: 768px)" href="/assets/coffee-tree.webp" fetchpriority="high" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "سُكون",
+        "alternateName": "Sokoon",
+        "inLanguage": ["ar-EG", "en"],
+        "publisher": { "@type": "Organization", "name": "سُكون", "alternateName": "Sokoon" }
+      }
+    </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Aref+Ruqaa:wght@400;700&family=Cairo:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root" data-initial="ar"></div>
+    <template id="english-page"></template>
+    <script>
+      {
+        const root = document.getElementById("root");
+        const english = document.getElementById("english-page");
+        if (document.documentElement.lang === "en") {
+          root.replaceChildren(english.content);
+        }
+        root.removeAttribute("data-initial");
+        english.remove();
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
