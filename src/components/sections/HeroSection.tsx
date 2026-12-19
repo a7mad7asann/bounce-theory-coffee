@@ -49,7 +49,7 @@ export default function HeroSection({ onScrollTo, onDiscover }: HeroSectionProps
       <div className="relative z-20 mx-auto my-auto grid w-full max-w-7xl grid-cols-1 items-center gap-2 md:grid-cols-12 md:gap-6">
         {/* Editorial Arabic Copy Column (Right side in RTL) */}
         <div className="flex flex-col items-center gap-3 text-center md:col-span-5 md:items-start md:gap-5 md:text-start">
-          <img fetchPriority="low" src="/sokoon/Sokoon-Transparent.svg" alt={t("سُكون | SOKOON")} className="hero-intro h-20 w-auto md:h-28 lg:h-32" />
+          <img width="400" height="470" fetchPriority="low" src="/sokoon/Sokoon-Transparent.svg" alt={t("سُكون | SOKOON")} className="hero-intro h-20 w-auto md:h-28 lg:h-32" />
           <h1 className="hero-intro text-[clamp(2rem,8.8vw,3rem)] font-bold leading-[1.35] text-balance md:text-[clamp(2.5rem,5vw,4.5rem)] ltr:md:text-[clamp(2rem,4.8vw,4.25rem)]">
             {t("لكل فنجان")} <span className="whitespace-nowrap text-[#994519] md:block">{t("لحظة سُكون.")}</span>
           </h1>
@@ -81,7 +81,8 @@ export default function HeroSection({ onScrollTo, onDiscover }: HeroSectionProps
           <div className="hero-tree" aria-hidden="true">
             <CoffeeHills />
             <picture>
-              <source media="(max-width: 767px)" srcSet="/assets/coffee-tree-mobile.webp" />
+              <source media="(width < 768px)" srcSet="/assets/coffee-tree-mobile.webp" />
+              <source media="(resolution < 1.5dppx)" srcSet="/assets/coffee-tree-desktop.webp" />
               <img decoding="sync" width="1024" height="1024" src="/assets/coffee-tree.webp" fetchPriority="high" alt="" draggable={false} />
             </picture>
           </div>

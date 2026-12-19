@@ -7,7 +7,7 @@ const steps = [
   {
     id: "story-beans", name: "الأصل", title: "تبدأ الرحلة بثمرة",
     text: "بعد قطف ثمار البن الناضجة، تُفصل الحبوب عن الثمرة وتُجفّف، ثم تُفرز استعدادًا للتحميص.",
-    image: "coffee-cherries.jpg", alt: "ثمار البن الحمراء الناضجة على غصن شجرة البن",
+    image: "coffee-cherries.webp", alt: "ثمار البن الحمراء الناضجة على غصن شجرة البن",
   },
   {
     id: "story-roasting", name: "التحميص", title: "فاتح، وسط، أو غامق",
@@ -39,7 +39,9 @@ const steps = [
 function StepImage({ step }: { step: (typeof steps)[number] }) {
   const { t } = useLanguage();
   const position = step.id === "story-brewing" ? "object-bottom" : "object-center";
-  return <img src={"/assets/" + step.image} alt={t(step.alt)} loading="lazy"
+  return <img src={"/assets/" + step.image} alt={t(step.alt)} loading="lazy" decoding="async"
+    srcSet={step.id === "story-beans" ? "/assets/coffee-cherries.webp 640w, /assets/coffee-cherries-hd.webp 1152w" : undefined}
+    sizes={step.id === "story-beans" ? "(min-width: 900px) and (min-height: 560px) min(49vw, calc(74vh - 24px), 555px), 95vw" : undefined}
     className={`h-full w-full object-cover ${position}`} />;
 }
 

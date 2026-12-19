@@ -143,7 +143,6 @@ html:lang(en) .hero-tree {
   inset: 0;
   background: repeating-linear-gradient(127deg, transparent 0 8%, #fffdf467 14%, transparent 22%);
   mask-image: radial-gradient(ellipse at 36% 0%, black, transparent 72%);
-  filter: blur(12px);
 }
 .coffee-hills {
   position: absolute;
@@ -180,7 +179,10 @@ html:lang(en) .hero-tree {
   71% { transform: rotate(-.85deg) skewX(.8deg); }
   86% { transform: rotate(-0.2deg) skewX(0deg); }
 }
-@media (max-width: 767px) {
+@media (width >= 768px) and (resolution < 1.5dppx) {
+  .hero-landscape::before { background-image: url("/assets/coffee-tree-desktop.webp"); }
+}
+@media (width < 768px) {
   .hero-landscape::before { background-image: url("/assets/coffee-tree-mobile.webp"); width: 145vw; filter: brightness(0) blur(5px); }
   .coffee-hills { width: 158vw; left: calc(50% - 65vw); }
   .hero-tree { width: min(98%, 420px, 47svh); }

@@ -3,6 +3,9 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preload" as="image" media="(width < 768px)" href="/assets/coffee-tree-mobile.webp" fetchpriority="high" />
+    <link rel="preload" as="image" media="(width >= 768px) and (resolution < 1.5dppx)" href="/assets/coffee-tree-desktop.webp" fetchpriority="high" />
+    <link rel="preload" as="image" media="(width >= 768px) and (resolution >= 1.5dppx)" href="/assets/coffee-tree.webp" fetchpriority="high" />
     <title>سُكون — قهوة تركية فاخرة | بن أصيل</title>
     <script>
       try {
@@ -41,8 +44,6 @@
     <meta name="twitter:description" content="اختار التحميص والخلطة والوزن وجهّز طلبك على واتساب." />
     <meta name="twitter:image:alt" content="شعار قهوة سُكون التركية" />
     <meta name="twitter:image" content="/sokoon/Sokoon-Primary.png" />
-    <link rel="preload" as="image" media="(max-width: 767px)" href="/assets/coffee-tree-mobile.webp" fetchpriority="high" />
-    <link rel="preload" as="image" media="(min-width: 768px)" href="/assets/coffee-tree.webp" fetchpriority="high" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",

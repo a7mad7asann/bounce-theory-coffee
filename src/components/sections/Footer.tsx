@@ -22,12 +22,12 @@ export default function Footer({ onScrollTo }: { onScrollTo?: (selector: string)
 
   return (
     <footer id="footer-cta" className="relative isolate overflow-hidden pb-[calc(4rem+env(safe-area-inset-bottom))] bg-[#36190E] text-[#FFF5E7]">
-      <img loading="lazy" src="/sokoon/Sokoon-Branch.svg" alt="" aria-hidden="true"
+      <img loading="lazy" width="320" height="240" src="/sokoon/Sokoon-Branch.svg" alt="" aria-hidden="true"
         className="pointer-events-none absolute -top-14 -start-16 -z-10 w-96 -rotate-12 opacity-[0.16]" />
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
         <div className="flex flex-col items-center justify-between gap-5 py-7 lg:flex-row lg:py-9">
           <a href="#hero" onClick={navigate} aria-label={t("سُكون، العودة للبداية")}>
-            <img src="/sokoon/Sokoon-Header.svg" alt={t("سُكون")} className="w-40 brightness-0 invert lg:w-48" />
+            <img width="720" height="240" src="/sokoon/Sokoon-Header.svg" alt={t("سُكون")} className="w-40 brightness-0 invert lg:w-48" />
           </a>
 
           <nav aria-label={t("روابط أسفل الصفحة")} className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm font-semibold sm:gap-x-8 sm:text-base">

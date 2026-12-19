@@ -81,7 +81,7 @@ export default function Navbar({ onScrollTo }: NavbarProps) {
           className="flex items-center gap-3 rounded-sm py-1"
           aria-label={t("العودة إلى بداية صفحة سُكون")}
         >
-          <img fetchPriority="low" src="/sokoon/Sokoon-Header.svg" alt={t("شعار سُكون")} className="h-9 w-auto min-[370px]:h-11 sm:h-14 xl:h-16" />
+          <img fetchPriority="low" width="720" height="240" src="/sokoon/Sokoon-Header.svg" alt={t("شعار سُكون")} className="h-9 w-auto min-[370px]:h-11 sm:h-14 xl:h-16" />
           <span className="hidden h-6 w-px bg-[#AC5725]/35 min-[1400px]:block" aria-hidden="true" />
           <span className="hidden text-base font-semibold text-[#704E3A] min-[1400px]:block">
             {t("بن تركي فاخر")}
@@ -125,14 +125,14 @@ export default function Navbar({ onScrollTo }: NavbarProps) {
           <button
             type="button"
             lang={isEnglish ? "ar" : "en"}
-            aria-label={isEnglish ? "التبديل إلى العربية" : "Switch to English"}
+            aria-label={isEnglish ? "عربي، التبديل إلى العربية" : "EN, Switch to English"}
             onClick={() => setLanguage(isEnglish ? "ar" : "en")}
             className="grid size-11 place-items-center rounded-xl border border-[#AC5725]/40 bg-[#FFF9F1] text-sm font-bold hover:border-[#AC5725]"
           >
             {isEnglish ? "عربي" : "EN"}
           </button>
           <button type="button" aria-haspopup="dialog" onClick={openCart}
-            aria-label={t("سلة المشتريات") + " (" + count + ")"}
+            aria-label={count + " · " + t("سلة المشتريات")}
             className="relative grid size-11 place-items-center rounded-xl bg-[#43200E] text-[#FFF5E7] hover:bg-[#673219]">
             <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" strokeLinecap="round">
               <path d="M2 3h3l3 12h11l3-9H6" />
@@ -173,7 +173,7 @@ export default function Navbar({ onScrollTo }: NavbarProps) {
       >
         <div className="flex min-h-full flex-col">
           <div className="flex items-center justify-between border-b border-[#AC5725]/20 px-5 py-5">
-            <img fetchPriority="low" src="/sokoon/Sokoon-Header.svg" alt={t("سُكون")} className="w-36" />
+            <img fetchPriority="low" width="720" height="240" src="/sokoon/Sokoon-Header.svg" alt={t("سُكون")} className="w-36" />
             <button type="button" aria-label={t("إغلاق القائمة")} onClick={() => drawer.current?.close()}
               className="grid size-11 place-items-center rounded-xl border border-[#AC5725]/30 hover:bg-[#F4E4D3]">
               <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -208,7 +208,7 @@ export default function Navbar({ onScrollTo }: NavbarProps) {
             </button>
           </nav>
           <div className="relative isolate mt-auto overflow-hidden bg-[#F6E9D8] px-5 pt-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-            <img loading="lazy" src="/sokoon/Sokoon-Branch.svg" alt="" className="pointer-events-none absolute -top-6 -end-10 -z-10 w-44 opacity-10" />
+            <img loading="lazy" width="320" height="240" src="/sokoon/Sokoon-Branch.svg" alt="" className="pointer-events-none absolute -top-6 -end-10 -z-10 w-44 opacity-10" />
             <p className="font-display text-2xl">{t("قهوة سُكون")}</p>
           </div>
         </div>
