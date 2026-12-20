@@ -20,38 +20,30 @@ function CoffeeHills() {
         d="M0 76 C110 86 202 198 380 151 S645 71 790 133 S960 190 1060 193 V300 H0Z" />
       <path fill="url(#hills-fade)"
         d="M0 180 Q136 108 276 152 T544 184 Q702 137 895 220 L950 300 H0Z" />
-      <g fill="none" stroke="#876433" strokeOpacity=".16" strokeWidth="1">
-        {Array.from({ length: 9 }, (_, i) => (
-          <path key={i} transform={`translate(0 ${i * 8})`}
-            d="M0 185 Q136 113 276 157 T544 189 Q702 142 895 225" />
+      <g fill="none" stroke="#876433" strokeOpacity=".24" strokeWidth="1.2">
+        {Array.from({ length: 15 }, (_, i) => (
+          <path key={i} d={`M0 ${169 + i * 8} Q136 ${100 + i * 10} 276 ${154 + i * 7} T544 ${184 + i * 3} Q740 ${122 + i * 6} 1050 ${212 + i * 6}`} />
         ))}
       </g>
     </svg>
   );
 }
 
-const TRUST_ITEMS = [
-  "محمصة بعناية",
-  "بن أصيل",
-  "حبهان فاخر",
-  "صنع في مصر",
-];
-
 export default function HeroSection({ onScrollTo, onDiscover }: HeroSectionProps) {
   const { t } = useLanguage();
   return (
     <section
       id="hero"
-      className="relative flex min-h-svh w-full flex-col justify-between overflow-hidden bg-[#FFF5E7] px-4 pt-24 pb-5 text-[#43200E] sm:px-8 md:pt-28"
+      className="relative flex w-full grow flex-col justify-between overflow-hidden bg-[#FFF5E7] px-4 pt-20 pb-1 text-[#43200E] sm:px-8 md:pt-24"
     >
       <div className="hero-landscape" aria-hidden="true" />
 
-      <div className="relative z-20 mx-auto my-auto grid w-full max-w-7xl grid-cols-1 items-center gap-2 md:grid-cols-12 md:gap-6">
+      <div className="relative z-20 mx-auto my-auto grid w-full max-w-7xl grid-cols-1 items-center gap-2 lg:grid-cols-12 lg:gap-6">
         {/* Editorial Arabic Copy Column (Right side in RTL) */}
-        <div className="flex flex-col items-center gap-3 text-center md:col-span-5 md:items-start md:gap-5 md:text-start">
-          <img width="400" height="470" fetchPriority="low" src="/sokoon/Sokoon-Transparent.svg" alt={t("سُكون | SOKOON")} className="hero-intro h-20 w-auto md:h-28 lg:h-32" />
-          <h1 className="hero-intro text-[clamp(2rem,8.8vw,3rem)] font-bold leading-[1.35] text-balance md:text-[clamp(2.5rem,5vw,4.5rem)] ltr:md:text-[clamp(2rem,4.8vw,4.25rem)]">
-            {t("لكل فنجان")} <span className="whitespace-nowrap text-[#994519] md:block">{t("لحظة سُكون.")}</span>
+        <div className="hero-copy flex flex-col items-center gap-3 text-center lg:col-span-5 lg:items-start lg:gap-4 lg:text-start lg:ps-8">
+          <img width="400" height="470" fetchPriority="low" src="/sokoon/Sokoon-Transparent.svg" alt={t("سُكون | SOKOON")} className="hero-intro h-[clamp(3rem,8svh,6rem)] w-auto lg:h-[clamp(4rem,12svh,8rem)]" />
+          <h1 className="hero-intro text-[clamp(2rem,8.8vw,3rem)] font-bold leading-[1.35] text-balance lg:text-[min(6.6vw,11svh,6.25rem)] ltr:lg:text-[min(5.2vw,9svh,5rem)]">
+            {t("لكل فنجان")} <span className="whitespace-nowrap text-[#994519] lg:block">{t("لحظة سُكون.")}</span>
           </h1>
 
           <div className="hero-intro [animation-delay:180ms]">
@@ -77,27 +69,21 @@ export default function HeroSection({ onScrollTo, onDiscover }: HeroSectionProps
           </div>
         </div>
 
-        <div className="flex justify-center md:col-span-7">
+        <div className="flex justify-center lg:col-span-7">
           <div className="hero-tree" aria-hidden="true">
+            <div className="hero-sun" />
             <CoffeeHills />
+            <svg className="hero-birds" viewBox="0 0 120 70" fill="#814524">
+              <path id="hero-bird" d="M0 2Q13 1 21 10Q29 -1 47 0Q31 3 21 15Q12 6 0 2Z" />
+              <use href="#hero-bird" transform="translate(58 25) scale(.74)" />
+              <use href="#hero-bird" transform="translate(19 45) scale(.5)" />
+            </svg>
             <picture>
               <source media="(width < 768px)" srcSet="/assets/coffee-tree-mobile.webp" />
               <source media="(resolution < 1.5dppx)" srcSet="/assets/coffee-tree-desktop.webp" />
               <img decoding="sync" width="1024" height="1024" src="/assets/coffee-tree.webp" fetchPriority="high" alt="" draggable={false} />
             </picture>
           </div>
-        </div>
-      </div>
-
-      {/* Trust Strip */}
-      <div className="relative z-20 mx-auto mt-2 w-full max-w-7xl border-t border-[#AC5725]/25 pt-4 max-sm:px-11 sm:pe-16">
-        <div className="grid grid-cols-2 items-center gap-x-3 gap-y-2 text-xs sm:flex sm:flex-wrap sm:gap-x-6 font-semibold text-[#704E3A] sm:justify-between sm:text-sm">
-          {TRUST_ITEMS.map((item) => (
-            <span key={t(item)} className="inline-flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#AC5725]" aria-hidden="true" />
-              <span>{t(item)}</span>
-            </span>
-          ))}
         </div>
       </div>
     </section>

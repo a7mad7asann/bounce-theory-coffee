@@ -1,3 +1,4 @@
+import ButtonArrow from "../ui/ButtonArrow";
 import { useLanguage } from "../../LanguageProvider";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { A11y, Navigation } from "swiper/modules";
@@ -207,7 +208,7 @@ function ProductCard({ product }: { product: ProductItem }) {
 }
 
 export default function ProductCarousel({ ref }: { ref?: Ref<{ continueShopping: () => void }> }) {
-  const { t, dir, isEnglish } = useLanguage();
+  const { t, dir } = useLanguage();
   const reducedMotion = Boolean(useReducedMotion());
   const [roast, setRoast] = useState<ProductItem["roast"] | null>(null);
   const [blend, setBlend] = useState<ProductItem["blend"] | null>(null);
@@ -268,9 +269,7 @@ export default function ProductCarousel({ ref }: { ref?: Ref<{ continueShopping:
               aria-label={t(direction === "prev" ? "السابق" : "التالي")}
               className="grid size-11 place-items-center rounded-xl border border-[#43200E] bg-[#43200E] text-[#FFF5E7] enabled:hover:border-[#AC5725] enabled:hover:bg-[#AC5725] disabled:border-[#DFCBB7] disabled:bg-transparent disabled:text-[#A67B5B] sm:size-12"
             >
-              <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d={(direction === "prev") !== isEnglish ? "m9 5 7 7-7 7" : "m15 5-7 7 7 7"} />
-              </svg>
+              <ButtonArrow direction={direction} className="size-6" />
             </button>
           ))}
         </div>

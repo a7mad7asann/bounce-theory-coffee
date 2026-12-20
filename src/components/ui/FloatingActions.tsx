@@ -1,3 +1,4 @@
+import ButtonArrow from "./ButtonArrow";
 import { useContext, useEffect, useRef, useState } from "react";
 import { useLanguage } from "../../LanguageProvider";
 import { OrderContext } from "./OrderProvider";
@@ -45,9 +46,7 @@ export default function FloatingActions({ onScrollTo }: { onScrollTo: (selector:
         <button type="button" aria-label={t("العودة للأعلى")} title={t("العودة للأعلى")}
           onClick={() => onScrollTo("#hero")}
           className={base + " max-sm:me-auto border-[#DFCBB7] bg-[#FFF9F1] text-[#43200E] hover:bg-[#F6E9D8]"}>
-          <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M5 11l7-7 7 7M12 4v16" />
-          </svg>
+          <ButtonArrow direction="up" className="size-6" />
         </button>
       )}
       <button type="button" aria-label={t("اطلب عبر واتساب")} title={t("اطلب عبر واتساب")}

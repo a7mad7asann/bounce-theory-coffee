@@ -20,7 +20,7 @@
 | القائمة وروابط الأقسام | `sections/Navbar` و`sections/Footer` | قائمة الموبايل داخل Navbar هي dialog جانبي تحت 1024 بكسل. حافظ على تطابق المعرفات أدناه |
 | بداية الصفحة | `sections/HeroSection` | `#hero` والشجرة وظلال الأوراق |
 | اكتشف قهوتك | `ui/CoffeeFinder` و`src/App.tsx` | زر البانر والشريط قبيل الرحلة يفتحان #coffee-finder. يحمّل App محتوى النافذة عند فتحها. الأسئلة تختار التحميص والخلطة والوزن من PRODUCTS. الترتيب من التجربة للاستهلاك العائلي هو 10 و50 و100 و125 و250 جم. تضيف النتيجة عبوة عبر CartContext وتفتح السلة. |
-| رحلة البن | `sections/ScrollStory` | `#story` والنصوص والصور وتوقيت الحركة. تستخدم أول مرحلة coffee-cherries.webp بعرض 640 وcoffee-cherries-hd.webp بعرض 1152 من public/assets عبر srcSet. |
+| رحلة البن | `sections/ScrollStory` و`sections/journeyScene.ts` | `#story` والنصوص ومؤشر التقدّم في ScrollStory. يرسم journeyScene شوال الخيش والمحمصة والمطحنة على Canvas ويستخدم صور bean-green وbean-roasted من public/assets وعبوات 250 جم من src/assets/packs. |
 | طريقة التحضير | `sections/BrewingRitual` | `#ritual` ثلاث خطوات مرقّمة مع صورة `src/assets/photos/pouring.webp` |
 | عرض المجموعة واختيار المنتج | `sections/ProductCarousel` و`sections/ProductHeading` و`sections/ProductSkeleton` | يثبّت App عنوان #products ويعرض كروت تحميل لحين جاهزية Swiper React. طابق عددها مع نقاط التغيير 600 و920 و1240 بكسل. يحفظ السلايدر موضعه عند تغيير اللغة. يمسح continueShopping الفلاتر عند بقاء نتيجة واحدة فقط. تحت 640 بكسل يعرض FilterPanel الفلاتر في نافذة سفلية. |
 | الأزرار العائمة | `ui/FloatingActions` داخل App | يفتح واتساب السلة أو نموذج الطلب السريع لو السلة فارغة، ويظهر سهم العودة بعد التمرير 360 بكسل. تتحرك الأزرار فوق منطقة data-product-details حتى لا تغطيها. |
@@ -47,7 +47,7 @@
 
 - في HeroSection تستخدم خلفية hero-landscape ظل صورة شجرة البن نفسها مع تلال CoffeeHills. اضبط حجم الشجرة وحركة النسيم في .hero-tree وtree-breeze في src/index.css. لا تضع حبوبًا محمّصة بجانب الشجرة.
 - البانر الرئيسي بدون عبوة أو شارة تحميص. Hero3D وPouch خارج مسار العرض، وتظهر العبوات في قسم المنتجات.
-- مراحل الرحلة الست في ScrollStory. يحدد IntersectionObserver المرحلة في منتصف الشاشة. تنسيقات journey في src/index.css تثبّت الصورة مع مؤشر رأسي من عرض 900 وارتفاع 560 بكسل. تستخدم الشاشات الأصغر Swiper بالسحب والأسهم دون تشغيل تلقائي. تنعدم مدة الانتقال عند تقليل الحركة. أبقِ شرط matchMedia مطابقًا لـ CSS.
+- مراحل الرحلة الخمس من البن الأخضر للتحميص والطحن والتعبئة ثم المجموعة. تثبّت تنسيقات journey في src/index.css المشهد على الموبايل والكمبيوتر. تنقل أزرار المراحل إلى مواضعها على مسار التمرير نفسه. يحدد موضع التمرير إطار الحركة في الاتجاهين، وعند تقليل الحركة تظهر لقطة ثابتة لكل مرحلة. يمرّر App دالة الانتقال للمنتجات.
 - محرك choreography/engine.ts وBeanField وParticles وBrewingAndPouring3D خارج مسار العرض الحالي. اختبر التمرير في الاتجاهين على الكمبيوتر والموبايل وتقليل الحركة.
 
 ## التشغيل والتحقق
