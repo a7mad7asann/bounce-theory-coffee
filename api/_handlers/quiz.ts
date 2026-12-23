@@ -1,4 +1,4 @@
-import { applyCors, getServiceSupabase, type ApiRequest, type ApiResponse } from "./_lib/supabase";
+import { applyCors, getServiceSupabase, type ApiRequest, type ApiResponse } from "../_lib/supabase";
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (applyCors(req, res)) return;

@@ -36,8 +36,11 @@
     }
   ],
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/$1" },
+    { "source": "/api/admin/orders/:id/status", "destination": "/api/admin?__route=orders/status&id=:id" },
+    { "source": "/api/admin/:path*", "destination": "/api/admin?__route=:path*" },
+    { "source": "/api/cron/publish-scheduled", "destination": "/api/cron/publish-scheduled" },
+    { "source": "/api/:path*", "destination": "/api/public?__route=:path*" },
     { "source": "/admin", "destination": "/admin.html" },
-    { "source": "/admin/(.*)", "destination": "/admin.html" }
+    { "source": "/admin/:path*", "destination": "/admin.html" }
   ]
 }

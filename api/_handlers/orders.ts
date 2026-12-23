@@ -7,8 +7,8 @@ import {
   getServiceSupabase,
   type ApiRequest,
   type ApiResponse,
-} from "./_lib/supabase";
-import { buildOrderWhatsAppMessage, computeAuthoritativeQuote } from "./_lib/pricing";
+} from "../_lib/supabase";
+import { buildOrderWhatsAppMessage, computeAuthoritativeQuote } from "../_lib/pricing";
 
 function normalizeWaNumber(raw: string): string {
   const digits = raw

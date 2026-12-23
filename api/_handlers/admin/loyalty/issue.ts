@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { applyCors, getBody, hashLoyaltyToken, requireOwnerAuth, type ApiRequest, type ApiResponse } from "../../_lib/supabase";
+import { applyCors, getBody, hashLoyaltyToken, requireOwnerAuth, type ApiRequest, type ApiResponse } from "../../../_lib/supabase";
 
 // Unambiguous uppercase alphanumeric alphabet (excludes 0/O/1/I)
 const CODE_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";

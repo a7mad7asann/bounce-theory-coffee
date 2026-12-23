@@ -1,4 +1,4 @@
-import { applyCors, getBody, requireOwnerAuth, type ApiRequest, type ApiResponse } from "../../_lib/supabase";
+import { applyCors, getBody, requireOwnerAuth, type ApiRequest, type ApiResponse } from "../../../_lib/supabase";
 
 const ALLOWED_REASONS = new Set([
   "manual_adjustment",

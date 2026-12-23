@@ -1,4 +1,4 @@
-import { applyCors, getBody, getServiceSupabase, type ApiRequest, type ApiResponse } from "../_lib/supabase";
+import { applyCors, getBody, getServiceSupabase, type ApiRequest, type ApiResponse } from "../../_lib/supabase";
 
 const ALLOWED_EVENTS = new Set([
   "page_view",

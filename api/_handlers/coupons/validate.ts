@@ -1,5 +1,5 @@
-import { applyCors, getBody, getServiceSupabase, type ApiRequest, type ApiResponse } from "../_lib/supabase";
-import { computeAuthoritativeQuote } from "../_lib/pricing";
+import { applyCors, getBody, getServiceSupabase, type ApiRequest, type ApiResponse } from "../../_lib/supabase";
+import { computeAuthoritativeQuote } from "../../_lib/pricing";
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (applyCors(req, res)) return;

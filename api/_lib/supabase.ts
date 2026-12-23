@@ -3,6 +3,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 export interface ApiRequest {
   method?: string;
+  url?: string;
   headers: Record<string, string | string[] | undefined>;
   query: Record<string, string | string[] | undefined>;
   body?: unknown;
@@ -127,7 +128,14 @@ export async function requireOwnerAuth(
     return null;
   }
 
-  const { data: userData, error: userErr } = await supabase.auth.getUser(token);
+  // Explicit narrow type so Vercel's @vercel/node TypeScript compiler resolves getUser cleanly across supabase-js versions
+  const authApi = supabase.auth as unknown as {
+    getUser: (jwt?: string) => Promise<{
+      data: { user: { id: string; email?: string | null } | null };
+      error: unknown;
+    }>;
+  };
+  const { data: userData, error: userErr } = await authApi.getUser(token);
   if (userErr || !userData?.user) {
     res.status(401).json({ error: "Unauthorized: invalid or expired session" });
     return null;
