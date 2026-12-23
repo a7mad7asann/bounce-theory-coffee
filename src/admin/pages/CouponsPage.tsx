@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash2, Edit3, TicketPercent } from "lucide-react";
 import { adminService } from "../services/adminService";
@@ -6,6 +6,7 @@ import { useAdminAuth } from "../context/AdminAuthContext";
 import { useToast } from "../context/AdminToastContext";
 import { egpToPiastres, formatEGP, piastresToEgpInput } from "../../lib/money";
 import { cairoInputToUtc, formatCairoDateTime, utcToCairoInput } from "../../lib/cairoTime";
+import { COUPON_PREFILL_STORAGE_KEY, type CouponPrefill } from "../data/egyptOccasions";
 import type { CouponRecord, CouponType } from "../../types/storefront";
 import {
   Card,
@@ -42,6 +43,46 @@ export default function CouponsPage() {
   const [saving, setSaving] = useState(false);
 
   const couponsQ = useQuery({ queryKey: ["admin", "coupons"], queryFn: adminService.listCoupons });
+
+  // Consume optional 1-click prefill from the Overview Occasions & Discount Reminders card
+  useEffect(() => {
+    if (couponsQ.isLoading) return;
+    let raw: string | null = null;
+    try {
+      raw = sessionStorage.getItem(COUPON_PREFILL_STORAGE_KEY);
+      if (raw) sessionStorage.removeItem(COUPON_PREFILL_STORAGE_KEY);
+    } catch {
+      return;
+    }
+    if (!raw) return;
+    try {
+      const prefill = JSON.parse(raw) as CouponPrefill;
+      if (!prefill?.code) return;
+      const existing = (couponsQ.data ?? []).find(
+        (c) => c.code.trim().toUpperCase() === prefill.code.trim().toUpperCase()
+      );
+      if (existing) {
+        openEdit(existing);
+      } else {
+        setEditingId(undefined);
+        setCode(prefill.code.toUpperCase());
+        setTitleAr(prefill.titleAr || "");
+        setType(prefill.discountType || "percentage");
+        setValue(prefill.discountValue || "10");
+        setMinOrder("0");
+        setMaxDiscount("");
+        setUsageLimit("");
+        setStartsAt(prefill.startsAt || "");
+        setEndsAt(prefill.endsAt || "");
+        setActive(true);
+        setStackable(false);
+        setNotes(prefill.notes || "");
+        setOpen(true);
+      }
+    } catch {
+      // ignore malformed prefill
+    }
+  }, [couponsQ.isLoading, couponsQ.data]);
 
   const openNew = () => {
     setEditingId(undefined);

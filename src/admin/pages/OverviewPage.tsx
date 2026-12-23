@@ -38,6 +38,7 @@ import {
   inputClass,
 } from "../components/AdminUI";
 import type { AdminRoute } from "../types";
+import OccasionRemindersCard from "../components/OccasionRemindersCard";
 
 type DatePreset = "today" | "yesterday" | "7d" | "30d" | "this_month" | "prev_month" | "custom";
 
@@ -320,6 +321,9 @@ export default function OverviewPage({ navigate }: { navigate: (to: AdminRoute) 
           )}
         </Card>
       </div>
+
+      {/* Occasions & Discount Reminders */}
+      <OccasionRemindersCard coupons={couponsQ.data ?? []} navigate={navigate} />
 
       {/* Bottom panels */}
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-3">
