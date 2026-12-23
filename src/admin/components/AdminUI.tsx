@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from "react";
-import { X, AlertTriangle } from "lucide-react";
+import { X } from "lucide-react";
 import type { LocalizedText, OrderStatus, InventoryStatus } from "../../types/storefront";
 
 export function PageHeader({
@@ -263,20 +263,7 @@ export function EmptyState({
 }
 
 export function SetupNotice() {
-  return (
-    <div className="mb-5 flex items-start gap-3 rounded-2xl border border-[#9A572D]/30 bg-[#FFF7ED] p-4 text-sm text-[#6D3B1B]">
-      <AlertTriangle className="mt-0.5 size-5 shrink-0 text-[#9A572D]" />
-      <div>
-        <p className="font-bold">وضع الإعداد الأولي (Supabase غير متصل بعد)</p>
-        <p className="mt-0.5 text-xs leading-6">
-          البيانات المعروضة حاليًا هي الإعدادات الأساسية المعتمدة من المستودع فقط. لحفظ التعديلات ونشرها وإدارة الطلبات والمخزون فعليًا،
-          أضف متغيرات <code className="rounded bg-white/80 px-1.5 py-0.5 font-mono">VITE_SUPABASE_URL</code> و{" "}
-          <code className="rounded bg-white/80 px-1.5 py-0.5 font-mono">VITE_SUPABASE_ANON_KEY</code> حسب ملف{" "}
-          <code className="rounded bg-white/80 px-1.5 py-0.5 font-mono">SUPABASE_SETUP.md</code>.
-        </p>
-      </div>
-    </div>
-  );
+  return null;
 }
 
 export function Modal({

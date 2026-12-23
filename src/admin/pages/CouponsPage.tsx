@@ -166,6 +166,20 @@ export default function CouponsPage() {
     }
   };
 
+  const toggleActive = async (c: CouponRecord) => {
+    if (!configured) {
+      push("warning", "أكمل ربط قاعدة البيانات أولاً لتفعيل أو إيقاف الكوبون.");
+      return;
+    }
+    try {
+      await adminService.upsertCoupon({ ...c, active: !c.active });
+      await qc.invalidateQueries({ queryKey: ["admin", "coupons"] });
+      push("success", !c.active ? `تم تفعيل الكوبون ${c.code}` : `تم إيقاف الكوبون ${c.code}`);
+    } catch (err) {
+      push("error", err instanceof Error ? err.message : "تعذّر تحديث حالة الكوبون.");
+    }
+  };
+
   return (
     <div>
       <PageHeader
@@ -210,9 +224,19 @@ export default function CouponsPage() {
                       {c.startsAt ? formatCairoDateTime(c.startsAt) : "فوري"} ← {c.endsAt ? formatCairoDateTime(c.endsAt) : "مفتوح"}
                     </td>
                     <td className="px-3 py-3">
-                      <span className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-bold ${c.active ? "border-[#48735A]/30 bg-[#48735A]/12 text-[#2E523D]" : "border-[#E8E2D8] bg-[#F7F5F0] text-[#7B6557]"}`}>
-                        {c.active ? "نشط" : "متوقف"}
-                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void toggleActive(c)}
+                        title={c.active ? "اضغط لإيقاف الكوبون" : "اضغط لتفعيل الكوبون"}
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${
+                          c.active
+                            ? "border-[#48735A]/30 bg-[#48735A]/12 text-[#2E523D] hover:bg-[#48735A]/20"
+                            : "border-[#9A572D]/30 bg-[#FFF7ED] text-[#9A572D] hover:bg-[#FDEBD3]"
+                        }`}
+                      >
+                        <span className={`size-1.5 rounded-full ${c.active ? "bg-[#48735A]" : "bg-[#9A572D]"}`} />
+                        {c.active ? "مفعّل (إيقاف)" : "جاهز (تفعيل)"}
+                      </button>
                     </td>
                     <td className="px-3 py-3 text-end">
                       <div className="flex justify-end gap-1">

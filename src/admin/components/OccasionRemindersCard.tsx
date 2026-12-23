@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
-import { CalendarDays, CheckCircle2, Sparkles, TicketPercent, Image as ImageIcon, ChevronDown, ChevronUp } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { CalendarDays, CheckCircle2, Power, Sparkles, TicketPercent, Image as ImageIcon, ChevronDown, ChevronUp } from "lucide-react";
 import {
   COUPON_PREFILL_STORAGE_KEY,
   EGYPT_OCCASIONS_2027,
@@ -9,6 +10,9 @@ import {
   type CouponPrefill,
   type SokoonOccasion,
 } from "../data/egyptOccasions";
+import { adminService } from "../services/adminService";
+import { useAdminAuth } from "../context/AdminAuthContext";
+import { useToast } from "../context/AdminToastContext";
 import type { CouponRecord } from "../../types/storefront";
 import type { AdminRoute } from "../types";
 import { Card } from "./AdminUI";
@@ -40,31 +44,38 @@ interface Props {
 }
 
 export default function OccasionRemindersCard({ coupons, navigate }: Props) {
+  const { configured } = useAdminAuth();
+  const { push } = useToast();
+  const qc = useQueryClient();
+
   const [showAll, setShowAll] = useState(false);
   const [ackedIds, setAckedIds] = useState<Set<string>>(() => loadAcked());
+  const [togglingCode, setTogglingCode] = useState<string | null>(null);
 
   const todayYmd = useMemo(() => getTodayCairoYmd(), []);
-  const couponCodeSet = useMemo(
-    () => new Set(coupons.map((c) => c.code.trim().toUpperCase())),
-    [coupons]
-  );
+  const couponsByCode = useMemo(() => {
+    const map = new Map<string, CouponRecord>();
+    for (const c of coupons) map.set(c.code.trim().toUpperCase(), c);
+    return map;
+  }, [coupons]);
 
   const items = useMemo(() => {
     return EGYPT_OCCASIONS_2027.map((occ) => {
       const daysToEvent = diffDaysYmd(occ.eventDate, todayYmd);
       const daysToPrep = occ.prepStartDate ? diffDaysYmd(occ.prepStartDate, todayYmd) : daysToEvent;
       const daysToPrepEnd = occ.prepEndDate ? diffDaysYmd(occ.prepEndDate, todayYmd) : daysToEvent;
-      const isCouponCreated = Boolean(occ.suggestedCode && couponCodeSet.has(occ.suggestedCode.toUpperCase()));
+      const linkedCoupon = occ.suggestedCode ? couponsByCode.get(occ.suggestedCode.toUpperCase()) ?? null : null;
+      const isCouponActive = Boolean(linkedCoupon?.active);
       const isPrepWindowNow = occ.prepStartDate !== null && daysToPrep <= 0 && daysToPrepEnd >= 0;
       const isSoon = (daysToPrep >= 0 && daysToPrep <= 14) || isPrepWindowNow;
       const isPassed = Math.max(daysToEvent, daysToPrepEnd) < 0;
       const isAcked = ackedIds.has(occ.id);
-      return { occ, daysToEvent, daysToPrep, isCouponCreated, isPrepWindowNow, isSoon, isPassed, isAcked };
+      return { occ, daysToEvent, daysToPrep, linkedCoupon, isCouponActive, isPrepWindowNow, isSoon, isPassed, isAcked };
     }).filter((x) => showAll || !x.isPassed);
-  }, [todayYmd, couponCodeSet, ackedIds, showAll]);
+  }, [todayYmd, couponsByCode, ackedIds, showAll]);
 
   const visible = showAll ? items : items.slice(0, 4);
-  const urgentCount = items.filter((x) => x.isSoon && !x.isCouponCreated && !x.isAcked && x.occ.category !== "greeting_only").length;
+  const urgentCount = items.filter((x) => x.isSoon && !x.isCouponActive && !x.isAcked && x.occ.category !== "greeting_only").length;
 
   const toggleAck = (id: string) => {
     setAckedIds((prev) => {
@@ -76,7 +87,24 @@ export default function OccasionRemindersCard({ coupons, navigate }: Props) {
     });
   };
 
-  const prepareCoupon = (occ: SokoonOccasion) => {
+  const toggleCouponActive = async (coupon: CouponRecord) => {
+    if (!configured) {
+      push("warning", "أكمل تفعيل متغير المفتاح العام على الاستضافة ثم اعمل Redeploy لتفعيل الخصم.");
+      return;
+    }
+    setTogglingCode(coupon.code);
+    try {
+      await adminService.upsertCoupon({ ...coupon, active: !coupon.active });
+      await qc.invalidateQueries({ queryKey: ["admin", "coupons"] });
+      push("success", !coupon.active ? `تم تفعيل خصم ${coupon.code}` : `تم إيقاف خصم ${coupon.code}`);
+    } catch (err) {
+      push("error", err instanceof Error ? err.message : "تعذّر تغيير حالة الخصم.");
+    } finally {
+      setTogglingCode(null);
+    }
+  };
+
+  const openCoupon = (occ: SokoonOccasion) => {
     if (!occ.suggestedCode || !occ.suggestedOfferType) {
       navigate("/admin/coupons");
       return;
@@ -125,7 +153,7 @@ export default function OccasionRemindersCard({ coupons, navigate }: Props) {
               )}
             </h2>
             <p className="text-xs text-[#7B6557]">
-              بتوقيت القاهرة — تذكير قبل كل مناسبة بوقت كافٍ لتجهيز الكوبون والبانر قبل زحمة الشحن.
+              كل الكوبونات الموسمية محفوظة وجاهزة وموقوفة افتراضيًا — فعّل أي خصم بضغطة واحدة فقط.
             </p>
           </div>
         </div>
@@ -143,25 +171,29 @@ export default function OccasionRemindersCard({ coupons, navigate }: Props) {
         <p className="py-4 text-center text-sm text-[#7B6557]">لا توجد مناسبات متبقية في هذا العام — اضغط «عرض كل المناسبات» لمراجعة التقويم.</p>
       ) : (
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-          {visible.map(({ occ, daysToEvent, daysToPrep, isCouponCreated, isPrepWindowNow, isSoon, isPassed, isAcked }) => {
+          {visible.map(({ occ, daysToEvent, daysToPrep, linkedCoupon, isCouponActive, isPrepWindowNow, isSoon, isPassed, isAcked }) => {
             const isGreeting = occ.category === "greeting_only";
-            const badgeStyle = isCouponCreated
+            const badgeStyle = isCouponActive
               ? "bg-[#EAF4EE] text-[#48735A]"
               : isPrepWindowNow
                 ? "bg-[#9A572D] text-white"
                 : isSoon && !isGreeting
                   ? "bg-[#FFF3DB] text-[#8A5300]"
-                  : "bg-[#F4F1EC] text-[#6B5447]";
+                  : linkedCoupon
+                    ? "bg-[#F5EBE0] text-[#7A3F1A]"
+                    : "bg-[#F4F1EC] text-[#6B5447]";
 
             return (
               <div
                 key={occ.id}
                 className={`flex flex-col justify-between rounded-2xl border p-4 ${
-                  isPrepWindowNow
-                    ? "border-[#9A572D]/50 bg-[#FFF9F2]"
-                    : isPassed
-                      ? "border-[#E8E2D8] bg-[#FAF8F4] opacity-70"
-                      : "border-[#E8E2D8] bg-white"
+                  isCouponActive
+                    ? "border-[#48735A]/40 bg-[#F4F9F6]"
+                    : isPrepWindowNow
+                      ? "border-[#9A572D]/50 bg-[#FFF9F2]"
+                      : isPassed
+                        ? "border-[#E8E2D8] bg-[#FAF8F4] opacity-70"
+                        : "border-[#E8E2D8] bg-white"
                 }`}
               >
                 <div className="space-y-1.5">
@@ -173,9 +205,11 @@ export default function OccasionRemindersCard({ coupons, navigate }: Props) {
                       )}
                     </p>
                     <span className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${badgeStyle}`}>
-                      {isCouponCreated
-                        ? "الكوبون جاهز ✓"
-                        : getCountdownLabel(daysToEvent, daysToPrep, isPrepWindowNow, isPassed)}
+                      {isCouponActive
+                        ? "مفعّل الآن ✓"
+                        : linkedCoupon
+                          ? "جاهز للتفعيل"
+                          : getCountdownLabel(daysToEvent, daysToPrep, isPrepWindowNow, isPassed)}
                     </span>
                   </div>
 
@@ -183,7 +217,7 @@ export default function OccasionRemindersCard({ coupons, navigate }: Props) {
                     المناسبة: <strong>{formatCairoDateShort(occ.eventDate)}</strong>
                     {occ.prepStartDate && occ.prepEndDate && (
                       <>
-                        {" • "}فترة العرض المقترحة: <strong>{occ.prepStartDate}</strong> إلى <strong>{occ.prepEndDate}</strong>
+                        {" • "}فترة العرض: <strong>{occ.prepStartDate}</strong> إلى <strong>{occ.prepEndDate}</strong>
                       </>
                     )}
                   </p>
@@ -198,24 +232,54 @@ export default function OccasionRemindersCard({ coupons, navigate }: Props) {
 
                 {!isPassed && (
                   <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#E8E2D8]/80 pt-3">
-                    {!isGreeting && occ.suggestedCode && (
+                    {!isGreeting && linkedCoupon ? (
+                      <>
+                        <button
+                          type="button"
+                          disabled={togglingCode === linkedCoupon.code}
+                          onClick={() => void toggleCouponActive(linkedCoupon)}
+                          className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold ${
+                            isCouponActive
+                              ? "border border-[#48735A]/40 bg-white text-[#2E523D] hover:bg-[#EAF4EE]"
+                              : "bg-[#48735A] text-white hover:bg-[#3A5E49]"
+                          }`}
+                        >
+                          <Power className="size-3.5" />
+                          {togglingCode === linkedCoupon.code
+                            ? "جاري التحديث…"
+                            : isCouponActive
+                              ? `إيقاف (${linkedCoupon.code})`
+                              : `تفعيل الآن (${linkedCoupon.code})`}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openCoupon(occ)}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E2D8] bg-[#FAF8F4] px-3 py-1.5 text-xs font-bold text-[#482819] hover:bg-[#F3EEE6]"
+                        >
+                          <TicketPercent className="size-3.5" />
+                          تعديل
+                        </button>
+                      </>
+                    ) : !isGreeting && occ.suggestedCode ? (
                       <button
                         type="button"
-                        onClick={() => prepareCoupon(occ)}
+                        onClick={() => openCoupon(occ)}
                         className="inline-flex items-center gap-1.5 rounded-xl bg-[#482819] px-3 py-1.5 text-xs font-bold text-[#FFF5E7] hover:bg-[#5E3622]"
                       >
                         <TicketPercent className="size-3.5" />
-                        {isCouponCreated ? `مراجعة الكوبون (${occ.suggestedCode})` : `جهّز الكوبون (${occ.suggestedCode})`}
+                        تجهيز ({occ.suggestedCode})
                       </button>
-                    )}
+                    ) : null}
+
                     <button
                       type="button"
                       onClick={() => navigate("/admin/banners")}
                       className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E2D8] bg-[#FAF8F4] px-3 py-1.5 text-xs font-bold text-[#482819] hover:bg-[#F3EEE6]"
                     >
                       <ImageIcon className="size-3.5" />
-                      {isGreeting ? "بانر تهنئة" : "إضافة بانر"}
+                      {isGreeting ? "بانر تهنئة" : "بانر"}
                     </button>
+
                     <button
                       type="button"
                       onClick={() => toggleAck(occ.id)}

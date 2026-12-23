@@ -218,6 +218,18 @@ export default function AdminLayout({
                 {session.user.email}
               </span>
             )}
+            <button
+              type="button"
+              onClick={async () => {
+                await signOut();
+                navigate("/admin/login");
+              }}
+              aria-label="تسجيل الخروج"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#9A342A]/25 bg-[#FEF2F2] px-3 py-1.5 text-xs font-bold text-[#9A342A] hover:bg-[#FEE2E2]"
+            >
+              <LogOut className="size-3.5 shrink-0" />
+              <span>خروج</span>
+            </button>
           </div>
         </header>
 
