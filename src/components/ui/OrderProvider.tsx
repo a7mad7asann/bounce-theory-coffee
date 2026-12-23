@@ -2,6 +2,10 @@ import { useLanguage } from "../../LanguageProvider";
 import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { BLENDS, PRODUCTS, PRODUCT_SIZES, ROASTS, formatPrice, type ProductItem } from "../../data/products";
 import { getWhatsAppUrl, hasOrderNumber } from "../../data/contact";
+import { useShippingZones, useSiteSettings, useStorefront, useWebsiteContent } from "../../contexts/StorefrontProvider";
+import { storefrontApi } from "../../lib/api/storefrontApi";
+import { EGYPT_GOVERNORATES } from "../../lib/egyptGovernorates";
+import type { CheckoutQuote } from "../../types/storefront";
 import ShareProduct from "./ShareProduct";
 import { reportStoreEvent } from "../../storeEvents";
 
@@ -127,6 +131,10 @@ function OrderDialog({ initial, preview, review, lines, update, details, setDeta
   onClose: () => void;
 }) {
   const { t, coffeeName, isEnglish } = useLanguage();
+  const { data: storefront, isLiveBackend } = useStorefront();
+  const settings = useSiteSettings();
+  const shippingZones = useShippingZones();
+  const { systemMessages } = useWebsiteContent();
   const dialog = useRef<HTMLDialogElement>(null);
   const [roast, setRoast] = useState(initial.roast);
   const [blend, setBlend] = useState(initial.blend);
@@ -138,13 +146,69 @@ function OrderDialog({ initial, preview, review, lines, update, details, setDeta
   const [confirmClear, setConfirmClear] = useState(false);
   const { addProduct } = useContext(CartContext);
   const [zoom, setZoom] = useState(false);
-  const product = PRODUCTS.find(p => p.size === size && p.roast === roast && p.blend === blend)!;
+
+  // Server checkout states (used when Supabase backend is live)
+  const [govCode, setGovCode] = useState("");
+  const [couponCode, setCouponCode] = useState("");
+  const [loyaltyCode, setLoyaltyCode] = useState("");
+  const [loyaltyPointsToRedeem, setLoyaltyPointsToRedeem] = useState(0);
+  const [quote, setQuote] = useState<CheckoutQuote | null>(null);
+  const [couponFeedback, setCouponFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [orderError, setOrderError] = useState<string | null>(null);
+  const [requestKey, setRequestKey] = useState(() =>
+    typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `req-${Date.now()}-${Math.random().toString(36).slice(2)}`
+  );
+
+  // Regenerate idempotency key when cart items change
+  const cartFingerprint = lines.map((l) => `${l.product.slug}:${l.quantity}`).join("|") + `|${govCode}|${couponCode}|${loyaltyCode}|${loyaltyPointsToRedeem}`;
+  const lastFingerprint = useRef(cartFingerprint);
+  useEffect(() => {
+    if (lastFingerprint.current !== cartFingerprint) {
+      lastFingerprint.current = cartFingerprint;
+      setRequestKey(typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `req-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+      setOrderError(null);
+    }
+  }, [cartFingerprint]);
+
+  useEffect(() => {
+    if (!isLiveBackend || !inCart || !lines.length || !govCode) {
+      setQuote(null);
+      return;
+    }
+    let cancelled = false;
+    storefrontApi.getQuote({
+      items: lines.map((l) => ({ variantId: l.product.slug, quantity: l.quantity })),
+      governorateCode: govCode,
+      couponCode: couponCode.trim() || undefined,
+      loyaltyCardCode: loyaltyCode.trim() || undefined,
+      loyaltyPointsToRedeem,
+    }).then((q) => {
+      if (!cancelled) setQuote(q);
+    }).catch(() => {
+      if (!cancelled) setQuote(null);
+    });
+    return () => { cancelled = true; };
+  }, [isLiveBackend, inCart, lines, govCode, couponCode, loyaltyCode, loyaltyPointsToRedeem]);
+
+  const baseProduct = PRODUCTS.find(p => p.size === size && p.roast === roast && p.blend === blend)!;
+  const liveVariant = storefront.products.find((v) => v.slug === baseProduct.slug);
+  const product = liveVariant
+    ? { ...baseProduct, pricePiastres: liveVariant.effectivePricePiastres }
+    : baseProduct;
+  const productOutOfStock = Boolean(liveVariant && !liveVariant.available);
+
   const fields = { name: t("الاسم"), phone: t("رقم الموبايل"), governorate: t("المحافظة"), address: t("العنوان"), notes: t("ملاحظات") };
   const autoComplete = { name: "name", phone: "tel", governorate: "address-level1", address: "street-address", notes: "off" };
-  const total = lines.length && lines.every(line => line.product.pricePiastres !== null)
-    ? formatPrice(lines.reduce((sum, line) => sum + (line.product.pricePiastres ?? 0) * line.quantity, 0), isEnglish)
+  const totalPiastres = lines.length && lines.every(line => line.product.pricePiastres !== null)
+    ? lines.reduce((sum, line) => sum + (line.product.pricePiastres ?? 0) * line.quantity, 0)
     : null;
-  const keys = Object.keys(fields) as (keyof Details)[];
+  const total = totalPiastres !== null ? formatPrice(totalPiastres, isEnglish) : null;
+  const keys = (isLiveBackend && shippingZones.length > 0
+    ? (["name", "phone", "address", "notes"] as const)
+    : (Object.keys(fields) as (keyof Details)[]));
+  const waNum = (settings.whatsappNumber || "").replace(/\D/g, "");
+  const effectiveHasNumber = Boolean(waNum || hasOrderNumber);
   const message = [
     isEnglish ? "Hi Sokoon, I’d like to order Turkish coffee ☕" : "أهلاً سُكون، عايز أطلب قهوة تركية ☕",
     ...lines.map(({ product: p, quantity: qty }) =>
@@ -193,7 +257,61 @@ function OrderDialog({ initial, preview, review, lines, update, details, setDeta
       dialog.current?.close();
     }
   };
-  const url = getWhatsAppUrl(message);
+  const url = waNum ? `https://wa.me/${waNum}?text=${encodeURIComponent(message)}` : getWhatsAppUrl(message);
+
+  const applyCoupon = async () => {
+    if (!couponCode.trim()) return;
+    setCouponFeedback(null);
+    try {
+      const res = await storefrontApi.validateCoupon({
+        code: couponCode.trim(),
+        items: lines.map((l) => ({ variantId: l.product.slug, quantity: l.quantity })),
+        governorateCode: govCode || undefined,
+      });
+      setCouponFeedback({
+        ok: res.valid,
+        text: isEnglish ? res.messageEn : res.messageAr,
+      });
+    } catch {
+      setCouponFeedback({
+        ok: false,
+        text: isEnglish ? systemMessages.couponInvalidError.en : systemMessages.couponInvalidError.ar,
+      });
+    }
+  };
+
+  const submitLiveOrder = async () => {
+    if (submitting) return;
+    if (!govCode) {
+      setOrderError(isEnglish ? "Please select a delivery governorate first." : "اختر محافظة التوصيل أولاً.");
+      return;
+    }
+    setSubmitting(true);
+    setOrderError(null);
+    try {
+      const result = await storefrontApi.createOrder({
+        requestKey,
+        items: lines.map((l) => ({ variantId: l.product.slug, quantity: l.quantity })),
+        governorateCode: govCode,
+        couponCode: couponCode.trim() || undefined,
+        loyaltyCardCode: loyaltyCode.trim() || undefined,
+        loyaltyPointsToRedeem,
+        customerName: details.name.trim(),
+        customerPhone: details.phone.trim(),
+        deliveryAddress: details.address.trim(),
+        orderNotes: details.notes.trim(),
+        language: isEnglish ? "en" : "ar",
+      });
+      reportStoreEvent("begin_checkout", lines.map(line => ({ item_id: line.product.slug, quantity: line.quantity })));
+      // Open WhatsApp ONLY AFTER order is saved in the database!
+      window.open(result.whatsappUrl, "_blank", "noopener,noreferrer");
+    } catch (err) {
+      // NEVER open WhatsApp if order creation fails!
+      setOrderError(err instanceof Error ? err.message : (isEnglish ? systemMessages.orderCreateError.en : systemMessages.orderCreateError.ar));
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   useEffect(() => {
     dialog.current?.showModal();
@@ -254,7 +372,9 @@ function OrderDialog({ initial, preview, review, lines, update, details, setDeta
             {product.pricePiastres !== null && <p>{formatPrice(product.pricePiastres * quantity, isEnglish)}</p>}
             <div className="flex items-center gap-3">
               {editing && <button type="button" className="min-h-12 rounded-xl px-3 font-bold" onClick={returnToCart}>{t("إلغاء")}</button>}
-              <button type="button" className={action} onClick={save}>{t(editing ? "حفظ التعديلات" : "أضف للسلة")}</button>
+              <button type="button" disabled={productOutOfStock} className={`${action} disabled:cursor-not-allowed disabled:opacity-55`} onClick={save}>
+                {productOutOfStock ? (isEnglish ? "Out of stock" : "غير متوفر حاليًا") : t(editing ? "حفظ التعديلات" : "أضف للسلة")}
+              </button>
             </div>
           </div>
         </div> : !lines.length ? (
@@ -300,35 +420,158 @@ function OrderDialog({ initial, preview, review, lines, update, details, setDeta
             <button type="button" className="min-h-11 grow rounded-xl border border-[#AC5725] px-2 font-bold" onClick={shop}>{t("أضف منتج تاني")}</button>
             <button type="button" className="min-h-11 rounded-xl px-1 text-sm font-bold text-[#91421B]" onClick={() => setConfirmClear(true)}>{t("تفريغ السلة")}</button>
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#F6E9D8] p-4 font-bold" aria-live="polite">
-            <span>{t("الإجمالي قبل الشحن")}</span>
-            <span>{total ?? t("السعر عند الطلب")}</span>
+          {isLiveBackend && shippingZones.length > 0 && (
+            <div className="space-y-3 rounded-xl border border-[#DFCBB7] bg-white/80 p-3.5">
+              <label className="block text-sm font-semibold">
+                {t("المحافظة")} *
+                <select
+                  value={govCode}
+                  onChange={(e) => { setGovCode(e.target.value); setOrderError(null); }}
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#DFCBB7] bg-white px-3 text-base"
+                >
+                  <option value="">{isEnglish ? "Select governorate…" : "اختر المحافظة…"}</option>
+                  {shippingZones.filter((z) => z.enabled).map((z) => (
+                    <option key={z.governorateCode} value={z.governorateCode}>
+                      {isEnglish ? z.nameEn : z.nameAr} — {formatPrice(z.feePiastres, isEnglish)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <div>
+                <label className="block text-sm font-semibold">
+                  {isEnglish ? "Coupon code" : "كود الخصم (اختياري)"}
+                  <div className="mt-1 flex gap-2">
+                    <input
+                      type="text"
+                      dir="ltr"
+                      value={couponCode}
+                      maxLength={40}
+                      onChange={(e) => { setCouponCode(e.target.value.toUpperCase()); setCouponFeedback(null); }}
+                      placeholder="SOKOON10"
+                      className="min-h-11 flex-1 rounded-xl border border-[#DFCBB7] bg-white px-3 text-sm uppercase"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void applyCoupon()}
+                      className="min-h-11 rounded-xl border border-[#43200E] px-4 text-sm font-bold text-[#43200E] hover:bg-[#F6E9D8]"
+                    >
+                      {isEnglish ? "Apply" : "تطبيق"}
+                    </button>
+                  </div>
+                </label>
+                {couponFeedback && (
+                  <p className={`mt-1 text-xs font-semibold ${couponFeedback.ok ? "text-[#15734F]" : "text-[#91421B]"}`}>
+                    {couponFeedback.text}
+                  </p>
+                )}
+              </div>
+
+              {settings.loyaltyEnabled && (
+                <label className="block text-sm font-semibold">
+                  {isEnglish ? "Loyalty card code (optional)" : "كود كارت الولاء (اختياري)"}
+                  <input
+                    type="text"
+                    dir="ltr"
+                    value={loyaltyCode}
+                    maxLength={80}
+                    onChange={(e) => { setLoyaltyCode(e.target.value); setLoyaltyPointsToRedeem(0); }}
+                    className="mt-1 min-h-11 w-full rounded-xl border border-[#DFCBB7] bg-white px-3 text-sm"
+                  />
+                </label>
+              )}
+            </div>
+          )}
+
+          <div className="space-y-1.5 rounded-xl bg-[#F6E9D8] p-4 text-sm font-bold" aria-live="polite">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span>{t("الإجمالي قبل الشحن")}</span>
+              <span>{quote ? formatPrice(quote.subtotalPiastres, isEnglish) : (total ?? t("السعر عند الطلب"))}</span>
+            </div>
+            {quote && quote.discountPiastres > 0 && (
+              <div className="flex items-center justify-between text-[#15734F]">
+                <span>{isEnglish ? "Discount" : "الخصم"}</span>
+                <span>−{formatPrice(quote.discountPiastres, isEnglish)}</span>
+              </div>
+            )}
+            {quote && quote.loyaltyDiscountPiastres > 0 && (
+              <div className="flex items-center justify-between text-[#15734F]">
+                <span>{isEnglish ? "Loyalty discount" : "خصم نقاط الولاء"}</span>
+                <span>−{formatPrice(quote.loyaltyDiscountPiastres, isEnglish)}</span>
+              </div>
+            )}
+            {quote && (
+              <>
+                <div className="flex items-center justify-between">
+                  <span>{isEnglish ? "Shipping" : "الشحن"}</span>
+                  <span>{quote.shippingFeePiastres === 0 ? (isEnglish ? "Free" : "مجاني") : formatPrice(quote.shippingFeePiastres, isEnglish)}</span>
+                </div>
+                <div className="flex items-center justify-between border-t border-[#DFCBB7] pt-2 text-base">
+                  <span>{isEnglish ? "Total" : "الإجمالي النهائي"}</span>
+                  <span>{formatPrice(quote.totalPiastres, isEnglish)}</span>
+                </div>
+              </>
+            )}
           </div>
           <p className="text-sm">{t("بيانات اختيارية بتظهر في رسالة واتساب")}</p>
           {keys.map(key => (
             <label key={key} className="block text-sm font-semibold">
               {fields[key]}
-              <input type={key === "phone" ? "tel" : "text"} value={details[key]} autoComplete={autoComplete[key]}
-                maxLength={key === "phone" ? 24 : key === "name" ? 80 : 240} dir={key === "phone" ? "ltr" : "auto"}
-                onChange={e => setDetails({ ...details, [key]: e.target.value })}
-                className="mt-1 min-h-11 w-full rounded-xl border border-[#DFCBB7] bg-white px-3 text-base" />
+              {key === "governorate" ? (
+                <select
+                  value={details.governorate}
+                  autoComplete="address-level1"
+                  onChange={e => setDetails({ ...details, governorate: e.target.value })}
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#DFCBB7] bg-white px-3 text-base"
+                >
+                  <option value="">{isEnglish ? "Select governorate…" : "اختر المحافظة…"}</option>
+                  {EGYPT_GOVERNORATES.map(g => {
+                    const label = isEnglish ? g.nameEn : g.nameAr;
+                    return (
+                      <option key={g.code} value={label}>
+                        {label}
+                      </option>
+                    );
+                  })}
+                </select>
+              ) : (
+                <input type={key === "phone" ? "tel" : "text"} value={details[key]} autoComplete={autoComplete[key]}
+                  maxLength={key === "phone" ? 24 : key === "name" ? 80 : 240} dir={key === "phone" ? "ltr" : "auto"}
+                  onChange={e => setDetails({ ...details, [key]: e.target.value })}
+                  className="mt-1 min-h-11 w-full rounded-xl border border-[#DFCBB7] bg-white px-3 text-base" />
+              )}
             </label>
           ))}
         </div>
         <div className="space-y-3 bg-[#F6E9D8] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+          {orderError && (
+            <p role="alert" className="rounded-xl border border-[#8E3524]/30 bg-[#FFF5E7] px-3 py-2 text-sm font-bold text-[#8E3524]">
+              {orderError}
+            </p>
+          )}
           <p className="text-sm text-[#704E3A]">
-            {t(hasOrderNumber
+            {t(effectiveHasNumber
               ? "هتفتح محادثة سُكون برسالة جاهزة. راجع الطلب واضغط إرسال."
               : "اختار محادثة سُكون في واتساب، وراجع تفاصيل الطلب واضغط إرسال.")}
           </p>
-          <a href={url} target="_blank" rel="noopener noreferrer" className={action}
-            onClick={() => reportStoreEvent("begin_checkout", lines.map(line => ({ item_id: line.product.slug, quantity: line.quantity })))}>
-            <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
-              <path d="M21 11.5A9 9 0 0 1 8 20l-5 1 1.3-4.8A9 9 0 1 1 21 11.5Z" />
-              <path strokeLinecap="round" d="M8 8q1 6 7 8l1.5-2M8 8l2-1" />
-            </svg>
-            {t("متابعة على واتساب")}
-          </a>
+          {isLiveBackend ? (
+            <button type="button" disabled={submitting} onClick={() => void submitLiveOrder()} className={`${action} disabled:opacity-60`}>
+              <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+                <path d="M21 11.5A9 9 0 0 1 8 20l-5 1 1.3-4.8A9 9 0 1 1 21 11.5Z" />
+                <path strokeLinecap="round" d="M8 8q1 6 7 8l1.5-2M8 8l2-1" />
+              </svg>
+              {submitting ? (isEnglish ? "Saving order…" : "جاري تسجيل الطلب…") : t("متابعة على واتساب")}
+            </button>
+          ) : (
+            <a href={url} target="_blank" rel="noopener noreferrer" className={action}
+              onClick={() => reportStoreEvent("begin_checkout", lines.map(line => ({ item_id: line.product.slug, quantity: line.quantity })))}>
+              <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
+                <path d="M21 11.5A9 9 0 0 1 8 20l-5 1 1.3-4.8A9 9 0 1 1 21 11.5Z" />
+                <path strokeLinecap="round" d="M8 8q1 6 7 8l1.5-2M8 8l2-1" />
+              </svg>
+              {t("متابعة على واتساب")}
+            </a>
+          )}
         </div>
         </>}
       </div>

@@ -1,11 +1,25 @@
 import type { Ref } from "react";
 import { useLanguage } from "../../LanguageProvider";
-import { contactNumber, facebook, getWhatsAppUrl, instagram } from "../../data/contact";
+import { contactNumber as envContact, facebook as envFb, instagram as envIg } from "../../data/contact";
+import { useSiteSettings, useWebsiteContent } from "../../contexts/StorefrontProvider";
 
 export default function ContactDialog({ ref }: { ref: Ref<HTMLDialogElement> }) {
-  const { t } = useLanguage();
+  const { t, isEnglish } = useLanguage();
+  const settings = useSiteSettings();
+  const { systemMessages } = useWebsiteContent();
   const message = t("أهلًا سُكون، عندي استفسار عن القهوة.");
   const socialClass = "flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#AC5725]/35 text-sm font-semibold hover:bg-[#F6E9D8]";
+
+  const rawNum = (settings.whatsappNumber || envContact || "")
+    .replace(/[٠-٩]/g, (digit: string) => String(digit.charCodeAt(0) - 1632))
+    .replace(/[\s()-]/g, "")
+    .replace(/^(\+|00)/, "");
+  const normalizedNum = /^01[0125]\d{8}$/.test(rawNum) ? "20" + rawNum.slice(1) : rawNum;
+  const contactNumber = /^[1-9]\d{7,14}$/.test(normalizedNum) ? normalizedNum : "";
+  const waUrl = "https://wa.me/" + contactNumber + "?text=" + encodeURIComponent(message);
+  const facebook = settings.facebookUrl || envFb;
+  const instagram = settings.instagramUrl || envIg;
+  const loc = (v: { ar: string; en: string }) => (isEnglish ? v.en || v.ar : v.ar);
 
   return (
     <dialog ref={ref} id="contact-dialog" aria-labelledby="contact-title" data-lenis-prevent
@@ -22,14 +36,14 @@ export default function ContactDialog({ ref }: { ref: Ref<HTMLDialogElement> }) 
           </button>
         </form>
         <img loading="lazy" src="/sokoon/Sokoon-Branch.svg" alt="" className="mx-auto h-12" />
-        <h2 id="contact-title" className="mt-3 text-3xl font-bold">{t("تواصل معنا")}</h2>
-        <p className="mt-2 text-sm text-[#704E3A]">{t("محتاج مساعدة في اختيار البن أو عندك سؤال عن التوصيل؟")}</p>
-        <a href={getWhatsAppUrl(message)} target="_blank" rel="noopener noreferrer"
+        <h2 id="contact-title" className="mt-3 text-3xl font-bold">{loc(systemMessages.contactDialogTitle)}</h2>
+        <p className="mt-2 text-sm text-[#704E3A]">{loc(systemMessages.contactDialogDescription)}</p>
+        <a href={waUrl} target="_blank" rel="noopener noreferrer"
           className="mt-6 flex min-h-14 items-center justify-center gap-3 rounded-xl bg-[#43200E] font-bold text-[#FFF5E7] hover:bg-[#673219]">
           <svg aria-hidden="true" viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 11.5a9 9 0 0 1-13 8L3 21l1.5-5A9 9 0 1 1 21 11.5ZM8 12h.1m3.9 0h.1m3.9 0h.1" />
           </svg>
-          {t("استفسر على واتساب")}
+          {loc(systemMessages.contactWhatsappCta)}
         </a>
         {contactNumber && (
           <a href={`tel:+${contactNumber}`} className="mt-3 flex min-h-14 flex-wrap items-center justify-center gap-x-3 rounded-xl border border-[#AC5725]/45 font-bold hover:bg-[#F6E9D8]">
