@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { hashLoyaltyToken, isWithinUtcWindow } from "./supabase";
+import { allocateDiscount } from "../../src/lib/allocateDiscount.js";
+import { hashLoyaltyToken, isWithinUtcWindow } from "./supabase.js";
 
 export interface QuoteItemInput {
   variantId: string;
@@ -19,6 +20,7 @@ export interface ComputedLine {
   unitPricePiastres: number;
   unitCostPiastres: number;
   lineTotalPiastres: number;
+  lineDiscountPiastres: number;
   available: boolean;
   stockQty: number;
 }
@@ -111,6 +113,7 @@ export async function computeAuthoritativeQuote(
       unitPricePiastres: effectivePrice,
       unitCostPiastres: v.cost_piastres ?? 0,
       lineTotalPiastres: lineTotal,
+      lineDiscountPiastres: 0,
       available,
       stockQty: v.stock_qty,
     });
@@ -150,6 +153,7 @@ export async function computeAuthoritativeQuote(
   let couponMessageAr: string | null = null;
   let couponMessageEn: string | null = null;
   let discountPiastres = 0;
+  let eligibleLines = lines;
 
   if (input.couponCode && input.couponCode.trim()) {
     const code = input.couponCode.trim().toUpperCase();
@@ -168,9 +172,10 @@ export async function computeAuthoritativeQuote(
       couponMessageEn = `Minimum order for this coupon is ${(c.min_order_piastres / 100).toFixed(0)} EGP.`;
     } else {
       const applicable: string[] = Array.isArray(c.applicable_variant_ids) ? c.applicable_variant_ids : [];
-      const eligibleSubtotal = applicable.length
-        ? lines.filter((l) => applicable.includes(l.variantId) || applicable.includes(l.slug)).reduce((s, l) => s + l.lineTotalPiastres, 0)
-        : subtotalPiastres;
+      if (applicable.length) {
+        eligibleLines = lines.filter(l => applicable.includes(l.variantId) || applicable.includes(l.slug));
+      }
+      const eligibleSubtotal = eligibleLines.reduce((sum, l) => sum + l.lineTotalPiastres, 0);
 
       if (applicable.length && eligibleSubtotal === 0) {
         couponMessageAr = "الكوبون لا ينطبق على المنتجات المختارة في السلة.";
@@ -200,7 +205,10 @@ export async function computeAuthoritativeQuote(
     }
   }
 
-  discountPiastres = Math.max(0, Math.min(subtotalPiastres, discountPiastres));
+  const eligibleAmounts = eligibleLines.map(l => l.lineTotalPiastres);
+  discountPiastres = Math.max(0, Math.min(eligibleAmounts.reduce((a, b) => a + b, 0), discountPiastres));
+  const couponShares = allocateDiscount(eligibleAmounts, discountPiastres);
+  eligibleLines.forEach((line, i) => { line.lineDiscountPiastres = couponShares[i]; });
 
   // Optional anonymous loyalty card lookup & redemption
   let loyaltyWalletId: string | null = null;
@@ -208,9 +216,9 @@ export async function computeAuthoritativeQuote(
   let loyaltyDiscountPiastres = 0;
   const loyaltyEnabled = Boolean(settings.loyaltyEnabled);
   const spendPerPt = Math.max(100, Number(settings.loyaltySpendPerPointPiastres || 1000));
-  const ptValue = Math.max(0, Number(settings.loyaltyPointValuePiastres || 50));
+  const ptValue = Math.max(0, Number(settings.loyaltyPointValuePiastres ?? 50));
   const minRedeem = Math.max(0, Number(settings.loyaltyMinRedeemPoints || 0));
-  const maxRedeem = Math.max(0, Number(settings.loyaltyMaxRedeemPoints || 1000));
+  const maxRedeem = Math.max(0, Number(settings.loyaltyMaxRedeemPoints ?? 1000));
 
   if (loyaltyEnabled && input.loyaltyCardCode && input.loyaltyCardCode.trim()) {
     const tokenHash = hashLoyaltyToken(input.loyaltyCardCode);
@@ -233,6 +241,16 @@ export async function computeAuthoritativeQuote(
     }
   }
 
+  if (input.loyaltyCardCode?.trim() && !loyaltyWalletId) {
+    errors.push("كارت الولاء غير صالح أو غير متاح حاليًا.");
+  } else if (input.loyaltyPointsToRedeem && input.loyaltyPointsToRedeem !== loyaltyPointsRedeemed) {
+    errors.push("راجع عدد النقاط المتاحة وحدود الاستبدال قبل تأكيد الطلب.");
+  }
+
+  const loyaltyShares = allocateDiscount(
+    lines.map(l => l.lineTotalPiastres - l.lineDiscountPiastres), loyaltyDiscountPiastres
+  );
+  lines.forEach((line, i) => { line.lineDiscountPiastres += loyaltyShares[i]; });
   const netProductsPiastres = Math.max(0, subtotalPiastres - discountPiastres - loyaltyDiscountPiastres);
   const totalPiastres = Math.max(0, netProductsPiastres + shippingFeePiastres);
   const pointsWillEarn = loyaltyEnabled && loyaltyWalletId ? Math.floor(netProductsPiastres / spendPerPt) : 0;

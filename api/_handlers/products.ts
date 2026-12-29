@@ -1,4 +1,4 @@
-import { applyCors, getServiceSupabase, type ApiRequest, type ApiResponse } from "../_lib/supabase";
+import { applyCors, getServiceSupabase, type ApiRequest, type ApiResponse } from "../_lib/supabase.js";
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (applyCors(req, res)) return;
@@ -43,7 +43,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       hasPrintedPack: row.has_printed_pack,
     }));
 
-    res.setHeader("Cache-Control", "public, s-maxage=15, stale-while-revalidate=30");
+    res.setHeader("Cache-Control", "no-store");
     return res.status(200).json({ source: "database", products });
   } catch (err) {
     console.error("products API error:", err);

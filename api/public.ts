@@ -1,13 +1,13 @@
-import type { ApiRequest, ApiResponse } from "./_lib/supabase";
-import storefront from "./_handlers/storefront";
-import products from "./_handlers/products";
-import shipping from "./_handlers/shipping";
-import quiz from "./_handlers/quiz";
-import orders from "./_handlers/orders";
-import couponsValidate from "./_handlers/coupons/validate";
-import checkoutQuote from "./_handlers/checkout/quote";
-import loyaltyLookup from "./_handlers/loyalty/lookup";
-import analyticsEvent from "./_handlers/analytics/event";
+import type { ApiRequest, ApiResponse } from "./_lib/supabase.js";
+import storefront from "./_handlers/storefront.js";
+import products from "./_handlers/products.js";
+import shipping from "./_handlers/shipping.js";
+import quiz from "./_handlers/quiz.js";
+import orders from "./_handlers/orders.js";
+import couponsValidate from "./_handlers/coupons/validate.js";
+import checkoutQuote from "./_handlers/checkout/quote.js";
+import loyaltyLookup from "./_handlers/loyalty/lookup.js";
+import analyticsEvent from "./_handlers/analytics/event.js";
 
 type Handler = (req: ApiRequest, res: ApiResponse) => Promise<unknown> | unknown;
 

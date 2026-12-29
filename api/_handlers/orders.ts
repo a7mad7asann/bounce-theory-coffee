@@ -7,8 +7,8 @@ import {
   getServiceSupabase,
   type ApiRequest,
   type ApiResponse,
-} from "../_lib/supabase";
-import { buildOrderWhatsAppMessage, computeAuthoritativeQuote } from "../_lib/pricing";
+} from "../_lib/supabase.js";
+import { buildOrderWhatsAppMessage, computeAuthoritativeQuote } from "../_lib/pricing.js";
 
 function normalizeWaNumber(raw: string): string {
   const digits = raw
@@ -43,31 +43,37 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     }
 
     // 1. Idempotency check FIRST (repeated clicks return the exact same order without duplicating!)
-    const { data: existing } = await supabase
+    const { data: existing, error: lookupError } = await supabase
       .from("orders")
-      .select("id, order_no, status, total_piastres, subtotal_piastres, discount_piastres, loyalty_discount_piastres, shipping_fee_piastres, whatsapp_message")
+      .select("id, order_no, status, total_piastres, subtotal_piastres, discount_piastres, loyalty_discount_piastres, shipping_fee_piastres, whatsapp_message, order_items(id)")
       .eq("request_key", requestKey)
       .maybeSingle();
 
+    if (lookupError) throw lookupError;
     const { data: settingsRow } = await supabase.from("site_settings").select("settings").eq("id", 1).maybeSingle();
     const waNumber = normalizeWaNumber(
       String((settingsRow?.settings as any)?.whatsappNumber || process.env.VITE_WHATSAPP_NUMBER || "")
     );
 
-    if (existing) {
-      return res.status(200).json({
-        orderId: existing.id,
-        orderNo: existing.order_no,
-        status: existing.status,
-        totalPiastres: existing.total_piastres,
-        subtotalPiastres: existing.subtotal_piastres,
-        discountPiastres: existing.discount_piastres,
-        loyaltyDiscountPiastres: existing.loyalty_discount_piastres,
-        shippingFeePiastres: existing.shipping_fee_piastres,
-        whatsappMessage: existing.whatsapp_message,
-        whatsappUrl: `https://wa.me/${waNumber}?text=${encodeURIComponent(existing.whatsapp_message)}`,
-        duplicate: true,
+    type SavedOrder = NonNullable<typeof existing>;
+    function respond(order: SavedOrder, duplicate: boolean) {
+      return res.status(duplicate ? 200 : 201).json({
+        orderId: order.id,
+        orderNo: order.order_no,
+        status: order.status,
+        totalPiastres: order.total_piastres,
+        subtotalPiastres: order.subtotal_piastres,
+        discountPiastres: order.discount_piastres,
+        loyaltyDiscountPiastres: order.loyalty_discount_piastres,
+        shippingFeePiastres: order.shipping_fee_piastres,
+        whatsappMessage: order.whatsapp_message,
+        whatsappUrl: `https://wa.me/${waNumber}?text=${encodeURIComponent(order.whatsapp_message)}`,
+        duplicate,
       });
+    }
+    if (existing) {
+      if (!existing.order_items.length) return res.status(409).json({ error: "Incomplete order. Contact support." });
+      return respond(existing, true);
     }
 
     // 2. Rate limiting for new public orders
@@ -128,13 +134,11 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       orderNotes,
     });
 
-    // 5. Save PENDING order (does NOT deduct inventory until owner confirms!)
-    const { data: created, error: insertErr } = await supabase
-      .from("orders")
-      .insert({
+    // One transaction owns the request key, lines, coupon, wallet and history.
+    const { data, error } = await supabase.rpc("create_pending_order", {
+      p_order: {
         order_no: orderNo,
         request_key: requestKey,
-        status: "pending",
         governorate_code: quote.zone.code,
         governorate_name_ar: quote.zone.nameAr,
         governorate_name_en: quote.zone.nameEn,
@@ -157,20 +161,9 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         utm_content: utm.utm_content ? String(utm.utm_content).slice(0, 160) : null,
         loyalty_wallet_id: quote.loyaltyWalletId,
         loyalty_points_redeemed: quote.loyaltyPointsRedeemed,
-        stock_deducted: false,
-        stock_restored: false,
         whatsapp_message: whatsappMessage,
-        whatsapp_opened_at: new Date().toISOString(),
-      })
-      .select("id")
-      .single();
-
-    if (insertErr) throw insertErr;
-
-    // 6. Save immutable item snapshots (including unit_cost_piastres at order time)
-    const { error: itemsErr } = await supabase.from("order_items").insert(
-      quote.lines.map((l) => ({
-        order_id: created.id,
+      },
+      p_items: quote.lines.map((l) => ({
         variant_id: l.variantId,
         sku: l.sku,
         slug: l.slug,
@@ -182,91 +175,20 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         quantity: l.quantity,
         unit_price_piastres: l.unitPricePiastres,
         unit_cost_piastres: l.unitCostPiastres,
-        line_discount_piastres: 0,
+        line_discount_piastres: l.lineDiscountPiastres,
         line_total_piastres: l.lineTotalPiastres,
-      }))
-    );
-    if (itemsErr) throw itemsErr;
-
-    await supabase.from("order_status_history").insert({
-      order_id: created.id,
-      from_status: null,
-      to_status: "pending",
-      note: "تم إنشاء الطلب من الموقع قبل فتح واتساب",
+      })),
+      p_free_shipping: quote.freeShippingApplied,
     });
-
-    // 7. Record coupon redemption (prevents double redemption)
-    if (quote.couponId) {
-      await supabase.from("coupon_redemptions").insert({
-        coupon_id: quote.couponId,
-        order_id: created.id,
-        discount_applied_piastres: quote.discountPiastres,
-        free_shipping_applied: quote.freeShippingApplied,
-      });
-      const { data: cRow } = await supabase
-        .from("coupons")
-        .select("usage_count")
-        .eq("id", quote.couponId)
-        .maybeSingle();
-      if (cRow) {
-        await supabase
-          .from("coupons")
-          .update({ usage_count: (cRow.usage_count ?? 0) + 1 })
-          .eq("id", quote.couponId);
+    if (error) {
+      if (error.code === "P0001") {
+        return res.status(409).json({ error: language === "en"
+          ? "Order details changed. Review your cart and try again."
+          : "تغيّرت بيانات الطلب. راجع السلة وحاول مرة أخرى." });
       }
+      throw error;
     }
-
-    // 8. Reserve redeemed loyalty points atomically if requested
-    if (quote.loyaltyWalletId && quote.loyaltyPointsRedeemed > 0) {
-      const { data: wallet } = await supabase
-        .from("loyalty_wallets")
-        .select("balance_points, lifetime_redeemed_points")
-        .eq("id", quote.loyaltyWalletId)
-        .single();
-      if (wallet && wallet.balance_points >= quote.loyaltyPointsRedeemed) {
-        const nextBal = wallet.balance_points - quote.loyaltyPointsRedeemed;
-        await supabase
-          .from("loyalty_wallets")
-          .update({
-            balance_points: nextBal,
-            lifetime_redeemed_points: (wallet.lifetime_redeemed_points ?? 0) + quote.loyaltyPointsRedeemed,
-          })
-          .eq("id", quote.loyaltyWalletId);
-        await supabase.from("loyalty_transactions").insert({
-          wallet_id: quote.loyaltyWalletId,
-          order_id: created.id,
-          delta_points: -quote.loyaltyPointsRedeemed,
-          balance_after: nextBal,
-          reason: "order_redeem",
-          event_key: `loyalty_redeem:${created.id}`,
-          note: `استبدال نقاط في الطلب ${orderNo}`,
-        });
-      }
-    }
-
-    // Record analytics event (distinct from confirmed/delivered orders!)
-    await supabase.from("analytics_events").insert({
-      event_name: "whatsapp_order_created",
-      utm_source: utm.utm_source || null,
-      utm_medium: utm.utm_medium || null,
-      utm_campaign: utm.utm_campaign || null,
-      utm_content: utm.utm_content || null,
-      payload: { order_no: orderNo, total_piastres: quote.totalPiastres },
-    });
-
-    return res.status(201).json({
-      orderId: created.id,
-      orderNo,
-      status: "pending",
-      totalPiastres: quote.totalPiastres,
-      subtotalPiastres: quote.subtotalPiastres,
-      discountPiastres: quote.discountPiastres,
-      loyaltyDiscountPiastres: quote.loyaltyDiscountPiastres,
-      shippingFeePiastres: quote.shippingFeePiastres,
-      whatsappMessage,
-      whatsappUrl: `https://wa.me/${waNumber}?text=${encodeURIComponent(whatsappMessage)}`,
-      duplicate: false,
-    });
+    return respond(data.order, data.duplicate);
   } catch (err) {
     console.error("create order error:", err);
     return res.status(500).json({ error: "تعذّر تسجيل الطلب حاليًا. حاول مرة أخرى." });

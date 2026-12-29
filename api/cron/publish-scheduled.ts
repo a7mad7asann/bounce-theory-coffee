@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
-import { getServiceSupabase, type ApiRequest, type ApiResponse } from "../_lib/supabase";
-import { validateDocumentBeforePublish } from "../_lib/publishValidation";
+import { getServiceSupabase, type ApiRequest, type ApiResponse } from "../_lib/supabase.js";
+import { validateDocumentBeforePublish } from "../_lib/publishValidation.js";
 
 function verifyCronSecret(authHeader: string, expectedSecret: string): boolean {
   const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createDefaultStorefrontPayload } from "../lib/defaultStorefront";
 import { storefrontApi } from "../lib/api/storefrontApi";
 import { isSupabaseConfigured } from "../lib/supabase/client";
@@ -47,38 +47,56 @@ export function StorefrontProvider({
   language?: "ar" | "en";
 }) {
   const [liveData, setLiveData] = useState<StorefrontPayload>(defaultPayload);
-  const [loading, setLoading] = useState(false);
+  const request = useRef(0);
+  const [loading, setLoading] = useState(isSupabaseConfigured);
   const [error, setError] = useState<string | null>(null);
   const [isLiveBackend, setIsLiveBackend] = useState(false);
 
   const load = useCallback(async () => {
     if (previewData) return;
     if (!isSupabaseConfigured) return; // Static approved defaults render identically without network overhead.
+    const id = ++request.current;
     setLoading(true);
     setError(null);
     try {
       const payload = await storefrontApi.getStorefront(language);
-      if (payload && payload.source === "database") {
-        setIsLiveBackend(true);
-        setLiveData({
-          ...defaultPayload,
-          ...payload,
-          settings: payload.settings ?? defaultPayload.settings,
-          navbar: payload.navbar ?? defaultPayload.navbar,
-          footer: payload.footer ?? defaultPayload.footer,
-          systemMessages: payload.systemMessages ?? defaultPayload.systemMessages,
-          quiz: payload.quiz ?? defaultPayload.quiz,
-          sections: Array.isArray(payload.sections) && payload.sections.length ? payload.sections : defaultPayload.sections,
-          products: Array.isArray(payload.products) && payload.products.length ? payload.products : defaultPayload.products,
-          shippingZones: Array.isArray(payload.shippingZones) ? payload.shippingZones : defaultPayload.shippingZones,
-          activeBanners: Array.isArray(payload.activeBanners) ? payload.activeBanners : [],
-        });
+      if (id !== request.current) return;
+      if (payload?.source !== "database" || !Array.isArray(payload.products) || !Array.isArray(payload.shippingZones)) {
+        throw new Error("Missing storefront data");
       }
+      const settings = payload.settings;
+      const defaults = defaultPayload.settings;
+      setIsLiveBackend(true);
+      setLiveData({
+        ...defaultPayload,
+        ...payload,
+        settings: {
+          ...defaults,
+          ...settings,
+          siteName: {
+            ar: settings?.siteName?.ar?.trim() || defaults.siteName.ar,
+            en: settings?.siteName?.en?.trim() || defaults.siteName.en,
+          },
+          maintenanceMessage: {
+            ar: settings?.maintenanceMessage?.ar?.trim() || defaults.maintenanceMessage.ar,
+            en: settings?.maintenanceMessage?.en?.trim() || settings?.maintenanceMessage?.ar?.trim() || defaults.maintenanceMessage.en,
+          },
+        },
+        navbar: payload.navbar ?? defaultPayload.navbar,
+        footer: payload.footer ?? defaultPayload.footer,
+        systemMessages: payload.systemMessages ?? defaultPayload.systemMessages,
+        quiz: payload.quiz ?? defaultPayload.quiz,
+        sections: Array.isArray(payload.sections) ? payload.sections : defaultPayload.sections,
+        products: payload.products.filter(p => p.visible),
+        shippingZones: payload.shippingZones.filter(z => z.enabled),
+        activeBanners: Array.isArray(payload.activeBanners) ? payload.activeBanners : [],
+      });
     } catch (err) {
       // Never masquerade a loading error as out-of-stock!
+      if (id !== request.current) return;
       setError(err instanceof Error ? err.message : "Failed to load storefront data");
     } finally {
-      setLoading(false);
+      if (id === request.current) setLoading(false);
     }
   }, [language, previewData]);
 
@@ -86,6 +104,11 @@ export function StorefrontProvider({
     if (previewData) return;
     captureUtmFromUrl();
     void load();
+    window.addEventListener("focus", load);
+    return () => {
+      ++request.current;
+      window.removeEventListener("focus", load);
+    };
   }, [load, previewData]);
 
   const value = useMemo<StorefrontContextValue>(() => {
@@ -100,6 +123,7 @@ export function StorefrontProvider({
     return {
       data: {
         ...raw,
+        products: !previewData && isSupabaseConfigured && !isLiveBackend ? [] : raw.products,
         sections: filteredSections,
         activeBanners: filteredBanners,
       },

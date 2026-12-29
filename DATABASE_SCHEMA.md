@@ -7,6 +7,11 @@
   - `0002_rls_and_security.sql`
   - `0003_rpc_functions.sql`
   - `0004_storage_buckets.sql`
+  - `0005_security_hardening.sql`
+  - `0006_fk_covering_indexes.sql`
+  - `0007_seed_seasonal_coupons.sql`
+  - `0008_atomic_checkout.sql` تحفظ دالة create_pending_order الطلب وبنوده وسجل الحالة والكوبون والنقاط والحدث في معاملة واحدة. يحتوي line_discount_piastres على حصة البند من خصمي الكوبون والولاء.
+  - `0009_return_loyalty.sql` يرد الخصم المسجّل في دفتر النقاط عند تحويل الطلب إلى مرتجع.
 
 ## الجداول الرئيسية
 1. `admin_users` — قائمة المالك المصرّح له بالدخول (مرتبطة بـ `auth.users`).

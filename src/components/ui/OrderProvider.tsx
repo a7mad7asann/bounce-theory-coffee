@@ -1,5 +1,5 @@
 import { useLanguage } from "../../LanguageProvider";
-import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { BLENDS, PRODUCTS, PRODUCT_SIZES, ROASTS, formatPrice, type ProductItem } from "../../data/products";
 import { getWhatsAppUrl, hasOrderNumber } from "../../data/contact";
 import { useShippingZones, useSiteSettings, useStorefront, useWebsiteContent } from "../../contexts/StorefrontProvider";
@@ -33,7 +33,12 @@ export const CartContext = createContext<{
 
 export default function OrderProvider({ children, onShop }: { children: ReactNode; onShop: () => void }) {
   const [selection, setSelection] = useState<{ product: ProductItem; preview: boolean; review: boolean } | null>(null);
-  const [lines, setLines] = useState<Line[]>([]);
+  const [savedLines, setLines] = useState<Line[]>([]);
+  const { data: { products } } = useStorefront();
+  const lines = useMemo(() => savedLines.map(({ product, quantity }) => {
+    const variant = products.find(v => v.slug === product.slug && v.visible);
+    return { product: { ...product, pricePiastres: variant?.effectivePricePiastres ?? null }, quantity };
+  }), [savedLines, products]);
   useLayoutEffect(() => {
     const cart = restoreCart();
     if (cart.length) setLines(cart);
@@ -131,7 +136,7 @@ function OrderDialog({ initial, preview, review, lines, update, details, setDeta
   onClose: () => void;
 }) {
   const { t, coffeeName, isEnglish } = useLanguage();
-  const { data: storefront, isLiveBackend } = useStorefront();
+  const { data: storefront, isLiveBackend, loading, error: storeError, refresh } = useStorefront();
   const settings = useSiteSettings();
   const shippingZones = useShippingZones();
   const { systemMessages } = useWebsiteContent();
@@ -152,6 +157,8 @@ function OrderDialog({ initial, preview, review, lines, update, details, setDeta
   const [couponCode, setCouponCode] = useState("");
   const [loyaltyCode, setLoyaltyCode] = useState("");
   const [loyaltyPointsToRedeem, setLoyaltyPointsToRedeem] = useState(0);
+  const [quoteFailed, setQuoteFailed] = useState(false);
+  const [quoteRetry, setQuoteRetry] = useState(0);
   const [quote, setQuote] = useState<CheckoutQuote | null>(null);
   const [couponFeedback, setCouponFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -172,10 +179,12 @@ function OrderDialog({ initial, preview, review, lines, update, details, setDeta
   }, [cartFingerprint]);
 
   useEffect(() => {
+    setQuoteFailed(false);
     if (!isLiveBackend || !inCart || !lines.length || !govCode) {
       setQuote(null);
       return;
     }
+    setQuote(null);
     let cancelled = false;
     storefrontApi.getQuote({
       items: lines.map((l) => ({ variantId: l.product.slug, quantity: l.quantity })),
@@ -186,17 +195,23 @@ function OrderDialog({ initial, preview, review, lines, update, details, setDeta
     }).then((q) => {
       if (!cancelled) setQuote(q);
     }).catch(() => {
-      if (!cancelled) setQuote(null);
+      if (!cancelled) setQuoteFailed(true);
     });
     return () => { cancelled = true; };
-  }, [isLiveBackend, inCart, lines, govCode, couponCode, loyaltyCode, loyaltyPointsToRedeem]);
+  }, [isLiveBackend, inCart, lines, govCode, couponCode, loyaltyCode, loyaltyPointsToRedeem, quoteRetry]);
 
   const baseProduct = PRODUCTS.find(p => p.size === size && p.roast === roast && p.blend === blend)!;
   const liveVariant = storefront.products.find((v) => v.slug === baseProduct.slug);
   const product = liveVariant
     ? { ...baseProduct, pricePiastres: liveVariant.effectivePricePiastres }
     : baseProduct;
-  const productOutOfStock = Boolean(liveVariant && !liveVariant.available);
+  const productOutOfStock = !liveVariant?.visible || !liveVariant.available || quantity > liveVariant.stockQty;
+  const invalidLine = lines.find(line => {
+    const variant = storefront.products.find(v => v.slug === line.product.slug);
+    return !variant?.visible || !variant.available || line.quantity > variant.stockQty ||
+      (isLiveBackend && variant.effectivePricePiastres === null);
+  });
+  const blocked = storeError || loading || invalidLine || (isLiveBackend && !shippingZones.length);
 
   const fields = { name: t("الاسم"), phone: t("رقم الموبايل"), governorate: t("المحافظة"), address: t("العنوان"), notes: t("ملاحظات") };
   const autoComplete = { name: "name", phone: "tel", governorate: "address-level1", address: "street-address", notes: "off" };
@@ -204,7 +219,7 @@ function OrderDialog({ initial, preview, review, lines, update, details, setDeta
     ? lines.reduce((sum, line) => sum + (line.product.pricePiastres ?? 0) * line.quantity, 0)
     : null;
   const total = totalPiastres !== null ? formatPrice(totalPiastres, isEnglish) : null;
-  const keys = (isLiveBackend && shippingZones.length > 0
+  const keys = (isLiveBackend
     ? (["name", "phone", "address", "notes"] as const)
     : (Object.keys(fields) as (keyof Details)[]));
   const waNum = (settings.whatsappNumber || "").replace(/\D/g, "");
@@ -280,12 +295,16 @@ function OrderDialog({ initial, preview, review, lines, update, details, setDeta
     }
   };
 
+  const quoteError = quote?.errors?.[0] || (couponCode.trim() && quote && !quote.couponValid
+    ? (isEnglish ? quote.couponMessageEn || "Invalid coupon" : quote.couponMessageAr || "كود الخصم غير صالح")
+    : null);
   const submitLiveOrder = async () => {
-    if (submitting) return;
+    if (submitting || blocked) return;
     if (!govCode) {
       setOrderError(isEnglish ? "Please select a delivery governorate first." : "اختر محافظة التوصيل أولاً.");
       return;
     }
+    if (!quote || quoteError) return;
     setSubmitting(true);
     setOrderError(null);
     try {
@@ -467,6 +486,16 @@ function OrderDialog({ initial, preview, review, lines, update, details, setDeta
                 )}
               </div>
 
+              {settings.loyaltyEnabled && loyaltyCode.trim() && (
+                <label className="block text-sm font-semibold">
+                  {isEnglish ? "Points to redeem (0 to earn only)" : "النقاط المراد استبدالها (صفر للتجميع فقط)"}
+                  <input type="number" inputMode="numeric" min={0} step={1}
+                    max={settings.loyaltyMaxRedeemPoints}
+                    value={loyaltyPointsToRedeem || ""}
+                    onChange={e => setLoyaltyPointsToRedeem(Math.max(0, Math.floor(Number(e.target.value) || 0)))}
+                    className="mt-1 min-h-11 w-full rounded-xl border border-[#DFCBB7] bg-white px-3 text-sm" />
+                </label>
+              )}
               {settings.loyaltyEnabled && (
                 <label className="block text-sm font-semibold">
                   {isEnglish ? "Loyalty card code (optional)" : "كود كارت الولاء (اختياري)"}
@@ -544,6 +573,12 @@ function OrderDialog({ initial, preview, review, lines, update, details, setDeta
           ))}
         </div>
         <div className="space-y-3 bg-[#F6E9D8] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+          {quoteFailed && (
+            <button type="button" className="rounded-xl p-2 font-bold text-[#8E3524]" onClick={() => setQuoteRetry(n => n + 1)}>
+              {isEnglish ? "Could not calculate total. Retry" : "تعذّر حساب الإجمالي. إعادة المحاولة"}
+            </button>
+          )}
+          {quoteError && !orderError && <p role="alert">{quoteError}</p>}
           {orderError && (
             <p role="alert" className="rounded-xl border border-[#8E3524]/30 bg-[#FFF5E7] px-3 py-2 text-sm font-bold text-[#8E3524]">
               {orderError}
@@ -554,8 +589,18 @@ function OrderDialog({ initial, preview, review, lines, update, details, setDeta
               ? "هتفتح محادثة سُكون برسالة جاهزة. راجع الطلب واضغط إرسال."
               : "اختار محادثة سُكون في واتساب، وراجع تفاصيل الطلب واضغط إرسال.")}
           </p>
-          {isLiveBackend ? (
-            <button type="button" disabled={submitting} onClick={() => void submitLiveOrder()} className={`${action} disabled:opacity-60`}>
+          {blocked ? (
+            <div role="alert" className="text-sm font-bold text-[#8E3524]">
+              {storeError ? (
+                <button type="button" onClick={() => void refresh()} className="rounded-xl p-2">
+                  {isEnglish ? "Unable to verify prices. Retry" : "تعذّر التحقق من الأسعار. إعادة المحاولة"}
+                </button>
+              ) : loading ? t("جاري تحميل المنتجات") : invalidLine ? (
+                <>{coffeeName(invalidLine.product.roast, invalidLine.product.blend)} · {t(invalidLine.product.size)} — {isEnglish ? "Unavailable at this quantity or price. Edit or remove this item." : "الصنف أو الكمية أو السعر غير متاح. عدّل الصنف أو احذفه."}</>
+              ) : (isEnglish ? "Delivery unavailable" : "التوصيل غير متاح حاليًا")}
+            </div>
+          ) : isLiveBackend ? (
+            <button type="button" disabled={submitting || Boolean(govCode && (!quote || quoteError))} onClick={() => void submitLiveOrder()} className={`${action} disabled:opacity-60`}>
               <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
                 <path d="M21 11.5A9 9 0 0 1 8 20l-5 1 1.3-4.8A9 9 0 1 1 21 11.5Z" />
                 <path strokeLinecap="round" d="M8 8q1 6 7 8l1.5-2M8 8l2-1" />

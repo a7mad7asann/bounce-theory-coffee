@@ -47,7 +47,7 @@ function normalizeRoute(pathname: string): AdminRoute {
 }
 
 function AdminRouter() {
-  const { loading, configured, session, isAuthorizedAdmin } = useAdminAuth();
+  const { loading, configured, session, isAuthorizedAdmin, recovering } = useAdminAuth();
   const [route, setRoute] = useState<AdminRoute>(() => normalizeRoute(window.location.pathname));
 
   useEffect(() => {
@@ -73,8 +73,8 @@ function AdminRouter() {
     );
   }
 
-  // Require real Supabase Auth + admin_users membership when configured!
-  if (configured && (!session || !isAuthorizedAdmin)) {
+  // Always require configured Supabase Auth + admin_users membership
+  if (!configured || !session || !isAuthorizedAdmin) {
     return (
       <Suspense fallback={<SkeletonRows rows={4} />}>
         <LoginPage navigate={navigate} />
@@ -82,7 +82,7 @@ function AdminRouter() {
     );
   }
 
-  if (route === "/admin/login") {
+  if (recovering || route === "/admin/login") {
     return (
       <Suspense fallback={<SkeletonRows rows={4} />}>
         <LoginPage navigate={navigate} />

@@ -263,7 +263,11 @@ export function EmptyState({
 }
 
 export function SetupNotice() {
-  return null;
+  return (
+    <p role="alert" className="mb-4 rounded-xl bg-[#FFF5E7] p-4 text-sm text-[#43200E]">
+      تسجيل الدخول غير متاح. اضبط VITE_SUPABASE_URL ومفتاح الواجهة العام VITE_SUPABASE_ANON_KEY أو VITE_SUPABASE_PUBLISHABLE_KEY في إعدادات النشر ثم أعد البناء.
+    </p>
+  );
 }
 
 export function Modal({

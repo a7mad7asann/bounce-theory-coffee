@@ -1,5 +1,5 @@
-import { applyCors, getBody, requireOwnerAuth, type ApiRequest, type ApiResponse } from "../../_lib/supabase";
-import { validateDocumentBeforePublish } from "../../_lib/publishValidation";
+import { applyCors, getBody, requireOwnerAuth, type ApiRequest, type ApiResponse } from "../../_lib/supabase.js";
+import { validateDocumentBeforePublish } from "../../_lib/publishValidation.js";
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (applyCors(req, res, true)) return;

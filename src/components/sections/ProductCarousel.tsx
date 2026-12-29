@@ -246,7 +246,7 @@ function ProductCard({ product, variant, config }: { product: ProductItem; varia
 
 export default function ProductCarousel({ ref, config }: { ref?: Ref<{ continueShopping: () => void }>; config?: ProductsSectionProps }) {
   const { t, dir, isEnglish } = useLanguage();
-  const { products: liveProducts, error: loadError, retry, isLiveBackend } = useProducts();
+  const { products: liveProducts, error: loadError, retry, loading } = useProducts();
   const reducedMotion = Boolean(useReducedMotion());
   const [roast, setRoast] = useState<ProductItem["roast"] | null>(null);
   const [blend, setBlend] = useState<ProductItem["blend"] | null>(null);
@@ -255,12 +255,7 @@ export default function ProductCarousel({ ref, config }: { ref?: Ref<{ continueS
   const filters = [roast, blend, size].join("|");
 
   const variantBySlug = new Map(liveProducts.map((v) => [v.slug, v]));
-  const catalogItems = isLiveBackend
-    ? PRODUCTS.filter((p) => {
-        const v = variantBySlug.get(p.slug);
-        return v ? v.visible : true;
-      })
-    : PRODUCTS;
+  const catalogItems = PRODUCTS.filter(p => variantBySlug.get(p.slug)?.visible);
 
   const reset = () => { setRoast(null); setBlend(null); setSize(null); };
   const filtered = catalogItems.filter((product) =>
@@ -290,7 +285,7 @@ export default function ProductCarousel({ ref, config }: { ref?: Ref<{ continueS
       <div className="copper-pattern-overlay pointer-events-none absolute inset-0 -z-10 opacity-[0.035]" aria-hidden="true" />
       {loadError && (
         <div role="alert" className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#AC5725]/40 bg-[#FFF0DE] px-5 py-4 text-sm font-semibold text-[#43200E]">
-          <span>{isEnglish ? "Could not load live stock and pricing. Showing default catalog." : "تعذّر تحميل بيانات الأسعار والمخزون المحدّثة الآن."}</span>
+          <span>{isEnglish ? "Could not load live stock and pricing." : "تعذّر تحميل بيانات الأسعار والمخزون المحدّثة الآن."}</span>
           <button type="button" onClick={() => void retry()} className="rounded-xl bg-[#43200E] px-4 py-2 text-xs font-bold text-[#FFF5E7] hover:bg-[#673219]">
             {isEnglish ? "Retry" : "إعادة المحاولة"}
           </button>
@@ -313,68 +308,74 @@ export default function ProductCarousel({ ref, config }: { ref?: Ref<{ continueS
           )}
         </FilterPanel>
       )}
-      <div id="product-results" className="mt-5 flex scroll-mt-24 items-center gap-3 sm:gap-5">
-        <p role="status" className="flex items-center gap-2 text-sm font-semibold text-[#704E3A]">
-          {t("المنتجات")}
-          <span dir="ltr" className="rounded-full bg-[#EED8C1] px-2.5 py-0.5 font-bold tabular-nums text-[#683315]">
-            {position.start + 1}{position.end > position.start + 1 && "–" + position.end} / {filtered.length}
-          </span>
+      {!filtered.length ? (
+        <p role="status" className="py-8 text-center font-bold">
+          {loading ? t("جاري تحميل المنتجات") : !loadError && (isEnglish ? "No matching products" : "لا توجد منتجات مطابقة")}
         </p>
-        {(roast || blend || size) && (
-          <button type="button" onClick={reset}
-            className="hidden sm:block min-h-11 rounded-xl text-sm font-semibold text-[#994519] underline underline-offset-4">
-            {t("مسح الفلاتر")}
-          </button>
-        )}
-        <span className="h-px flex-1 bg-[#AC5725]/20" aria-hidden="true" />
-        <div role="group" aria-label={t("تصفّح المنتجات")} className="flex gap-2.5">
-          {(["prev", "next"] as const).map((direction) => (
-            <button
-              key={direction}
-              id={`products-${direction}`}
-              type="button"
-              aria-label={t(direction === "prev" ? "السابق" : "التالي")}
-              className="grid size-11 place-items-center rounded-xl border border-[#43200E] bg-[#43200E] text-[#FFF5E7] enabled:hover:border-[#AC5725] enabled:hover:bg-[#AC5725] disabled:border-[#DFCBB7] disabled:bg-transparent disabled:text-[#A67B5B] sm:size-12"
-            >
-              <ButtonArrow direction={direction} className="size-6" />
+      ) : <>
+        <div id="product-results" className="mt-5 flex scroll-mt-24 items-center gap-3 sm:gap-5">
+          <p role="status" className="flex items-center gap-2 text-sm font-semibold text-[#704E3A]">
+            {t("المنتجات")}
+            <span dir="ltr" className="rounded-full bg-[#EED8C1] px-2.5 py-0.5 font-bold tabular-nums text-[#683315]">
+              {position.start + 1}{position.end > position.start + 1 && "–" + position.end} / {filtered.length}
+            </span>
+          </p>
+          {(roast || blend || size) && (
+            <button type="button" onClick={reset}
+              className="hidden sm:block min-h-11 rounded-xl text-sm font-semibold text-[#994519] underline underline-offset-4">
+              {t("مسح الفلاتر")}
             </button>
-          ))}
+          )}
+          <span className="h-px flex-1 bg-[#AC5725]/20" aria-hidden="true" />
+          <div role="group" aria-label={t("تصفّح المنتجات")} className="flex gap-2.5">
+            {(["prev", "next"] as const).map((direction) => (
+              <button
+                key={direction}
+                id={`products-${direction}`}
+                type="button"
+                aria-label={t(direction === "prev" ? "السابق" : "التالي")}
+                className="grid size-11 place-items-center rounded-xl border border-[#43200E] bg-[#43200E] text-[#FFF5E7] enabled:hover:border-[#AC5725] enabled:hover:bg-[#AC5725] disabled:border-[#DFCBB7] disabled:bg-transparent disabled:text-[#A67B5B] sm:size-12"
+              >
+                <ButtonArrow direction={direction} className="size-6" />
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
 
-      <Swiper
-        key={dir + filters}
-        initialSlide={position.filters === filters ? position.start : 0}
-        onSwiper={trackPosition}
-        onSlideChange={trackPosition}
-        onResize={trackPosition}
-        dir={dir}
-        modules={[Navigation, A11y]}
-        navigation={{ prevEl: "#products-prev", nextEl: "#products-next", addIcons: false }}
-        a11y={{
-          prevSlideMessage: t("السابق"),
-          nextSlideMessage: t("التالي"),
-          slideLabelMessage: t("منتج {{index}} من {{slidesLength}}"),
-        }}
-        slidesPerView={1}
-        spaceBetween={16}
-        breakpoints={{
-          600: { slidesPerView: 2 },
-          920: { slidesPerView: 3, spaceBetween: 20 },
-          1240: { slidesPerView: 4, spaceBetween: 24 },
-        }}
-        speed={reducedMotion ? 0 : 350}
-        centerInsufficientSlides
-        watchOverflow
-        grabCursor
-        className="!py-6 select-none"
-      >
-        {filtered.map((product) => (
-          <SwiperSlide key={product.id} className="!h-auto">
-            <ProductCard product={product} variant={variantBySlug.get(product.slug)} config={config} />
-          </SwiperSlide>
-        ))}
-      </Swiper>
+        <Swiper
+          key={dir + filters}
+          initialSlide={position.filters === filters ? position.start : 0}
+          onSwiper={trackPosition}
+          onSlideChange={trackPosition}
+          onResize={trackPosition}
+          dir={dir}
+          modules={[Navigation, A11y]}
+          navigation={{ prevEl: "#products-prev", nextEl: "#products-next", addIcons: false }}
+          a11y={{
+            prevSlideMessage: t("السابق"),
+            nextSlideMessage: t("التالي"),
+            slideLabelMessage: t("منتج {{index}} من {{slidesLength}}"),
+          }}
+          slidesPerView={1}
+          spaceBetween={16}
+          breakpoints={{
+            600: { slidesPerView: 2 },
+            920: { slidesPerView: 3, spaceBetween: 20 },
+            1240: { slidesPerView: 4, spaceBetween: 24 },
+          }}
+          speed={reducedMotion ? 0 : 350}
+          centerInsufficientSlides
+          watchOverflow
+          grabCursor
+          className="!py-6 select-none"
+        >
+          {filtered.map((product) => (
+            <SwiperSlide key={product.id} className="!h-auto">
+              <ProductCard product={product} variant={variantBySlug.get(product.slug)} config={config} />
+            </SwiperSlide>
+          ))}
+        </Swiper>
+      </>}
     </>
   );
 }
