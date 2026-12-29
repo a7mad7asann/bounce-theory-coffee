@@ -1,7 +1,7 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import { useLanguage } from "../../LanguageProvider";
 import { PRODUCTS, formatPrice } from "../../data/products";
-import { useProductVariants, useQuizConfiguration } from "../../contexts/StorefrontProvider";
+import { useInquiryOnly, useProductVariants, useQuizConfiguration } from "../../contexts/StorefrontProvider";
 import { CartContext } from "./OrderProvider";
 import PackImage from "./PackImage";
 
@@ -22,6 +22,7 @@ function Cup({ index }: { index: number }) {
 export default function CoffeeFinder({ close }: { close: () => void }) {
   const { t, isEnglish, coffeeName } = useLanguage();
   const quiz = useQuizConfiguration();
+  const inquiryOnly = useInquiryOnly();
   const liveVariants = useProductVariants().filter(v => v.visible && PRODUCTS.some(p => p.slug === v.slug));
   const { addProduct, openCart } = useContext(CartContext);
   const questions = quiz.questions.filter((q) => q.enabled);
@@ -33,7 +34,7 @@ export default function CoffeeFinder({ close }: { close: () => void }) {
   const loc = (v: { ar: string; en: string }) => (isEnglish ? v.en || v.ar : v.ar);
 
   const exactLive = liveVariants.find((p) => p.roast === roast && p.blend === blend && p.size === size);
-  const alternativeLive = !exactLive?.available
+  const alternativeLive = !exactLive?.available && !(inquiryOnly && exactLive)
     ? liveVariants.find((p) => p.available && p.roast === roast && p.blend === blend) ??
       liveVariants.find((p) => p.available && p.roast === roast) ??
       liveVariants.find((p) => p.available)
@@ -42,7 +43,7 @@ export default function CoffeeFinder({ close }: { close: () => void }) {
   const product = PRODUCTS.find((p) => p.slug === chosenLive?.slug) ??
     PRODUCTS.find((p) => p.roast === roast && p.blend === blend && p.size === size);
   const displayPrice = chosenLive?.effectivePricePiastres ?? null;
-  const isOutOfStock = Boolean(!exactLive?.available && !alternativeLive);
+  const isOutOfStock = !chosenLive || (!inquiryOnly && !chosenLive.available);
 
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -110,7 +111,7 @@ export default function CoffeeFinder({ close }: { close: () => void }) {
                   close();
                   openCart();
                 }}>
-                {loc(quiz.ctaLabel)}
+                {inquiryOnly ? t("أضف للاستفسار") : loc(quiz.ctaLabel)}
               </button>
             )}
           </div>

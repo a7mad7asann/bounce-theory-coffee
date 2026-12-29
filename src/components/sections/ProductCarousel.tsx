@@ -9,7 +9,7 @@ import useReducedMotion from "../../useReducedMotion";
 import { useContext, useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
 import type { Swiper as SwiperInstance } from "swiper";
 import { CartContext, OrderContext } from "../ui/OrderProvider";
-import { useProducts } from "../../contexts/StorefrontProvider";
+import { useInquiryOnly, useProducts } from "../../contexts/StorefrontProvider";
 import type { ProductsSectionProps, PublicProductVariant } from "../../types/storefront";
 import {
   PRODUCTS,
@@ -140,11 +140,12 @@ function ProductCard({ product, variant, config }: { product: ProductItem; varia
     v ? (isEnglish ? v.en || v.ar : v.ar) : t(fallback);
 
   const effectivePrice = variant ? variant.effectivePricePiastres : product.pricePiastres;
-  const isOutOfStock = Boolean(variant && !variant.available);
+  const inquiryOnly = useInquiryOnly();
+  const isOutOfStock = !inquiryOnly && Boolean(variant && !variant.available);
   const isLowStock = Boolean(variant && variant.available && variant.inventoryStatus === "low_stock");
   const outOfStockText = loc(config?.outOfStockLabel, "غير متوفر حاليًا");
   const lowStockText = loc(config?.lowStockLabel, "كمية محدودة");
-  const addText = loc(config?.addToCartLabel, "أضف للسلة");
+  const addText = inquiryOnly ? t("أضف للاستفسار") : loc(config?.addToCartLabel, "أضف للسلة");
   const addedText = loc(config?.addedLabel, "تمت الإضافة للسلة");
   const priceOnRequestText = loc(config?.priceOnRequestLabel, "السعر عند الطلب");
 

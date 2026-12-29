@@ -1,6 +1,6 @@
 import type { Ref } from "react";
 import { useLanguage } from "../../LanguageProvider";
-import { contactNumber as envContact, facebook as envFb, instagram as envIg } from "../../data/contact";
+import { contactNumber as envContact, normalizeContactNumber, facebook as envFb, instagram as envIg } from "../../data/contact";
 import { useSiteSettings, useWebsiteContent } from "../../contexts/StorefrontProvider";
 
 export default function ContactDialog({ ref }: { ref: Ref<HTMLDialogElement> }) {
@@ -10,12 +10,7 @@ export default function ContactDialog({ ref }: { ref: Ref<HTMLDialogElement> }) 
   const message = t("أهلًا سُكون، عندي استفسار عن القهوة.");
   const socialClass = "flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#AC5725]/35 text-sm font-semibold hover:bg-[#F6E9D8]";
 
-  const rawNum = (settings.whatsappNumber || envContact || "")
-    .replace(/[٠-٩]/g, (digit: string) => String(digit.charCodeAt(0) - 1632))
-    .replace(/[\s()-]/g, "")
-    .replace(/^(\+|00)/, "");
-  const normalizedNum = /^01[0125]\d{8}$/.test(rawNum) ? "20" + rawNum.slice(1) : rawNum;
-  const contactNumber = /^[1-9]\d{7,14}$/.test(normalizedNum) ? normalizedNum : "";
+  const contactNumber = normalizeContactNumber(settings.whatsappNumber) || envContact;
   const waUrl = "https://wa.me/" + contactNumber + "?text=" + encodeURIComponent(message);
   const facebook = settings.facebookUrl || envFb;
   const instagram = settings.instagramUrl || envIg;

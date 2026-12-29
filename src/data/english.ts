@@ -1,4 +1,8 @@
 export const english: Record<string, string> = {
+  "أضف للاستفسار": "Add to inquiry",
+  "اسأل عن السعر والتوفر": "Ask about price and availability",
+  "أهلًا سُكون، ممكن أعرف سعر وتوفر الأصناف دي؟": "Hi Sokoon, could you confirm the price and availability of these items?",
+  "هنجهّز رسالة استفسار على واتساب. السعر والتوفر والتوصيل بيتأكدوا في المحادثة.": "We’ll prepare a WhatsApp inquiry. Confirm pricing, availability and delivery in the chat.",
   "لكل فنجان": "In every cup,",
   "لحظة سُكون.": "a quiet moment.",
   "قهوة تركية بطابع أصيل، محمّصة بعناية علشان تلاقي المذاق اللي يشبهك.": "Authentic Turkish coffee, carefully roasted to suit your taste.",

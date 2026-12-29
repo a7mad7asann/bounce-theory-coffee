@@ -142,6 +142,13 @@ export function useStorefront() {
   return useContext(StorefrontContext);
 }
 
+// Only a successful catalog response can enable inquiries. A network failure must block checkout.
+export function useInquiryOnly() {
+  const { data, isLiveBackend, error } = useStorefront();
+  return isLiveBackend && !error && data.shippingZones.length === 0 && data.products.length > 0 &&
+    data.products.every(product => product.effectivePricePiastres === null);
+}
+
 export function useSiteSettings(): SiteSettings {
   return useContext(StorefrontContext).data.settings;
 }

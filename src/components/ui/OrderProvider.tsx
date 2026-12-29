@@ -1,8 +1,8 @@
 import { useLanguage } from "../../LanguageProvider";
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { BLENDS, PRODUCTS, PRODUCT_SIZES, ROASTS, formatPrice, type ProductItem } from "../../data/products";
-import { getWhatsAppUrl, hasOrderNumber } from "../../data/contact";
-import { useShippingZones, useSiteSettings, useStorefront, useWebsiteContent } from "../../contexts/StorefrontProvider";
+import { getWhatsAppUrl, hasOrderNumber, normalizeContactNumber } from "../../data/contact";
+import { useInquiryOnly, useShippingZones, useSiteSettings, useStorefront, useWebsiteContent } from "../../contexts/StorefrontProvider";
 import { storefrontApi } from "../../lib/api/storefrontApi";
 import { EGYPT_GOVERNORATES } from "../../lib/egyptGovernorates";
 import type { CheckoutQuote } from "../../types/storefront";
@@ -138,6 +138,8 @@ function OrderDialog({ initial, preview, review, lines, update, details, setDeta
   const { t, coffeeName, isEnglish } = useLanguage();
   const { data: storefront, isLiveBackend, loading, error: storeError, refresh } = useStorefront();
   const settings = useSiteSettings();
+  const inquiryOnly = useInquiryOnly();
+  const liveCheckout = isLiveBackend && !inquiryOnly;
   const shippingZones = useShippingZones();
   const { systemMessages } = useWebsiteContent();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -180,7 +182,7 @@ function OrderDialog({ initial, preview, review, lines, update, details, setDeta
 
   useEffect(() => {
     setQuoteFailed(false);
-    if (!isLiveBackend || !inCart || !lines.length || !govCode) {
+    if (!liveCheckout || !inCart || !lines.length || !govCode) {
       setQuote(null);
       return;
     }
@@ -198,20 +200,22 @@ function OrderDialog({ initial, preview, review, lines, update, details, setDeta
       if (!cancelled) setQuoteFailed(true);
     });
     return () => { cancelled = true; };
-  }, [isLiveBackend, inCart, lines, govCode, couponCode, loyaltyCode, loyaltyPointsToRedeem, quoteRetry]);
+  }, [liveCheckout, inCart, lines, govCode, couponCode, loyaltyCode, loyaltyPointsToRedeem, quoteRetry]);
 
   const baseProduct = PRODUCTS.find(p => p.size === size && p.roast === roast && p.blend === blend)!;
   const liveVariant = storefront.products.find((v) => v.slug === baseProduct.slug);
   const product = liveVariant
     ? { ...baseProduct, pricePiastres: liveVariant.effectivePricePiastres }
     : baseProduct;
-  const productOutOfStock = !liveVariant?.visible || !liveVariant.available || quantity > liveVariant.stockQty;
+  const productOutOfStock = !liveVariant?.visible || (!inquiryOnly && (!liveVariant.available || quantity > liveVariant.stockQty));
   const invalidLine = lines.find(line => {
     const variant = storefront.products.find(v => v.slug === line.product.slug);
-    return !variant?.visible || !variant.available || line.quantity > variant.stockQty ||
+    if (!variant?.visible) return true;
+    if (inquiryOnly) return false;
+    return !variant.available || line.quantity > variant.stockQty ||
       (isLiveBackend && variant.effectivePricePiastres === null);
   });
-  const blocked = storeError || loading || invalidLine || (isLiveBackend && !shippingZones.length);
+  const blocked = storeError || loading || invalidLine || (liveCheckout && !shippingZones.length);
 
   const fields = { name: t("الاسم"), phone: t("رقم الموبايل"), governorate: t("المحافظة"), address: t("العنوان"), notes: t("ملاحظات") };
   const autoComplete = { name: "name", phone: "tel", governorate: "address-level1", address: "street-address", notes: "off" };
@@ -219,13 +223,13 @@ function OrderDialog({ initial, preview, review, lines, update, details, setDeta
     ? lines.reduce((sum, line) => sum + (line.product.pricePiastres ?? 0) * line.quantity, 0)
     : null;
   const total = totalPiastres !== null ? formatPrice(totalPiastres, isEnglish) : null;
-  const keys = (isLiveBackend
+  const keys = (liveCheckout
     ? (["name", "phone", "address", "notes"] as const)
     : (Object.keys(fields) as (keyof Details)[]));
-  const waNum = (settings.whatsappNumber || "").replace(/\D/g, "");
+  const waNum = normalizeContactNumber(settings.whatsappNumber);
   const effectiveHasNumber = Boolean(waNum || hasOrderNumber);
   const message = [
-    isEnglish ? "Hi Sokoon, I’d like to order Turkish coffee ☕" : "أهلاً سُكون، عايز أطلب قهوة تركية ☕",
+    inquiryOnly ? t("أهلًا سُكون، ممكن أعرف سعر وتوفر الأصناف دي؟") : isEnglish ? "Hi Sokoon, I’d like to order Turkish coffee ☕" : "أهلاً سُكون، عايز أطلب قهوة تركية ☕",
     ...lines.map(({ product: p, quantity: qty }) =>
       `• ${coffeeName(p.roast, p.blend)} · ${t(p.size)} · ${t("عدد العبوات")}: ${qty}`),
     ...(total ? [t("الإجمالي قبل الشحن") + ": " + total] : []),
@@ -299,7 +303,7 @@ function OrderDialog({ initial, preview, review, lines, update, details, setDeta
     ? (isEnglish ? quote.couponMessageEn || "Invalid coupon" : quote.couponMessageAr || "كود الخصم غير صالح")
     : null);
   const submitLiveOrder = async () => {
-    if (submitting || blocked) return;
+    if (!liveCheckout || submitting || blocked) return;
     if (!govCode) {
       setOrderError(isEnglish ? "Please select a delivery governorate first." : "اختر محافظة التوصيل أولاً.");
       return;
@@ -392,7 +396,7 @@ function OrderDialog({ initial, preview, review, lines, update, details, setDeta
             <div className="flex items-center gap-3">
               {editing && <button type="button" className="min-h-12 rounded-xl px-3 font-bold" onClick={returnToCart}>{t("إلغاء")}</button>}
               <button type="button" disabled={productOutOfStock} className={`${action} disabled:cursor-not-allowed disabled:opacity-55`} onClick={save}>
-                {productOutOfStock ? (isEnglish ? "Out of stock" : "غير متوفر حاليًا") : t(editing ? "حفظ التعديلات" : "أضف للسلة")}
+                {productOutOfStock ? (isEnglish ? "Out of stock" : "غير متوفر حاليًا") : t(editing ? "حفظ التعديلات" : inquiryOnly ? "أضف للاستفسار" : "أضف للسلة")}
               </button>
             </div>
           </div>
@@ -439,7 +443,7 @@ function OrderDialog({ initial, preview, review, lines, update, details, setDeta
             <button type="button" className="min-h-11 grow rounded-xl border border-[#AC5725] px-2 font-bold" onClick={shop}>{t("أضف منتج تاني")}</button>
             <button type="button" className="min-h-11 rounded-xl px-1 text-sm font-bold text-[#91421B]" onClick={() => setConfirmClear(true)}>{t("تفريغ السلة")}</button>
           </div>
-          {isLiveBackend && shippingZones.length > 0 && (
+          {liveCheckout && shippingZones.length > 0 && (
             <div className="space-y-3 rounded-xl border border-[#DFCBB7] bg-white/80 p-3.5">
               <label className="block text-sm font-semibold">
                 {t("المحافظة")} *
@@ -585,7 +589,7 @@ function OrderDialog({ initial, preview, review, lines, update, details, setDeta
             </p>
           )}
           <p className="text-sm text-[#704E3A]">
-            {t(effectiveHasNumber
+            {inquiryOnly ? t("هنجهّز رسالة استفسار على واتساب. السعر والتوفر والتوصيل بيتأكدوا في المحادثة.") : t(effectiveHasNumber
               ? "هتفتح محادثة سُكون برسالة جاهزة. راجع الطلب واضغط إرسال."
               : "اختار محادثة سُكون في واتساب، وراجع تفاصيل الطلب واضغط إرسال.")}
           </p>
@@ -599,7 +603,7 @@ function OrderDialog({ initial, preview, review, lines, update, details, setDeta
                 <>{coffeeName(invalidLine.product.roast, invalidLine.product.blend)} · {t(invalidLine.product.size)} — {isEnglish ? "Unavailable at this quantity or price. Edit or remove this item." : "الصنف أو الكمية أو السعر غير متاح. عدّل الصنف أو احذفه."}</>
               ) : (isEnglish ? "Delivery unavailable" : "التوصيل غير متاح حاليًا")}
             </div>
-          ) : isLiveBackend ? (
+          ) : liveCheckout ? (
             <button type="button" disabled={submitting || Boolean(govCode && (!quote || quoteError))} onClick={() => void submitLiveOrder()} className={`${action} disabled:opacity-60`}>
               <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
                 <path d="M21 11.5A9 9 0 0 1 8 20l-5 1 1.3-4.8A9 9 0 1 1 21 11.5Z" />
@@ -609,12 +613,12 @@ function OrderDialog({ initial, preview, review, lines, update, details, setDeta
             </button>
           ) : (
             <a href={url} target="_blank" rel="noopener noreferrer" className={action}
-              onClick={() => reportStoreEvent("begin_checkout", lines.map(line => ({ item_id: line.product.slug, quantity: line.quantity })))}>
+              onClick={inquiryOnly ? undefined : () => reportStoreEvent("begin_checkout", lines.map(line => ({ item_id: line.product.slug, quantity: line.quantity })))}>
               <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7">
                 <path d="M21 11.5A9 9 0 0 1 8 20l-5 1 1.3-4.8A9 9 0 1 1 21 11.5Z" />
                 <path strokeLinecap="round" d="M8 8q1 6 7 8l1.5-2M8 8l2-1" />
               </svg>
-              {t("متابعة على واتساب")}
+              {t(inquiryOnly ? "اسأل عن السعر والتوفر" : "متابعة على واتساب")}
             </a>
           )}
         </div>
