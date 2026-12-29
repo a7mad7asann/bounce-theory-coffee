@@ -1,20 +1,27 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Lock, Mail, ArrowRight, KeyRound } from "lucide-react";
 import { useAdminAuth } from "../context/AdminAuthContext";
-import { Card, Field, PrimaryButton, SecondaryButton, SetupNotice, inputClass } from "../components/AdminUI";
+import { Card, Field, PrimaryButton, SetupNotice, inputClass } from "../components/AdminUI";
 import type { AdminRoute } from "../types";
 
 export default function LoginPage({ navigate }: { navigate: (to: AdminRoute) => void }) {
-  const { signIn, sendPasswordReset, configured, session, isAuthorizedAdmin } = useAdminAuth();
+  const { signIn, sendPasswordReset, updatePassword, recovering, configured, session, isAuthorizedAdmin, idleLocked } = useAdminAuth();
   const [mode, setMode] = useState<"login" | "reset">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const changing = recovering && !!session && isAuthorizedAdmin;
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  if (session && isAuthorizedAdmin) {
-    navigate("/admin");
+  useEffect(() => {
+    if (session && isAuthorizedAdmin && !recovering) {
+      navigate("/admin");
+    }
+  }, [session, isAuthorizedAdmin, recovering, navigate]);
+
+  if (session && isAuthorizedAdmin && !recovering) {
     return null;
   }
 
@@ -24,15 +31,24 @@ export default function LoginPage({ navigate }: { navigate: (to: AdminRoute) => 
     setNotice(null);
     setBusy(true);
     try {
-      if (mode === "reset") {
+      if (changing) {
+        if (password !== confirmation) {
+          setError("كلمتا المرور غير متطابقتين.");
+          return;
+        }
+        const result = await updatePassword(password);
+        if (result.error) setError(result.error);
+      } else if (mode === "reset") {
         const res = await sendPasswordReset(email);
         if (res.error) setError(res.error);
         else setNotice("تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.");
       } else {
         const res = await signIn(email, password);
         if (res.error) setError(res.error);
-        else navigate("/admin");
+        // Navigation waits for verified admin membership in the effect above.
       }
+    } catch {
+      setError("تعذّر الاتصال بالخادم. حاول مرة أخرى.");
     } finally {
       setBusy(false);
     }
@@ -49,6 +65,12 @@ export default function LoginPage({ navigate }: { navigate: (to: AdminRoute) => 
 
         {!configured && <SetupNotice />}
 
+        {idleLocked && (
+          <div className="mb-4 rounded-xl border border-[#AC5725]/30 bg-[#FFF5E7] p-4 text-sm font-semibold text-[#43200E]">
+            تم قفل لوحة الإدارة تلقائياً بعد فترة من عدم النشاط لحماية المتجر. سجّل الدخول مرة أخرى للمتابعة.
+          </div>
+        )}
+
         {session && !isAuthorizedAdmin && (
           <div className="mb-4 rounded-xl border border-[#9A342A]/30 bg-white p-4 text-sm text-[#7D261D]">
             هذا الحساب مسجل الدخول لكنه غير مضاف في جدول المالكين المصرّح لهم (<code className="font-mono">admin_users</code>).
@@ -57,7 +79,18 @@ export default function LoginPage({ navigate }: { navigate: (to: AdminRoute) => 
 
         <Card className="p-6">
           <form onSubmit={(e) => void submit(e)} className="space-y-4">
-            <Field label="البريد الإلكتروني">
+            {changing ? (
+              <>
+                <Field label="كلمة المرور الجديدة">
+                  <input type="password" autoComplete="new-password" required minLength={8} dir="ltr"
+                    value={password} onChange={e => setPassword(e.target.value)} className={inputClass} />
+                </Field>
+                <Field label="تأكيد كلمة المرور الجديدة">
+                  <input type="password" autoComplete="new-password" required dir="ltr"
+                    value={confirmation} onChange={e => setConfirmation(e.target.value)} className={inputClass} />
+                </Field>
+              </>
+            ) : <Field label="البريد الإلكتروني">
               <div className="relative">
                 <Mail className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-[#9A887A]" />
                 <input
@@ -70,9 +103,9 @@ export default function LoginPage({ navigate }: { navigate: (to: AdminRoute) => 
                   className={`${inputClass} ps-9`}
                 />
               </div>
-            </Field>
+            </Field>}
 
-            {mode === "login" && (
+            {!changing && mode === "login" && (
               <Field label="كلمة المرور">
                 <div className="relative">
                   <Lock className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-[#9A887A]" />
@@ -101,7 +134,7 @@ export default function LoginPage({ navigate }: { navigate: (to: AdminRoute) => 
             )}
 
             <PrimaryButton type="submit" disabled={busy || !configured} className="w-full min-h-11">
-              {mode === "login" ? (
+              {changing ? "حفظ كلمة المرور الجديدة" : mode === "login" ? (
                 <>
                   <Lock className="size-4" />
                   {busy ? "جاري التحقق…" : "تسجيل الدخول"}
@@ -115,7 +148,7 @@ export default function LoginPage({ navigate }: { navigate: (to: AdminRoute) => 
             </PrimaryButton>
 
             <div className="flex items-center justify-between pt-2 text-xs">
-              <button
+              <button hidden={changing}
                 type="button"
                 onClick={() => { setMode(mode === "login" ? "reset" : "login"); setError(null); setNotice(null); }}
                 className="font-semibold text-[#9A572D] hover:underline"
@@ -130,13 +163,6 @@ export default function LoginPage({ navigate }: { navigate: (to: AdminRoute) => 
           </form>
         </Card>
 
-        {!configured && (
-          <div className="mt-4 text-center">
-            <SecondaryButton onClick={() => navigate("/admin")}>
-              استعراض واجهة لوحة الإدارة (وضع الإعداد)
-            </SecondaryButton>
-          </div>
-        )}
       </div>
     </div>
   );

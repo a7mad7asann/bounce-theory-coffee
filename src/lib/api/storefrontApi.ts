@@ -44,7 +44,8 @@ async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
       ...(init?.headers ?? {}),
     },
   });
-  const body = await response.json().catch(() => ({}));
+  const body = await response.json().catch(() => null);
+  if (!body) throw new Error("Store API unavailable (" + response.status + ")");
   if (!response.ok) {
     const errMsg = typeof body?.error === "string" ? body.error : `HTTP ${response.status}`;
     throw new Error(errMsg);

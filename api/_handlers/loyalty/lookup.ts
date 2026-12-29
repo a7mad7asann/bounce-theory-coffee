@@ -1,4 +1,4 @@
-import { applyCors, getBody, getServiceSupabase, hashLoyaltyToken, type ApiRequest, type ApiResponse } from "../../_lib/supabase";
+import { applyCors, getBody, getServiceSupabase, hashLoyaltyToken, type ApiRequest, type ApiResponse } from "../../_lib/supabase.js";
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (applyCors(req, res)) return;
@@ -26,7 +26,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     }
 
     const { data: settingsRow } = await supabase.from("site_settings").select("settings").eq("id", 1).maybeSingle();
-    const pointValue = Number((settingsRow?.settings as any)?.loyaltyPointValuePiastres || 50);
+    const pointValue = Number((settingsRow?.settings as any)?.loyaltyPointValuePiastres ?? 50);
 
     return res.status(200).json({
       valid: true,

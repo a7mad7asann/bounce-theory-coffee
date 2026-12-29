@@ -53,6 +53,8 @@
 
 ## التشغيل والتحقق
 
+- يتطلب الربط VITE_SUPABASE_URL مع VITE_SUPABASE_ANON_KEY أو VITE_SUPABASE_PUBLISHABLE_KEY للواجهة، ومفتاح SUPABASE_SERVICE_ROLE_KEY للخادم فقط. عند تهيئة الربط يقرأ المتجر الكتالوج المنشور عند الفتح والعودة للتبويب ولا يستخدم الطلب المباشر عند فشل الاتصال. حدّث `supabase/migrations/0008_atomic_checkout.sql` لحفظ خصم كل بند وطبّق `0009_return_loyalty.sql` لرد النقاط عند المرتجع قبل نشر الـAPI. يوزع AnalyticsPage خصومات الطلبات القديمة نسبيًا عبر `src/lib/allocateDiscount.ts`. اختبار التراجع عن الحفظ في `supabase/tests/atomic_checkout.sql` على قاعدة اختبار. يشمل typecheck مجلد api واستخدم امتداد .js في استيراداته النسبية لتشغيل Node ESM.
+
 - احفظ صور الموقع في `public/` و`src/assets/` مباشرة داخل Git وفق استثناءات `.gitattributes`. نشر Vercel الحالي يعرض مؤشرات Git LFS كنصوص. افحص `git lfs ls-files` قبل رفع الصور وتأكد من تحميلها في المتصفح بعد النشر.
 
 - يستخدم Vercel إصدار pnpm 10 مع `pnpm-lock.yaml`. عند تغيير الاعتماديات حدّث ملفي القفل `package-lock.json` و`pnpm-lock.yaml` مع `package.json` في نفس الالتزام. بعد تعديل الاعتماديات عبر npm شغّل `pnpm install --lockfile-only` وتحقق من `pnpm install --frozen-lockfile` في نسخة نظيفة قبل الرفع.

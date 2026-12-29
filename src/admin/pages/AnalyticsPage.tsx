@@ -6,6 +6,7 @@ import { adminService } from "../services/adminService";
 import { useAdminAuth } from "../context/AdminAuthContext";
 import { useToast } from "../context/AdminToastContext";
 import { egpToPiastres, formatEGP } from "../../lib/money";
+import { allocateDiscount } from "../../lib/allocateDiscount";
 import {
   Card,
   EmptyState,
@@ -36,15 +37,10 @@ export default function AnalyticsPage() {
 
   const report = useMemo(() => {
     const delivered = (ordersQ.data ?? []).filter((o) => o.status === "delivered");
-    const returned = (ordersQ.data ?? []).filter((o) => o.status === "returned");
-
-    const grossProductSales = delivered.reduce((s, o) => s + o.subtotalPiastres, 0);
-    const totalDiscounts = delivered.reduce((s, o) => s + o.discountPiastres + o.loyaltyDiscountPiastres, 0);
-    const refundedProductAmount = returned.reduce(
-      (s, o) => s + Math.max(0, o.subtotalPiastres - o.discountPiastres - o.loyaltyDiscountPiastres),
-      0
+    // A return changes the order status, so it is already excluded from delivered sales.
+    const netProductRevenue = delivered.reduce(
+      (s, o) => s + Math.max(0, o.subtotalPiastres - o.discountPiastres - o.loyaltyDiscountPiastres), 0
     );
-    const netProductRevenue = grossProductSales - totalDiscounts - refundedProductAmount;
     const cogs = delivered.reduce((s, o) => s + o.items.reduce((is, i) => is + i.unitCostPiastres * i.quantity, 0), 0);
     const grossProfit = netProductRevenue - cogs;
     const shippingCollected = delivered.reduce((s, o) => s + o.shippingFeePiastres, 0);
@@ -57,10 +53,16 @@ export default function AnalyticsPage() {
     // Product profitability
     const prodMap = new Map<string, { sku: string; name: string; qty: number; rev: number; cost: number }>();
     for (const o of delivered) {
-      for (const i of o.items) {
+      const discount = o.discountPiastres + o.loyaltyDiscountPiastres;
+      const saved = o.items.map(i => i.lineDiscountPiastres);
+      // Older orders only stored the combined order discount.
+      const shares = saved.reduce((a, b) => a + b, 0) === discount
+        ? saved
+        : allocateDiscount(o.items.map(i => i.lineTotalPiastres), discount);
+      for (const [index, i] of o.items.entries()) {
         const cur = prodMap.get(i.sku) ?? { sku: i.sku, name: `${i.nameAr} ${i.size}`, qty: 0, rev: 0, cost: 0 };
         cur.qty += i.quantity;
-        cur.rev += i.lineTotalPiastres;
+        cur.rev += i.lineTotalPiastres - shares[index];
         cur.cost += i.unitCostPiastres * i.quantity;
         prodMap.set(i.sku, cur);
       }

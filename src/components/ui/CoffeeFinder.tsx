@@ -22,7 +22,7 @@ function Cup({ index }: { index: number }) {
 export default function CoffeeFinder({ close }: { close: () => void }) {
   const { t, isEnglish, coffeeName } = useLanguage();
   const quiz = useQuizConfiguration();
-  const liveVariants = useProductVariants();
+  const liveVariants = useProductVariants().filter(v => v.visible && PRODUCTS.some(p => p.slug === v.slug));
   const { addProduct, openCart } = useContext(CartContext);
   const questions = quiz.questions.filter((q) => q.enabled);
   const [step, setStep] = useState(0);
@@ -33,7 +33,7 @@ export default function CoffeeFinder({ close }: { close: () => void }) {
   const loc = (v: { ar: string; en: string }) => (isEnglish ? v.en || v.ar : v.ar);
 
   const exactLive = liveVariants.find((p) => p.roast === roast && p.blend === blend && p.size === size);
-  const alternativeLive = exactLive && !exactLive.available
+  const alternativeLive = !exactLive?.available
     ? liveVariants.find((p) => p.available && p.roast === roast && p.blend === blend) ??
       liveVariants.find((p) => p.available && p.roast === roast) ??
       liveVariants.find((p) => p.available)
@@ -41,8 +41,8 @@ export default function CoffeeFinder({ close }: { close: () => void }) {
   const chosenLive = exactLive?.available ? exactLive : alternativeLive ?? exactLive;
   const product = PRODUCTS.find((p) => p.slug === chosenLive?.slug) ??
     PRODUCTS.find((p) => p.roast === roast && p.blend === blend && p.size === size);
-  const displayPrice = chosenLive?.effectivePricePiastres ?? product?.pricePiastres ?? null;
-  const isOutOfStock = Boolean(exactLive && !exactLive.available && !alternativeLive);
+  const displayPrice = chosenLive?.effectivePricePiastres ?? null;
+  const isOutOfStock = Boolean(!exactLive?.available && !alternativeLive);
 
   useEffect(() => {
     heading.current?.focus({ preventScroll: true });
@@ -80,7 +80,7 @@ export default function CoffeeFinder({ close }: { close: () => void }) {
           </div>
         ) : product && (
           <div className="text-center">
-            {exactLive && !exactLive.available && alternativeLive && (
+            {!exactLive?.available && alternativeLive && (
               <div className="mb-3 rounded-xl border border-[#AC5725]/35 bg-[#FFF0DE] px-3 py-2 text-xs font-semibold text-[#89411C]">
                 {loc(quiz.outOfStockNote)}
               </div>

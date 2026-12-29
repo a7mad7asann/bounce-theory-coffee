@@ -1,9 +1,9 @@
-import type { ApiRequest, ApiResponse } from "./_lib/supabase";
-import content from "./_handlers/admin/content";
-import publish from "./_handlers/admin/publish";
-import inventoryAdjust from "./_handlers/admin/inventory/adjust";
-import loyaltyIssue from "./_handlers/admin/loyalty/issue";
-import orderStatus from "./_handlers/admin/orders/status";
+import type { ApiRequest, ApiResponse } from "./_lib/supabase.js";
+import content from "./_handlers/admin/content.js";
+import publish from "./_handlers/admin/publish.js";
+import inventoryAdjust from "./_handlers/admin/inventory/adjust.js";
+import loyaltyIssue from "./_handlers/admin/loyalty/issue.js";
+import orderStatus from "./_handlers/admin/orders/status.js";
 
 type Handler = (req: ApiRequest, res: ApiResponse) => Promise<unknown> | unknown;
 

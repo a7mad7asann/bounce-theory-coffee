@@ -1,4 +1,4 @@
-import { applyCors, getServiceSupabase, type ApiRequest, type ApiResponse } from "../_lib/supabase";
+import { applyCors, getServiceSupabase, type ApiRequest, type ApiResponse } from "../_lib/supabase.js";
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (applyCors(req, res)) return;
@@ -64,7 +64,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       }
     }
 
-    res.setHeader("Cache-Control", "public, s-maxage=60, stale-while-revalidate=120");
+    res.setHeader("Cache-Control", "no-store");
     return res.status(200).json({ quiz });
   } catch (err) {
     console.error("quiz API error:", err);

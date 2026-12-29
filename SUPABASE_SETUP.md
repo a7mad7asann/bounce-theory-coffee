@@ -12,11 +12,18 @@
 - عطّل **Allow new users to sign up** حتى لا يستطيع أي شخص إنشاء حساب جديد.
 
 ## 3. تطبيق ملفات الترحيل (Migrations)
-من **SQL Editor** نفّذ الملفات الأربعة بالترتيب:
+من **SQL Editor** نفّذ ملفات الترحيل بالترتيب. لو القاعدة قائمة طبّق الملفات الناقصة وراجع تحديث الدالة في الخطوة الثامنة.
 1. `supabase/migrations/0001_initial_schema.sql`
 2. `supabase/migrations/0002_rls_and_security.sql`
 3. `supabase/migrations/0003_rpc_functions.sql`
 4. `supabase/migrations/0004_storage_buckets.sql`
+5. `supabase/migrations/0005_security_hardening.sql`
+6. `supabase/migrations/0006_fk_covering_indexes.sql`
+7. `supabase/migrations/0007_seed_seasonal_coupons.sql` يضيف كوبونات موسمية. راجع العروض قبل تفعيلها.
+8. `supabase/migrations/0008_atomic_checkout.sql` يحفظ خصم كل بند. أعد تنفيذ هذا الملف إذا سبق تطبيق نسخته القديمة لتحديث دالة إنشاء الطلب دون تغيير الطلبات السابقة.
+9. `supabase/migrations/0009_return_loyalty.sql` يرد النقاط المستبدلة عند التحويل إلى مرتجع مرة واحدة. لا يعالج المرتجعات السابقة بأثر رجعي.
+
+على قاعدة اختبار شغّل `supabase/tests/atomic_checkout.sql` بعد الترحيلات للتحقق من التراجع عن الطلب الفاشل وعدم تكرار الخصومات. لا يترك الاختبار أي بيانات.
 
 ## 4. إنشاء حساب المالك الوحيد
 1. من **Authentication → Users → Add User** أنشئ حسابك ببريدك الإلكتروني وكلمة مرور قوية (وفعّل Email Auto Confirm).

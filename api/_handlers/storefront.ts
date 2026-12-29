@@ -1,4 +1,4 @@
-import { applyCors, getServiceSupabase, isWithinUtcWindow, type ApiRequest, type ApiResponse } from "../_lib/supabase";
+import { applyCors, getServiceSupabase, isWithinUtcWindow, type ApiRequest, type ApiResponse } from "../_lib/supabase.js";
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
   if (applyCors(req, res)) return;
@@ -14,13 +14,14 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     const nowIso = new Date().toISOString();
     const nowMs = Date.now();
 
-    const { data: bannersRaw } = await supabase
+    const { data: bannersRaw, error: bannerError } = await supabase
       .from("promotional_banners")
       .select("*")
       .eq("visible", true)
       .order("priority", { ascending: false })
       .order("position", { ascending: true });
 
+    if (bannerError) throw bannerError;
     const activeBanners = (bannersRaw ?? [])
       .filter((b: any) => isWithinUtcWindow(b.starts_at, b.ends_at, nowMs))
       .map((b: any) => ({
@@ -49,18 +50,20 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
       }));
 
     if (bannersOnly) {
-      res.setHeader("Cache-Control", "public, s-maxage=30, stale-while-revalidate=60");
+      res.setHeader("Cache-Control", "no-store");
       return res.status(200).json({ banners: activeBanners, serverTime: nowIso });
     }
 
     // Fetch latest published site version
-    const { data: versionRow } = await supabase
+    const { data: versionRow, error: versionError } = await supabase
       .from("site_versions")
       .select("version_number, published_at, document")
       .eq("status", "published")
       .order("version_number", { ascending: false })
       .limit(1)
       .maybeSingle();
+
+    if (versionError) throw versionError;
 
     // Public-safe catalog view (NO cost_piastres)
     const { data: catalogRows, error: catErr } = await supabase
@@ -99,12 +102,13 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     }));
 
     // Enabled shipping zones WITHOUT actual_cost_piastres
-    const { data: zonesRaw } = await supabase
+    const { data: zonesRaw, error: zoneError } = await supabase
       .from("shipping_zones")
       .select("id, governorate_code, name_ar, name_en, enabled, fee_piastres, estimated_delivery_ar, estimated_delivery_en, free_shipping_threshold_piastres, notes")
       .eq("enabled", true)
       .order("governorate_code", { ascending: true });
 
+    if (zoneError) throw zoneError;
     const shippingZones = (zonesRaw ?? []).map((z: any) => ({
       id: z.id,
       governorateCode: z.governorate_code,
@@ -125,7 +129,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
           .sort((a: any, b: any) => (a.position ?? 0) - (b.position ?? 0))
       : null;
 
-    res.setHeader("Cache-Control", "public, s-maxage=30, stale-while-revalidate=60");
+    res.setHeader("Cache-Control", "no-store");
     return res.status(200).json({
       source: "database",
       version: versionRow?.version_number ?? 1,

@@ -250,7 +250,36 @@ export default function App() {
     }
   };
 
-  // Preserve the exact `min-h-svh flex-col` hero+quiz framing when hero is followed by quiz_banner
+  const renderBanner = (b: (typeof activeBanners)[number]) => (
+    <PromoBanner
+      key={`banner-${b.id}`}
+      props={{
+        bannerKind: b.bannerKind,
+        showText: Boolean(b.titleAr || b.titleEn),
+        title: { ar: b.titleAr, en: b.titleEn },
+        showDescription: Boolean(b.descriptionAr || b.descriptionEn),
+        description: { ar: b.descriptionAr, en: b.descriptionEn },
+        showImage: Boolean(b.desktopImage || b.mobileImage),
+        desktopImage: b.desktopImage,
+        mobileImage: b.mobileImage,
+        imageAlt: { ar: b.imageAltAr, en: b.imageAltEn },
+        showButton: Boolean(b.ctaLabelAr || b.ctaLabelEn),
+        button: {
+          enabled: Boolean(b.ctaLabelAr || b.ctaLabelEn),
+          label: { ar: b.ctaLabelAr, en: b.ctaLabelEn },
+          actionType: b.ctaActionType,
+          target: b.ctaTarget,
+        },
+        couponCode: b.linkedCouponCode,
+        showCountdown: b.bannerKind === "countdown" && Boolean(b.endsAt),
+        countdownEndsAt: b.endsAt,
+        dismissible: false,
+      }}
+      onScrollTo={scrollToSection}
+      onDiscover={discover}
+    />
+  );
+
   const mainNodes: ReactNode[] = [];
   for (let i = 0; i < sections.length; i++) {
     const current = sections[i];
@@ -259,79 +288,16 @@ export default function App() {
       mainNodes.push(
         <div key="hero-quiz-group" className="flex min-h-svh flex-col">
           {renderSection(current)}
+          {belowHeroBanners.map(renderBanner)}
           {renderSection(next)}
         </div>
       );
       i++;
       continue;
     }
-    if (current.type === "products" && aboveProductsBanners.length > 0) {
-      aboveProductsBanners.forEach((b) => {
-        mainNodes.push(
-          <PromoBanner
-            key={`banner-ap-${b.id}`}
-            props={{
-              bannerKind: b.bannerKind,
-              showText: Boolean(b.titleAr || b.titleEn),
-              title: { ar: b.titleAr, en: b.titleEn },
-              showDescription: Boolean(b.descriptionAr || b.descriptionEn),
-              description: { ar: b.descriptionAr, en: b.descriptionEn },
-              showImage: Boolean(b.desktopImage || b.mobileImage),
-              desktopImage: b.desktopImage,
-              mobileImage: b.mobileImage,
-              imageAlt: { ar: b.imageAltAr, en: b.imageAltEn },
-              showButton: Boolean(b.ctaLabelAr || b.ctaLabelEn),
-              button: {
-                enabled: Boolean(b.ctaLabelAr || b.ctaLabelEn),
-                label: { ar: b.ctaLabelAr, en: b.ctaLabelEn },
-                actionType: b.ctaActionType,
-                target: b.ctaTarget,
-              },
-              couponCode: b.linkedCouponCode,
-              showCountdown: b.bannerKind === "countdown" && Boolean(b.endsAt),
-              countdownEndsAt: b.endsAt,
-              dismissible: false,
-            }}
-            onScrollTo={scrollToSection}
-            onDiscover={discover}
-          />
-        );
-      });
-    }
+    if (current.type === "products") mainNodes.push(...aboveProductsBanners.map(renderBanner));
     mainNodes.push(renderSection(current));
-    if (current.type === "hero" && belowHeroBanners.length > 0) {
-      belowHeroBanners.forEach((b) => {
-        mainNodes.push(
-          <PromoBanner
-            key={`banner-bh-${b.id}`}
-            props={{
-              bannerKind: b.bannerKind,
-              showText: Boolean(b.titleAr || b.titleEn),
-              title: { ar: b.titleAr, en: b.titleEn },
-              showDescription: Boolean(b.descriptionAr || b.descriptionEn),
-              description: { ar: b.descriptionAr, en: b.descriptionEn },
-              showImage: Boolean(b.desktopImage || b.mobileImage),
-              desktopImage: b.desktopImage,
-              mobileImage: b.mobileImage,
-              imageAlt: { ar: b.imageAltAr, en: b.imageAltEn },
-              showButton: Boolean(b.ctaLabelAr || b.ctaLabelEn),
-              button: {
-                enabled: Boolean(b.ctaLabelAr || b.ctaLabelEn),
-                label: { ar: b.ctaLabelAr, en: b.ctaLabelEn },
-                actionType: b.ctaActionType,
-                target: b.ctaTarget,
-              },
-              couponCode: b.linkedCouponCode,
-              showCountdown: b.bannerKind === "countdown" && Boolean(b.endsAt),
-              countdownEndsAt: b.endsAt,
-              dismissible: false,
-            }}
-            onScrollTo={scrollToSection}
-            onDiscover={discover}
-          />
-        );
-      });
-    }
+    if (current.type === "hero") mainNodes.push(...belowHeroBanners.map(renderBanner));
   }
 
   return (
