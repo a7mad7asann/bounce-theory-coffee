@@ -9,6 +9,8 @@ import useReducedMotion from "../../useReducedMotion";
 import { useContext, useEffect, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
 import type { Swiper as SwiperInstance } from "swiper";
 import { CartContext, OrderContext } from "../ui/OrderProvider";
+import { useProducts } from "../../contexts/StorefrontProvider";
+import type { ProductsSectionProps, PublicProductVariant } from "../../types/storefront";
 import {
   PRODUCTS,
   formatPrice,
@@ -125,7 +127,7 @@ const roastBackgrounds = {
   "غامق": "linear-gradient(135deg, #AA7556, #532916)",
 };
 
-function ProductCard({ product }: { product: ProductItem }) {
+function ProductCard({ product, variant, config }: { product: ProductItem; variant?: PublicProductVariant; config?: ProductsSectionProps }) {
   const { t, coffeeName, isEnglish } = useLanguage();
   const name = coffeeName(product.roast, product.blend);
   const openOrder = useContext(OrderContext);
@@ -133,6 +135,18 @@ function ProductCard({ product }: { product: ProductItem }) {
   const [added, setAdded] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const loc = (v: { ar: string; en: string } | undefined, fallback: string) =>
+    v ? (isEnglish ? v.en || v.ar : v.ar) : t(fallback);
+
+  const effectivePrice = variant ? variant.effectivePricePiastres : product.pricePiastres;
+  const isOutOfStock = Boolean(variant && !variant.available);
+  const isLowStock = Boolean(variant && variant.available && variant.inventoryStatus === "low_stock");
+  const outOfStockText = loc(config?.outOfStockLabel, "غير متوفر حاليًا");
+  const lowStockText = loc(config?.lowStockLabel, "كمية محدودة");
+  const addText = loc(config?.addToCartLabel, "أضف للسلة");
+  const addedText = loc(config?.addedLabel, "تمت الإضافة للسلة");
+  const priceOnRequestText = loc(config?.priceOnRequestLabel, "السعر عند الطلب");
 
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-3xl border border-[#E6D3C2] bg-[#FFFBF6] p-2 shadow-[0_5px_16px_#43200E0A] hover:border-[#C5875E]">
@@ -148,6 +162,16 @@ function ProductCard({ product }: { product: ProductItem }) {
         <span className="absolute start-3 top-3 z-10 rounded-full bg-[#FFFBF6] px-3 py-1 text-xs font-bold text-[#43200E]">
           {t(product.size)}
         </span>
+        {isOutOfStock && (
+          <span className="absolute start-3 bottom-3 z-10 rounded-full border border-[#8E3524]/30 bg-[#FFF5E7] px-3 py-1 text-xs font-bold text-[#8E3524] shadow-sm">
+            {outOfStockText}
+          </span>
+        )}
+        {!isOutOfStock && isLowStock && (
+          <span className="absolute start-3 bottom-3 z-10 rounded-full border border-[#AC5725]/35 bg-[#FFF0DE] px-3 py-1 text-xs font-bold text-[#994519] shadow-sm">
+            {lowStockText}
+          </span>
+        )}
         <div aria-hidden="true" className="absolute -bottom-9 -z-10 h-20 w-[120%] rounded-[50%] bg-[#FFF1DC]/45" />
         <div aria-hidden="true" className="absolute bottom-4 -z-10 h-5 w-40 rounded-[50%] bg-[#43200E]/30 blur-md" />
         {product.hasPrintedPack ? (
@@ -157,18 +181,18 @@ function ProductCard({ product }: { product: ProductItem }) {
             decoding="async"
             alt={name + " · " + t(product.size)}
             draggable={false}
-            className="product-pack h-[260px] max-h-full w-auto translate-y-4 object-contain drop-shadow-[4px_8px_7px_#43200E22] max-sm:translate-y-2"
+            className={`product-pack h-[260px] max-h-full w-auto translate-y-4 object-contain drop-shadow-[4px_8px_7px_#43200E22] max-sm:translate-y-2 ${isOutOfStock ? "opacity-65 grayscale-[30%]" : ""}`}
           />
         ) : (
           <PackImage
             src={product.image}
             variant={t(product.roast) + " " + t(product.blend)}
             alt={name + " · " + t(product.size)}
-            className="h-[224px] drop-shadow-[4px_8px_7px_#43200E22]"
+            className={`h-[224px] drop-shadow-[4px_8px_7px_#43200E22] ${isOutOfStock ? "opacity-65 grayscale-[30%]" : ""}`}
           />
         )}
         <button type="button" aria-label={[t("معاينة المنتج"), name, t(product.size)].join(" · ")}
-          aria-haspopup="dialog" onClick={() => openOrder(product, true)}
+          aria-haspopup="dialog" onClick={() => openOrder({ ...product, pricePiastres: effectivePrice }, true)}
           className="absolute inset-0 z-10 flex cursor-zoom-in justify-end rounded-xl p-3 focus-visible:outline-offset-[-4px]">
           <span className="grid size-9 place-items-center rounded-xl bg-[#FFFBF6]/90">
             <svg aria-hidden="true" className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
@@ -188,18 +212,31 @@ function ProductCard({ product }: { product: ProductItem }) {
             {t(product.servings)}
           </span>
           <span aria-hidden="true" className="h-3 w-px bg-[#D8B79C]" />
-          <span className="font-semibold text-[#994519]">{product.pricePiastres === null ? t("السعر عند الطلب") : formatPrice(product.pricePiastres, isEnglish)}</span>
+          <span className="font-semibold text-[#994519]">{effectivePrice === null ? priceOnRequestText : formatPrice(effectivePrice, isEnglish)}</span>
         </div>
         <div className="mt-auto grid">
-          <button type="button" data-add-product aria-label={[t("أضف للسلة"), name, t(product.size)].join(" · ")}
+          <button
+            type="button"
+            data-add-product
+            disabled={isOutOfStock}
+            aria-label={[isOutOfStock ? outOfStockText : addText, name, t(product.size)].join(" · ")}
             onClick={() => {
-              addProduct(product);
+              if (isOutOfStock) return;
+              addProduct({ ...product, pricePiastres: effectivePrice });
               setAdded(true);
               window.clearTimeout(timer.current);
               timer.current = window.setTimeout(() => setAdded(false), 2000);
             }}
-            className={`w-full rounded-xl py-3 text-base font-bold text-[#FFF5E7] ${added ? "bg-[#15734F]" : "bg-[#43200E] hover:bg-[#673219]"}`}>
-            <span role="status">{added ? "✓ " + t("تمت الإضافة للسلة") : t("أضف للسلة")}</span>
+            className={`w-full rounded-xl py-3 text-base font-bold text-[#FFF5E7] ${
+              isOutOfStock
+                ? "cursor-not-allowed bg-[#A67B5B]/60 text-[#FFF5E7]"
+                : added
+                  ? "bg-[#15734F]"
+                  : "bg-[#43200E] hover:bg-[#673219]"
+            }`}>
+            <span role="status">
+              {isOutOfStock ? outOfStockText : added ? "✓ " + addedText : addText}
+            </span>
           </button>
         </div>
       </div>
@@ -207,8 +244,9 @@ function ProductCard({ product }: { product: ProductItem }) {
   );
 }
 
-export default function ProductCarousel({ ref }: { ref?: Ref<{ continueShopping: () => void }> }) {
-  const { t, dir } = useLanguage();
+export default function ProductCarousel({ ref, config }: { ref?: Ref<{ continueShopping: () => void }>; config?: ProductsSectionProps }) {
+  const { t, dir, isEnglish } = useLanguage();
+  const { products: liveProducts, error: loadError, retry, isLiveBackend } = useProducts();
   const reducedMotion = Boolean(useReducedMotion());
   const [roast, setRoast] = useState<ProductItem["roast"] | null>(null);
   const [blend, setBlend] = useState<ProductItem["blend"] | null>(null);
@@ -216,8 +254,16 @@ export default function ProductCarousel({ ref }: { ref?: Ref<{ continueShopping:
   const [position, setPosition] = useState({ start: 0, end: 1, filters: "" });
   const filters = [roast, blend, size].join("|");
 
+  const variantBySlug = new Map(liveProducts.map((v) => [v.slug, v]));
+  const catalogItems = isLiveBackend
+    ? PRODUCTS.filter((p) => {
+        const v = variantBySlug.get(p.slug);
+        return v ? v.visible : true;
+      })
+    : PRODUCTS;
+
   const reset = () => { setRoast(null); setBlend(null); setSize(null); };
-  const filtered = PRODUCTS.filter((product) =>
+  const filtered = catalogItems.filter((product) =>
     (!roast || product.roast === roast) &&
     (!blend || product.blend === blend) &&
     (!size || product.size === size)
@@ -234,18 +280,39 @@ export default function ProductCarousel({ ref }: { ref?: Ref<{ continueShopping:
       ? current : { start, end, filters });
   };
 
+  const showFilters = config ? config.showFilters : true;
+  const showRoast = config ? config.showRoastFilter : true;
+  const showBlend = config ? config.showBlendFilter : true;
+  const showSize = config ? config.showSizeFilter : true;
+
   return (
     <>
       <div className="copper-pattern-overlay pointer-events-none absolute inset-0 -z-10 opacity-[0.035]" aria-hidden="true" />
-      <FilterPanel count={filtered.length} reset={reset}
-        summary={[roast, blend, size].flatMap(value => value ? [t(value)] : []).join(" · ")}>
-        <FilterGroup label={t("درجة التحميص")} options={ROASTS} selected={roast} onSelect={setRoast}
-          icon="M19 4C11-2 0 12 5 19s20-8 14-15ZM18 4C10 7 15 15 6 19" />
-        <FilterGroup label={t("الخلطة")} options={BLENDS} selected={blend} onSelect={setBlend}
-          icon="M4 20 17 7M6 18C0 7 14 4 21 3c-1 10-4 20-15 15ZM10 14h5M13 11V8" />
-        <FilterGroup label={t("الوزن")} options={PRODUCT_SIZES} selected={size} onSelect={setSize}
-          icon="M5 9h14l2 12H3ZM15 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z" />
-      </FilterPanel>
+      {loadError && (
+        <div role="alert" className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#AC5725]/40 bg-[#FFF0DE] px-5 py-4 text-sm font-semibold text-[#43200E]">
+          <span>{isEnglish ? "Could not load live stock and pricing. Showing default catalog." : "تعذّر تحميل بيانات الأسعار والمخزون المحدّثة الآن."}</span>
+          <button type="button" onClick={() => void retry()} className="rounded-xl bg-[#43200E] px-4 py-2 text-xs font-bold text-[#FFF5E7] hover:bg-[#673219]">
+            {isEnglish ? "Retry" : "إعادة المحاولة"}
+          </button>
+        </div>
+      )}
+      {showFilters && (showRoast || showBlend || showSize) && (
+        <FilterPanel count={filtered.length} reset={reset}
+          summary={[roast, blend, size].flatMap(value => value ? [t(value)] : []).join(" · ")}>
+          {showRoast && (
+            <FilterGroup label={t("درجة التحميص")} options={ROASTS} selected={roast} onSelect={setRoast}
+              icon="M19 4C11-2 0 12 5 19s20-8 14-15ZM18 4C10 7 15 15 6 19" />
+          )}
+          {showBlend && (
+            <FilterGroup label={t("الخلطة")} options={BLENDS} selected={blend} onSelect={setBlend}
+              icon="M4 20 17 7M6 18C0 7 14 4 21 3c-1 10-4 20-15 15ZM10 14h5M13 11V8" />
+          )}
+          {showSize && (
+            <FilterGroup label={t("الوزن")} options={PRODUCT_SIZES} selected={size} onSelect={setSize}
+              icon="M5 9h14l2 12H3ZM15 6a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z" />
+          )}
+        </FilterPanel>
+      )}
       <div id="product-results" className="mt-5 flex scroll-mt-24 items-center gap-3 sm:gap-5">
         <p role="status" className="flex items-center gap-2 text-sm font-semibold text-[#704E3A]">
           {t("المنتجات")}
@@ -304,7 +371,7 @@ export default function ProductCarousel({ ref }: { ref?: Ref<{ continueShopping:
       >
         {filtered.map((product) => (
           <SwiperSlide key={product.id} className="!h-auto">
-            <ProductCard product={product} />
+            <ProductCard product={product} variant={variantBySlug.get(product.slug)} config={config} />
           </SwiperSlide>
         ))}
       </Swiper>

@@ -1,2 +1,5 @@
 allowBuilds:
   esbuild: set this to true or false
+minimumReleaseAgeExclude:
+  - '@hookform/resolvers@7.0.26'
+  - lucide-react@1.96.0

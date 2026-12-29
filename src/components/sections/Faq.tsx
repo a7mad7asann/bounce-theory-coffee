@@ -1,11 +1,36 @@
 import { useId, useState } from "react";
 import { useLanguage } from "../../LanguageProvider";
 import faqPhoto from "../../assets/photos/faq.webp";
+import type { FaqSectionProps } from "../../types/storefront";
 
-const questions = [
-  ["التوصيل متاح في منطقتي؟", "اكتب منطقتك في خانة العنوان عند الطلب، واسألنا على واتساب عن إمكانية التوصيل والموعد المتوقع."],
-  ["الشحن بكام؟", "ابعت تفاصيل طلبك ومنطقة التوصيل على واتساب علشان تعرف تكلفة الشحن والإجمالي قبل التأكيد."],
-  ["إزاي أحافظ على ريحة البن؟", "اقفل العبوة كويس بعد كل استخدام، واحفظها في مكان جاف بعيد عن الحرارة والشمس والروائح القوية."],
+const defaultQuestions = [
+  {
+    id: "delivery-area",
+    question: { ar: "التوصيل متاح في منطقتي؟", en: "Do you deliver to my area?" },
+    answer: {
+      ar: "اكتب منطقتك في خانة العنوان عند الطلب، واسألنا على واتساب عن إمكانية التوصيل والموعد المتوقع.",
+      en: "Enter your area in the delivery address and ask us on WhatsApp about availability and estimated delivery time.",
+    },
+    enabled: true,
+  },
+  {
+    id: "shipping-cost",
+    question: { ar: "الشحن بكام؟", en: "How much is shipping?" },
+    answer: {
+      ar: "ابعت تفاصيل طلبك ومنطقة التوصيل على واتساب علشان تعرف تكلفة الشحن والإجمالي قبل التأكيد.",
+      en: "Send your order and delivery area on WhatsApp to check shipping costs and the total before confirming.",
+    },
+    enabled: true,
+  },
+  {
+    id: "freshness",
+    question: { ar: "إزاي أحافظ على ريحة البن؟", en: "How do I keep my coffee fresh?" },
+    answer: {
+      ar: "اقفل العبوة كويس بعد كل استخدام، واحفظها في مكان جاف بعيد عن الحرارة والشمس والروائح القوية.",
+      en: "Seal the pack after each use and store it in a dry place away from heat, sunlight and strong smells.",
+    },
+    enabled: true,
+  },
 ];
 
 function Question({ question, answer, open, onToggle }: {
@@ -38,23 +63,39 @@ function Question({ question, answer, open, onToggle }: {
   );
 }
 
-export default function Faq() {
-  const { t } = useLanguage();
+export default function Faq({ config }: { config?: FaqSectionProps }) {
+  const { t, isEnglish } = useLanguage();
   const [openQuestion, setOpenQuestion] = useState<string | null>(null);
+  const showTitle = config ? config.showTitle : true;
+  const showImage = config ? config.showImage : true;
+  const title = config ? (isEnglish ? config.title.en || config.title.ar : config.title.ar) : t("الأسئلة الشائعة");
+  const imageSrc = config?.imageUrl || faqPhoto;
+  const imageAlt = config
+    ? (isEnglish ? config.imageAlt.en || config.imageAlt.ar : config.imageAlt.ar)
+    : t("موبايل عليه علامة استفهام بجانب فنجان قهوة وطرد جاهز للشحن");
+  const items = (config?.items ?? defaultQuestions).filter((item) => item.enabled);
+
   return (
     <section id="faq" aria-labelledby="faq-title" className="bg-[#FFFAF3] px-5 pt-24 pb-16 text-[#43200E] sm:px-10 lg:pt-28 lg:pb-24">
-      <div className="mx-auto grid max-w-6xl items-start gap-6 md:grid-cols-[1.1fr_1fr] md:grid-rows-[auto_1fr] md:gap-x-12 lg:gap-x-20">
-        <h2 id="faq-title" className="text-center text-3xl font-bold leading-snug md:text-start md:text-4xl lg:text-5xl">{t("الأسئلة الشائعة")}</h2>
-        <div className="mx-auto w-full max-w-xl rounded-[1.75rem] border border-[#AC5725]/40 p-1.5 md:col-start-2 md:row-span-2 md:row-start-1 md:p-2">
-          <img src={faqPhoto} width="1080" height="720" loading="lazy" decoding="async"
-            alt={t("موبايل عليه علامة استفهام بجانب فنجان قهوة وطرد جاهز للشحن")}
-            className="aspect-[2/1] w-full rounded-[1.35rem] object-cover md:aspect-[3/2]" />
-        </div>
+      <div className={`mx-auto grid max-w-6xl items-start gap-6 ${showImage ? "md:grid-cols-[1.1fr_1fr]" : "md:grid-cols-1"} md:grid-rows-[auto_1fr] md:gap-x-12 lg:gap-x-20`}>
+        {showTitle && (
+          <h2 id="faq-title" className="text-center text-3xl font-bold leading-snug md:text-start md:text-4xl lg:text-5xl">{title}</h2>
+        )}
+        {showImage && (
+          <div className="mx-auto w-full max-w-xl rounded-[1.75rem] border border-[#AC5725]/40 p-1.5 md:col-start-2 md:row-span-2 md:row-start-1 md:p-2">
+            <img src={imageSrc} width="1080" height="720" loading="lazy" decoding="async"
+              alt={imageAlt}
+              className="aspect-[2/1] w-full rounded-[1.35rem] object-cover md:aspect-[3/2]" />
+          </div>
+        )}
         <div data-faq-list className="border-t border-[#DFC5AD]">
-          {questions.map(([question, answer]) => (
-            <Question key={question} question={t(question)} answer={t(answer)}
-              open={openQuestion === question}
-              onToggle={() => setOpenQuestion(current => current === question ? null : question)}
+          {items.map((item) => (
+            <Question
+              key={item.id}
+              question={isEnglish ? item.question.en || item.question.ar : item.question.ar}
+              answer={isEnglish ? item.answer.en || item.answer.ar : item.answer.ar}
+              open={openQuestion === item.id}
+              onToggle={() => setOpenQuestion(current => current === item.id ? null : item.id)}
             />
           ))}
         </div>

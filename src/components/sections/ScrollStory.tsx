@@ -3,26 +3,34 @@ import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../../LanguageProvider";
 import useReducedMotion from "../../useReducedMotion";
 import { drawScene, sceneSources } from "./journeyScene";
+import type { CoffeeStoryProps } from "../../types/storefront";
 
-const steps = [
-  ["الأصل", "البداية حبّة خضرا", "بنفرز حبوب البن الأخضر ونختار الحبوب المتقاربة في الحجم عشان تتحمّص بالتساوي."],
-  ["التحميص", "فاتح، وسط، أو غامق", "تدور الحبوب داخل المحمصة ويتغيّر لونها تدريجيًا. نوقف التحميص عند الدرجة اللي بتحبها."],
-  ["الطحن", "من الحبّة للمطحنة", "بعد ما تبرد الحبوب، نطحنها على درجة ناعمة تناسب القهوة التركية."],
-  ["التعبئة", "الريحة جوّه الكيس", "بنعبّي البن المطحون ونقفل الكيس بإحكام عشان تحتفظ القهوة بريحتها لحد ما تفتحه."],
-  ["المجموعة", "دورك تختار", "اختار درجة التحميص والخلطة والوزن المناسب لفنجانك."],
+const defaultSteps = [
+  { id: "origin", tabLabel: { ar: "الأصل", en: "Origin" }, title: { ar: "البداية حبّة خضرا", en: "It starts with a green bean" }, description: { ar: "بنفرز حبوب البن الأخضر ونختار الحبوب المتقاربة في الحجم عشان تتحمّص بالتساوي.", en: "We sort green beans by size so they roast evenly." }, enabled: true },
+  { id: "roasting", tabLabel: { ar: "التحميص", en: "Roasting" }, title: { ar: "فاتح، وسط، أو غامق", en: "Light, medium or dark" }, description: { ar: "تدور الحبوب داخل المحمصة ويتغيّر لونها تدريجيًا. نوقف التحميص عند الدرجة اللي بتحبها.", en: "The beans deepen in colour as they turn in the drum. We stop the roast at just the right shade for your cup." }, enabled: true },
+  { id: "grinding", tabLabel: { ar: "الطحن", en: "Grinding" }, title: { ar: "من الحبّة للمطحنة", en: "From bean to mill" }, description: { ar: "بعد ما تبرد الحبوب، نطحنها على درجة ناعمة تناسب القهوة التركية.", en: "Once the beans have cooled, we grind them to the fine powder that gives Turkish coffee its texture." }, enabled: true },
+  { id: "packing", tabLabel: { ar: "التعبئة", en: "Packing" }, title: { ar: "الريحة جوّه الكيس", en: "Sealing in the aroma" }, description: { ar: "بنعبّي البن المطحون ونقفل الكيس بإحكام عشان تحتفظ القهوة بريحتها لحد ما تفتحه.", en: "We seal the freshly ground coffee in a pouch to keep its aroma inside until you open it." }, enabled: true },
+  { id: "collection", tabLabel: { ar: "المجموعة", en: "Collection" }, title: { ar: "دورك تختار", en: "Your turn to choose" }, description: { ar: "اختار درجة التحميص والخلطة والوزن المناسب لفنجانك.", en: "Choose your roast, blend and pack size." }, enabled: true },
 ];
 
 // Keep tap targets on the same timeline as manual scrolling, including both end pauses.
 const leadIn = .12;
-const timeline = steps.length - 1 + leadIn + .23;
 
 function travel(root: HTMLElement) {
   const { top, height } = root.getBoundingClientRect();
   return { top, distance: Math.max(1, height - root.firstElementChild!.clientHeight) };
 }
 
-export default function ScrollStory({ onScrollTo }: { onScrollTo: (selector: string) => void }) {
-  const { t } = useLanguage();
+export default function ScrollStory({ onScrollTo, config }: { onScrollTo: (selector: string) => void; config?: CoffeeStoryProps }) {
+  const { t, isEnglish } = useLanguage();
+  const activeSteps = (config?.steps ?? defaultSteps).filter((s) => s.enabled);
+  const steps = activeSteps.length > 0 ? activeSteps : defaultSteps;
+  const timeline = Math.max(1, steps.length - 1) + leadIn + .23;
+  const sectionTitle = config ? (isEnglish ? config.sectionTitle.en || config.sectionTitle.ar : config.sectionTitle.ar) : t("رحلة البن");
+  const showCta = config ? config.showCtaButton && config.ctaButton.enabled : true;
+  const ctaLabel = config ? (isEnglish ? config.ctaButton.label.en || config.ctaButton.label.ar : config.ctaButton.label.ar) : t("تسوّق الآن");
+  const ctaTarget = config?.ctaButton.target || "#products";
+
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const arc = useRef<SVGCircleElement>(null);
@@ -56,10 +64,10 @@ export default function ScrollStory({ onScrollTo }: { onScrollTo: (selector: str
     const started = performance.now();
     function advance(now: number) {
       if (controller.signal.aborted) return;
-      const t = Math.min(1, Math.max(0, (now - started) / duration));
-      const eased = t * t * (3 - 2 * t);
+      const prog = Math.min(1, Math.max(0, (now - started) / duration));
+      const eased = prog * prog * (3 - 2 * prog);
       window.scrollTo({ top: start + delta * eased, behavior: "instant" });
-      if (t < 1) requestAnimationFrame(advance);
+      if (prog < 1) requestAnimationFrame(advance);
       else cancel();
     }
     requestAnimationFrame(advance);
@@ -75,18 +83,18 @@ export default function ScrollStory({ onScrollTo }: { onScrollTo: (selector: str
     function render() {
       frame = 0;
       const { top, distance } = travel(root);
-      const progress = Math.max(0, Math.min(steps.length - 1, -top / distance * timeline - leadIn));
-      const index = Math.round(progress);
+      const maxIndex = Math.max(1, steps.length - 1);
+      const progress = Math.max(0, Math.min(maxIndex, -top / distance * timeline - leadIn));
+      const index = Math.min(steps.length - 1, Math.round(progress));
       if (previous !== index) {
         previous = index;
         setActive(index);
       }
       const position = reduced ? index : progress;
-      // Pause on each label, then glide to the next as the scene changes.
       const from = Math.floor(position);
-      const t = Math.max(0, Math.min(1, (position - from - .22) / .56));
-      const tab = from + t * t * (3 - 2 * t);
-      const fraction = tab / (steps.length - 1);
+      const frac = Math.max(0, Math.min(1, (position - from - .22) / .56));
+      const tab = from + frac * frac * (3 - 2 * frac);
+      const fraction = tab / maxIndex;
       arc.current?.setAttribute("stroke-dashoffset", String(100 * (1 - fraction)));
       pointer.current?.setAttribute("transform", `rotate(${360 * fraction} 300 300)`);
       tabs.current?.style.setProperty("--tab", String(tab));
@@ -94,7 +102,9 @@ export default function ScrollStory({ onScrollTo }: { onScrollTo: (selector: str
       const size = Math.min(1200, Math.round(surface.clientWidth * window.devicePixelRatio));
       if (!size) return;
       if (size !== surface.width) surface.width = surface.height = size;
-      drawScene(context, images, position);
+      // Scale progress to 0..4 for canvas scene even if steps were toggled
+      const scenePos = (position / maxIndex) * 4;
+      drawScene(context, images, scenePos);
     }
     function schedule() {
       if (!frame) frame = requestAnimationFrame(render);
@@ -123,25 +133,29 @@ export default function ScrollStory({ onScrollTo }: { onScrollTo: (selector: str
       window.removeEventListener("resize", schedule);
       cancelAnimationFrame(frame);
     };
-  }, [reduced]);
+  }, [reduced, steps.length, timeline]);
 
   return (
     <section id="story" ref={section} aria-labelledby="journey-heading" className="journey">
       <div className="journey-stage">
         <div className="journey-copy">
-          <h2 id="journey-heading" className="sr-only">{t("رحلة البن")}</h2>
+          <h2 id="journey-heading" className="sr-only">{sectionTitle}</h2>
           <div className="grid">
-            {steps.map(([name, title, text], index) => (
-              <article key={name} className="col-start-1 row-start-1" aria-hidden={active !== index}>
-                <h3 className="journey-title">{t(title)}</h3>
-                <p className="max-w-md text-pretty leading-relaxed text-[#6a402a]">{t(text)}</p>
+            {steps.map((step, index) => (
+              <article key={step.id} className="col-start-1 row-start-1" aria-hidden={active !== index}>
+                <h3 className="journey-title">{isEnglish ? step.title.en || step.title.ar : step.title.ar}</h3>
+                <p className="max-w-md text-pretty leading-relaxed text-[#6a402a]">
+                  {isEnglish ? step.description.en || step.description.ar : step.description.ar}
+                </p>
               </article>
             ))}
           </div>
-          <button type="button" onClick={() => onScrollTo("#products")}
-            className="inline-flex items-center gap-3 rounded-xl bg-[#8b3d18] px-6 py-2.5 text-sm font-bold text-[#fff8ee] hover:bg-[#632a10] lg:px-8 lg:py-3 lg:text-base">
-            {t("تسوّق الآن")} <ButtonArrow direction="down" />
-          </button>
+          {showCta && (
+            <button type="button" onClick={() => onScrollTo(ctaTarget)}
+              className="inline-flex items-center gap-3 rounded-xl bg-[#8b3d18] px-6 py-2.5 text-sm font-bold text-[#fff8ee] hover:bg-[#632a10] lg:px-8 lg:py-3 lg:text-base">
+              {ctaLabel} <ButtonArrow direction="down" />
+            </button>
+          )}
         </div>
         <div className="journey-art" aria-hidden="true">
           <svg className="journey-dial" viewBox="0 0 600 600" fill="none" stroke="currentColor">
@@ -150,8 +164,8 @@ export default function ScrollStory({ onScrollTo }: { onScrollTo: (selector: str
             <g transform="rotate(-90 300 300)">
               <circle ref={arc} cx="300" cy="300" r="285" pathLength="100"
                 strokeDasharray="100" strokeDashoffset="100" strokeWidth="3" />
-              {steps.slice(1, -1).map(([name], i) => (
-                <circle key={name} transform={`rotate(${360 * (i + 1) / (steps.length - 1)} 300 300)`}
+              {steps.slice(1, -1).map((step, i) => (
+                <circle key={step.id} transform={`rotate(${360 * (i + 1) / Math.max(1, steps.length - 1)} 300 300)`}
                   cx="585" cy="300" r="5" fill={active > i ? "currentColor" : "#fff5e7"} strokeWidth="2" />
               ))}
               <circle cx="585" cy="300" r="13" fill="#fff5e7" strokeWidth="2" />
@@ -162,11 +176,11 @@ export default function ScrollStory({ onScrollTo }: { onScrollTo: (selector: str
           <canvas ref={canvas} width="600" height="600" className="journey-scene" />
         </div>
         <ol ref={tabs} className="journey-progress" aria-label={t("مراحل رحلة البن")}>
-          {steps.map(([name], index) => (
-            <li key={name}>
+          {steps.map((step, index) => (
+            <li key={step.id}>
               <button type="button" className="h-full w-full rounded-xl"
                 aria-current={index === active ? "step" : undefined} onClick={() => goToStep(index)}>
-                {t(name)}
+                {isEnglish ? step.tabLabel.en || step.tabLabel.ar : step.tabLabel.ar}
               </button>
             </li>
           ))}

@@ -1,0 +1,33 @@
+@import '../styles/tokens.css';
+@import '../index.css';
+
+@layer base {
+  body.admin-body {
+    background-color: #F7F5F0;
+    color: #38251C;
+    font-family: 'Cairo Variable', system-ui, -apple-system, sans-serif;
+    line-height: 1.6;
+  }
+
+  body.admin-body h1,
+  body.admin-body h2,
+  body.admin-body h3,
+  body.admin-body h4 {
+    font-family: 'Cairo Variable', system-ui, -apple-system, sans-serif;
+  }
+}
+
+.admin-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+.admin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.admin-scroll::-webkit-scrollbar-thumb {
+  background: #D8CFC2;
+  border-radius: 999px;
+}
+.admin-scroll::-webkit-scrollbar-thumb:hover {
+  background: #BFAEA0;
+}
