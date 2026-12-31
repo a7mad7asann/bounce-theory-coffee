@@ -3,7 +3,7 @@ import medium from "../../assets/packs/medium-plain-250.webp";
 import dark from "../../assets/packs/dark-spiced-250.webp";
 
 export const sceneSources = [
-  "/assets/bean-green.png", "/assets/bean-roasted.png",
+  "/assets/bean-green.webp", "/assets/bean-roasted.webp",
   light, medium, dark,
 ];
 

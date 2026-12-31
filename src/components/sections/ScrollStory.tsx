@@ -77,7 +77,14 @@ export default function ScrollStory({ onScrollTo, config }: { onScrollTo: (selec
     const root = section.current!;
     const surface = canvas.current!;
     const context = surface.getContext("2d");
-    let images: HTMLImageElement[] = [];
+    const images = sceneSources.map(() => new Image());
+    function loadImage(index: number) {
+      const image = images[index];
+      if (image.hasAttribute("src")) return;
+      image.decoding = "async";
+      image.onload = schedule;
+      image.src = sceneSources[index];
+    }
     let frame = 0;
     let previous = -1;
     function render() {
@@ -104,6 +111,12 @@ export default function ScrollStory({ onScrollTo, config }: { onScrollTo: (selec
       if (size !== surface.width) surface.width = surface.height = size;
       // Scale progress to 0..4 for canvas scene even if steps were toggled
       const scenePos = (position / maxIndex) * 4;
+      loadImage(0);
+      if (top <= 0) loadImage(1);
+      // Give the packs a full stage to load before they enter after grinding.
+      if (scenePos >= 1) {
+        for (let i = 2; i < images.length; i++) loadImage(i);
+      }
       drawScene(context, images, scenePos);
     }
     function schedule() {
@@ -111,12 +124,6 @@ export default function ScrollStory({ onScrollTo, config }: { onScrollTo: (selec
     }
     const observer = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) {
-        if (!images.length) images = sceneSources.map(src => {
-          const image = new Image();
-          image.onload = schedule;
-          image.src = src;
-          return image;
-        });
         window.addEventListener("scroll", schedule, { passive: true });
         window.addEventListener("resize", schedule);
         schedule();
@@ -124,7 +131,7 @@ export default function ScrollStory({ onScrollTo, config }: { onScrollTo: (selec
         window.removeEventListener("scroll", schedule);
         window.removeEventListener("resize", schedule);
       }
-    }, { rootMargin: "650px 0px" });
+    }, { rootMargin: "100px 0px" });
     observer.observe(root);
     return () => {
       observer.disconnect();

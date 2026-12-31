@@ -79,7 +79,7 @@
 }
 
 .copper-pattern-overlay {
-  background-image: url('/assets/pattern-copper.webp');
+  background-image: url('/assets/pattern-copper-tile.webp');
   background-size: 340px 340px;
   background-repeat: repeat;
 }
