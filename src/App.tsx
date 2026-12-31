@@ -96,6 +96,24 @@ export default function App() {
   const [loadProducts, setLoadProducts] = useState(isPreview);
 
   useEffect(() => {
+    const loader = document.getElementById("site-loader");
+    if (!loader) return;
+    const tree = document.querySelector<HTMLImageElement>(".hero-tree img");
+    const remaining = Math.max(0, 750 - (performance.now() - Number(loader.dataset.started)));
+    let cancelled = false;
+    Promise.all([
+      tree?.decode?.().catch(() => undefined),
+      new Promise(resolve => setTimeout(resolve, remaining)),
+    ]).then(() => {
+      if (cancelled || !loader.isConnected) return;
+      loader.style.opacity = "0";
+      loader.style.pointerEvents = "none";
+      setTimeout(() => loader.remove(), 240);
+    });
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
     if (isPreview) {
       setLoadProducts(true);
       return;

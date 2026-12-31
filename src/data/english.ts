@@ -28,7 +28,6 @@ export const english: Record<string, string> = {
   "بطعم البن الصافي": "with pure coffee flavor",
   "جرّب مرة تانية": "Start over",
   "مراحل رحلة البن": "Coffee journey stages",
-  "بنحضّر الرحلة…": "Preparing your coffee journey…",
   "ليه تختار سُكون؟": "Why choose Sokoon?",
   "ثلاث درجات تحميص": "Three roast levels",
   "من الفاتح للغامق، اختار الدرجة اللي بتحبها مع كل فنجان.": "Choose a light, medium or dark roast to suit your taste.",

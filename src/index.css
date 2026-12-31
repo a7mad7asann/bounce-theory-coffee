@@ -277,31 +277,6 @@ html:lang(en) .journey-stage::after { transform: scaleX(-1) rotate(-18deg); }
 }
 .journey-dial { z-index: 0; color: #a75321; pointer-events: none; }
 .journey-scene { z-index: 1; transform: translateY(-3%); }
-.journey-scene:not([data-ready]) { visibility: hidden; }
-.journey-scene[data-ready] + .journey-loader { display: none; }
-.journey-loader {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  align-content: center;
-  gap: .75rem;
-  color: #753514;
-  font-size: clamp(.875rem, 1.3vw, 1.125rem);
-  font-weight: 700;
-  pointer-events: none;
-  animation: journey-loader-in 160ms ease-out 120ms backwards;
-}
-.journey-loader svg { width: 21%; color: #ac5725; }
-.journey-loader-ring {
-  transform-origin: center;
-  animation: journey-loader-turn 1.6s linear infinite;
-}
-@keyframes journey-loader-turn { to { transform: rotate(360deg); } }
-@keyframes journey-loader-in { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) {
-  .journey-loader, .journey-loader-ring { animation: none; }
-}
 .journey-copy article { transition: opacity 180ms ease-out, transform 240ms ease-out; }
 .journey-copy article[aria-hidden="true"] { opacity: 0; transform: translateY(8px); pointer-events: none; }
 .journey-copy article[aria-hidden="false"] { transition-delay: 100ms; }

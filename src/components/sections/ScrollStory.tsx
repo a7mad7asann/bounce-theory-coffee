@@ -82,7 +82,7 @@ export default function ScrollStory({ onScrollTo, config }: { onScrollTo: (selec
       const image = images[index];
       if (image.hasAttribute("src")) return;
       image.decoding = "async";
-      image.onload = image.onerror = schedule;
+      image.onload = schedule;
       image.src = sceneSources[index];
     }
     let frame = 0;
@@ -117,13 +117,7 @@ export default function ScrollStory({ onScrollTo, config }: { onScrollTo: (selec
       if (scenePos >= 1) {
         for (let i = 2; i < images.length; i++) loadImage(i);
       }
-      // Only wait for images used in the current frame, even on a direct jump.
-      const pending = (scenePos < 1.12 && !images[0].complete)
-        || (scenePos > .88 && scenePos < 2 && !images[1].complete)
-        || (scenePos > 2.12 && !images[3].complete)
-        || (scenePos > 3.48 && (!images[2].complete || !images[4].complete));
-      if (!pending) drawScene(context, images, scenePos);
-      surface.toggleAttribute("data-ready", !pending);
+      drawScene(context, images, scenePos);
     }
     function schedule() {
       if (!frame) frame = requestAnimationFrame(render);
@@ -141,7 +135,7 @@ export default function ScrollStory({ onScrollTo, config }: { onScrollTo: (selec
     observer.observe(root);
     return () => {
       observer.disconnect();
-      images.forEach(image => image.onload = image.onerror = null);
+      images.forEach(image => image.onload = null);
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
       cancelAnimationFrame(frame);
@@ -187,21 +181,6 @@ export default function ScrollStory({ onScrollTo, config }: { onScrollTo: (selec
             </g>
           </svg>
           <canvas ref={canvas} width="600" height="600" className="journey-scene" />
-          <div className="journey-loader">
-            <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeLinecap="round">
-              <circle cx="50" cy="50" r="45" opacity=".22" />
-              <g className="journey-loader-ring">
-                <path d="M50 5a45 45 0 0 1 45 45" strokeWidth="3" />
-                <circle cx="95" cy="50" r="4" fill="currentColor" />
-              </g>
-              <g transform="rotate(34 50 50)">
-                <ellipse cx="50" cy="50" rx="19" ry="28" fill="#43200e" stroke="none" />
-                <path d="M50 22C32 44 68 56 50 78" stroke="#ffefd1" strokeWidth="3.5" />
-                <path d="M39 35Q34 44 36 52" stroke="#ac5725" strokeWidth="2.5" />
-              </g>
-            </svg>
-            {t("بنحضّر الرحلة…")}
-          </div>
         </div>
         <ol ref={tabs} className="journey-progress" aria-label={t("مراحل رحلة البن")}>
           {steps.map((step, index) => (
